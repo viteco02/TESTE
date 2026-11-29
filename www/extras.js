@@ -589,7 +589,7 @@ window.alertaOracao = function(n){
   if (!sessao || sessao.papel !== "cliente" || $("#alerta-oracao")) return;
   const el = document.createElement("div"); el.id = "alerta-oracao"; el.setAttribute("role", "alertdialog");
   el.innerHTML = `<div class="ao-faixa">⚠ Alerta extremo · Banco Ágape</div>
-    <div class="ao-ic">🚨</div><div class="ao-sub" style="margin-top:14px">Retiro Reconectados 2027</div>
+    <div class="ao-ic">🚨</div><div class="ao-sub" style="margin-top:14px">Retiro ${REC()} 2027</div>
     <h1>Momento de<br>oração</h1>
     <div class="ao-msg">${esc(n.corpo || "Pare o que está fazendo e dirija-se agora ao local de oração.")}</div>
     <button class="ao-ok" id="ao-ok">🙏 ESTOU INDO</button>
@@ -647,7 +647,7 @@ window.abrirRetrospectiva = async function(){
     for (let i = 0; i < 26; i++) { const cx = (i * 211) % W, cy = 260 + ((i * 397) % 1500), rr = 10 + (i % 5) * 6; x.fillStyle = "rgba(245,194,63,.07)"; x.beginPath(); x.arc(cx, cy, rr, 0, 7); x.fill(); }
     pintarSetas(x, 80, 100, 24 * 4);
     x.fillStyle = "#fff"; x.font = F(900, 44); x.fillText("BANCO ÁGAPE", 200, 160);
-    x.fillStyle = "#F5C23F"; x.font = F(800, 30); x.fillText("RETROSPECTIVA · RECONECTADOS 2027", 80, 300);
+    x.fillStyle = "#F5C23F"; x.font = F(800, 30); linhaRec(x, "RETROSPECTIVA ·", "2027", 80, 290, 30, false, "left");
     x.fillStyle = "#fff"; x.font = F(900, 76); let nome = r.nome; while (x.measureText(nome).width > W - 160) nome = nome.slice(0, -1); x.fillText(nome, 80, 400);
     x.fillStyle = "#E9DCCF"; x.font = F(600, 34); x.fillText(r.grupo ? `${r.grupo} · ${r.posicao_equipe || "–"}º lugar entre as equipes` : "Retiro Espiritual 2027", 80, 456);
     x.fillStyle = "#F5C23F"; x.font = F(900, 150); x.fillText(`α$ ${fmt(r.ganhou)}`, 80, 680);
@@ -727,7 +727,7 @@ html.noite .cat-seta{background:#3D3028}
 .aviso-pix{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));z-index:999;width:min(94vw,460px);display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:20px;
   background:#FFFBF4;color:#2F1D14;box-shadow:0 18px 40px -12px rgba(0,0,0,.55);transform:translate(-50%,-140%);transition:transform .45s cubic-bezier(.2,1.3,.4,1);cursor:pointer}
 .aviso-pix.on{transform:translate(-50%,0)}
-.aviso-pix .ap-ic{width:44px;height:44px;border-radius:12px;background:#2F1D14;display:grid;place-items:center;flex:none}.aviso-pix .ap-ic svg{width:26px;height:26px}
+.aviso-pix .ap-ic{width:44px;height:44px;border-radius:12px;background:#2F1D14;display:grid;place-items:center;flex:none}.aviso-pix .ap-ic svg{width:26px;height:26px}.aviso-pix .ap-ic img{width:30px;height:auto}
 .aviso-pix .ap-tx{flex:1;min-width:0}.aviso-pix .ap-topo{display:flex;justify-content:space-between;font-size:12px;color:#8A776A}.aviso-pix .ap-topo b{color:#7A5641;letter-spacing:.04em;text-transform:uppercase}
 .aviso-pix .ap-t{font-weight:900;font-size:16px;margin-top:2px}.aviso-pix .ap-d{font-size:13.5px;margin-top:2px;line-height:1.3}
 #alerta-oracao{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px 22px calc(28px + env(safe-area-inset-bottom));
@@ -854,7 +854,7 @@ window.gSorteio = async function(){
 function abrirSorteio(candidatos){
   const pronto = async () => {
     const lista = await candidatos();
-    abrirTelaoSorteio(`<div class="sorteio-tela"><div class="olho" style="font-size:clamp(13px,1.8vw,20px)">Sorteio · Retiro Reconectados 2027</div>
+    abrirTelaoSorteio(`<div class="sorteio-tela"><div class="olho" style="font-size:clamp(13px,1.8vw,20px)">Sorteio · Retiro ${REC()} 2027</div>
       <div class="rolo"><div class="fita"><div style="color:var(--mostarda);font-size:clamp(60px,12vw,130px)">?</div></div></div>
       <div id="so-res" style="min-height:160px;text-align:center"><div style="color:#E9DCCF;font-size:clamp(15px,2.2vw,24px);font-weight:700">${lista.length} pessoa(s) no sorteio</div>
       ${lista.length ? `<button class="btn amarelo" id="so-girar" style="width:auto;margin:22px auto 0;padding:20px 54px;font-size:clamp(20px,3vw,30px)">🎰 SORTEAR</button>` : '<p style="color:#E9DCCF;margin-top:16px">Ninguém sobrou para sortear com esse filtro.</p>'}</div></div>`);

@@ -130,6 +130,12 @@ function fita(x, cx, cy, w, rot, cor = "rgba(245,194,63,.78)", estampa = "listra
   x.globalAlpha = .25; textura(x);
   x.restore();
 }
+/* palavra RECONECTADOS sempre com o letreiro da logo oficial */
+function marca(x, cx, cy, { alt = 60, larg = 0, escuro = false, alinhar = "center", sombraOn = false, brilho = null } = {}){
+  const r = 683 / 115; if (larg && alt * r > larg) alt = larg / r;
+  x.save(); if (brilho) { x.shadowColor = brilho; x.shadowBlur = alt * 0.5; } else if (sombraOn) sombra(x, 10, 5, .3);
+  pintarRec(x, cx, cy, alt, escuro, alinhar); x.restore(); return alt * r;
+}
 function escrever(x, txt, cx, cy, { tam = 70, fonte = "Marker", cor = COR.cafe, rot = 0, alinhar = "center", contorno = null, largura = 0, sombraOn = false, brilhoCor = null, espaco = 0 } = {}){
   x.save(); x.translate(cx, cy); x.rotate(rot * RAD); x.textAlign = alinhar; x.textBaseline = "middle";
   x.font = fonte === "Mont" ? `900 ${tam}px Montserrat, sans-serif` : fonte === "MontB" ? `700 ${tam}px Montserrat, sans-serif` : fonte === "Serif" ? `800 ${tam}px Georgia, "Times New Roman", serif`
@@ -185,7 +191,7 @@ function carimbo(x, cx, cy, r, linhas, cor = COR.ver, rot = -12){
   x.lineWidth = 2; x.beginPath(); x.arc(0, 0, r - 10, 0, 6.28); x.stroke();
   x.fillStyle = cor; x.textAlign = "center"; x.textBaseline = "middle";
   linhas.forEach((l, i) => { x.font = `900 ${i === 1 ? r * 0.42 : r * 0.2}px Montserrat, sans-serif`; x.fillText(l, 0, (i - 1) * r * 0.42); });
-  x.font = `800 ${r * 0.13}px Montserrat, sans-serif`; const t = "★ RETIRO ESPIRITUAL ★ RECONECTADOS ";
+  x.font = `800 ${r * 0.13}px Montserrat, sans-serif`; const t = "★ RETIRO ESPIRITUAL ★ FEVEREIRO 2027 ";
   for (let i = 0; i < t.length; i++) { x.save(); x.rotate(i / t.length * 6.28); x.fillText(t[i], 0, -r + r * 0.2 + 2); x.restore(); }
   x.globalCompositeOperation = "destination-out"; const rr = rnd(5);
   for (let i = 0; i < 160; i++) { x.beginPath(); x.arc((rr() - .5) * r * 2, (rr() - .5) * r * 2, rr() * 3, 0, 6.28); x.fill(); }
@@ -358,7 +364,7 @@ const MOLDURAS = [
       x.strokeStyle = "#5E8C64"; x.lineWidth = 10; x.strokeRect(-nw / 2 + 30, -nh / 2 + 30, nw - 60, nh - 60); x.lineWidth = 3; x.strokeRect(-nw / 2 + 50, -nh / 2 + 50, nw - 100, nh - 100);
       x.globalAlpha = .22; x.lineWidth = 1.5; for (let i = 0; i < 40; i++) { x.beginPath(); x.ellipse(0, 0, 140 + i * 9, 90 + i * 6, i * 0.08, 0, 6.28); x.stroke(); } x.globalAlpha = 1;
       x.fillStyle = "#2F5E3A"; x.font = "900 64px Montserrat, sans-serif"; x.textAlign = "left"; x.fillText("100", -nw / 2 + 70, -nh / 2 + 140); x.textAlign = "right"; x.fillText("100", nw / 2 - 70, nh / 2 - 80);
-      x.textAlign = "center"; x.font = "800 30px Montserrat, sans-serif"; x.fillText("BANCO ÁGAPE · RECONECTADOS 2027", 0, -nh / 2 + 100); x.restore();
+      x.textAlign = "center"; x.font = "800 30px Montserrat, sans-serif"; linhaRec(x, "BANCO ÁGAPE ·", "2027", 0, -nh / 2 + 72, 24, true); x.restore();
       moldura(x, s, "#5E8C64", 12); desenharFoto(x, s, f[0], 0);
       const tx = G.vert ? 540 : G.tit.x + 10, ty = G.vert ? G.tit.y - 30 : G.tit.y + 300;
       escrever(x, "fiquei rico(a) de", tx - 20, ty - 70, { tam: 60, fonte: "Caveat", cor: COR.cafe, rot: -3 });
@@ -408,7 +414,7 @@ const MOLDURAS = [
       if (G.vert) { const ty = FMT === "story" ? 860 : 650, tx = FMT === "story" ? 840 : 830; escrever(x, "melhores", tx, ty, { tam: 74, fonte: "Marker", cor: COR.most, rot: -6 }); escrever(x, "momentos", tx + 10, ty + 82, { tam: 74, fonte: "Marker", cor: "#fff", rot: -6 }); }
       else escrever(x, "melhores momentos", 960, 1000, { tam: 76, fonte: "Marker", cor: COR.most, rot: -2 });
       fita(x, sl[0].cx - sl[0].w / 2 + 40, sl[0].cy - sl[0].h / 2 + 10, 190, -30, "rgba(238,122,44,.8)", "listras");
-      escrever(x, "Reconectados 2027", G.vert ? 280 : 1700, G.vert ? G.bl[1] - 20 : 120, { tam: 50, fonte: "Caveat", cor: COR.most, rot: -3 }) } },
+      { const mx = G.vert ? 280 : 1700, my = G.vert ? G.bl[1] - 20 : 120; x.save(); x.fillStyle = COR.most; x.font = "700 46px Caveat, sans-serif"; linhaRec(x, "", "2027", mx, my, 30, false); x.restore(); } } },
   { id: "antes", nome: "Primeiro dia × último dia", n: 2,
     slots: G => G.vert ? [{ cx: 290, cy: G.foto.cy - 20, w: 460, h: FMT === "story" ? 760 : 600, rot: -3, rotulo: "primeiro dia" }, { cx: 790, cy: G.foto.cy, w: 460, h: FMT === "story" ? 760 : 600, rot: 3, rotulo: "último dia" }]
       : [{ cx: 470, cy: 470, w: 600, h: 580, rot: -3, rotulo: "primeiro dia" }, { cx: 1450, cy: 470, w: 600, h: 580, rot: 3, rotulo: "último dia" }],
@@ -447,7 +453,7 @@ const MOLDURAS = [
       desenharFoto(x, s, f[0], 0);
       const bx = vert ? 540 : 1330, by = vert ? s.cy + s.h / 2 + 90 : 380;
       escrever(x, "LEMBRANÇA DO", bx, by, { tam: 42, fonte: "Mont", cor: COR.vinho });
-      escrever(x, "Reconectados", bx, by + 82, { tam: vert ? 94 : 80, fonte: "Marker", cor: COR.lar, largura: vert ? 880 : 640 });
+      marca(x, bx, by + 82, { alt: vert ? 74 : 64, larg: vert ? 820 : 600, escuro: true });
       escrever(x, "RETIRO ESPIRITUAL · 5 A 10 DE FEV 2027", bx, by + 160, { tam: 26, fonte: "MontB", cor: COR.cafe, largura: vert ? 860 : 620 });
       if (vert) { codigoBarras(x, 260, tcy + th / 2 - 150, 420, 64); escrever(x, "ENTRADA ♥ 2027", 840, tcy + th / 2 - 118, { tam: 24, fonte: "Mont", cor: COR.vinho }); }
       else { codigoBarras(x, 1700, 300, 120, 480); escrever(x, "ENTRADA ♥ 2027", 1700, 870, { tam: 20, fonte: "Mont", cor: COR.vinho }); }
@@ -471,7 +477,7 @@ const MOLDURAS = [
       let g = x.createLinearGradient(0, 0, 0, CH * 0.35); g.addColorStop(0, "rgba(20,8,10,.65)"); g.addColorStop(1, "rgba(20,8,10,0)"); x.fillStyle = g; x.fillRect(0, 0, CW, CH * 0.35);
       g = x.createLinearGradient(0, CH * 0.55, 0, CH); g.addColorStop(0, "rgba(20,8,10,0)"); g.addColorStop(1, "rgba(20,8,10,.75)"); x.fillStyle = g; x.fillRect(0, CH * 0.55, CW, CH * 0.45);
       const mt = G.vert ? 150 : 120;
-      escrever(x, "RECONECTADOS", CW / 2, mt + (FMT === "story" ? 40 : 0), { tam: G.vert ? 150 : 170, fonte: "Mont", cor: "#fff", largura: CW - 60, sombraOn: true });
+      marca(x, CW / 2, mt + (FMT === "story" ? 40 : 0), { alt: G.vert ? 150 : 160, larg: CW - 110, sombraOn: true });
       escrever(x, "EDIÇÃO 2027 · RETIRO ESPIRITUAL · Nº 1", CW / 2, mt + (FMT === "story" ? 40 : 0) + (G.vert ? 100 : 112), { tam: 26, fonte: "MontB", cor: COR.most, espaco: 3 });
       const lx = 70, ly = CH - (G.vert ? (FMT === "story" ? 520 : 430) : 330);
       x.save(); x.fillStyle = COR.most; x.fillRect(lx, ly - 40, 190, 50); x.restore(); escrever(x, "EXCLUSIVO", lx + 95, ly - 15, { tam: 30, fonte: "Mont", cor: COR.cafe });
@@ -496,7 +502,7 @@ const MOLDURAS = [
       const ly = s.cy + s.h / 2 + 50, colW = G.vert ? (CW - 120) / 2 : 560, cols = G.vert ? [60, CW / 2 + 10] : [1300];
       if (G.vert) cols.forEach((cx, k) => linhas.forEach((l, i) => escrever(x, (k ? linhas[(i + 2) % 4] : l), cx, ly + i * 36, { tam: 26, fonte: "Serif", cor: "#2A2420", alinhar: "left", largura: colW })));
       else { linhas.concat(linhas).forEach((l, i) => escrever(x, l, 1300, 420 + i * 40, { tam: 26, fonte: "Serif", cor: "#2A2420", alinhar: "left", largura: 560 })); escrever(x, "“Melhor fim de semana\nda minha vida”", 1580, 800, { tam: 40, fonte: "Serif", cor: COR.ver }); }
-      carimboRet(x, G.vert ? CW - 250 : 1640, G.vert ? s.cy - s.h / 2 + 30 : 960, "URGENTE", "RECONECTADOS 2027", COR.ver, 8, 380) } },
+      carimboRet(x, G.vert ? CW - 250 : 1640, G.vert ? s.cy - s.h / 2 + 30 : 960, "URGENTE", "RETIRO 2027", COR.ver, 8, 380) } },
   { id: "filme", nome: "Filme fotográfico (3 fotos)", n: 3,
     slots: G => { const v = G.vert, n = 3, out = [];
       for (let i = 0; i < n; i++) out.push(v ? { cx: 540, cy: (FMT === "story" ? 420 : 300) + i * (FMT === "story" ? 470 : 380), w: 720, h: FMT === "story" ? 420 : 330, rotulo: "foto " + (i + 1) }
@@ -510,7 +516,7 @@ const MOLDURAS = [
       x.restore();
       x.save(); x.translate(CW / 2, CH / 2 - 30); x.rotate((v ? -2 : -1.5) * RAD); x.translate(-CW / 2, -CH / 2 + 30);
       sl.forEach((s, i) => { desenharFoto(x, s, f[i], i); escrever(x, `${i + 1}A`, v ? s.cx + s.w / 2 + 40 : s.cx - s.w / 2 + 40, v ? s.cy : s.cy + s.h / 2 + 30, { tam: 22, fonte: "MontB", cor: "#F0A33A" }); });
-      escrever(x, "AGAPIX 400 · RECONECTADOS 2027 · ◀ 05 ◀ 06 ◀ 07", v ? 110 : CW / 2, v ? CH / 2 : 900, { tam: 22, fonte: "MontB", cor: "#F0A33A", rot: v ? -90 : 0, espaco: 3 });
+      escrever(x, "AGAPIX 400 · RETIRO 2027 · ◀ 05 ◀ 06 ◀ 07", v ? 110 : CW / 2, v ? CH / 2 : 900, { tam: 22, fonte: "MontB", cor: "#F0A33A", rot: v ? -90 : 0, espaco: 3 });
       x.restore();
       if (v) escrever(x, "rolo de memórias", 540, CH - 90, { tam: 66, fonte: "Marker", cor: COR.cafe, rot: -2 });
       else escrever(x, "rolo de memórias", 1650, 1010, { tam: 50, fonte: "Marker", cor: COR.cafe, rot: -2 });
@@ -551,7 +557,7 @@ const MOLDURAS = [
       const dx = v ? 590 : 760, dy = s.cy - s.h / 2 + 20;
       const campo = (rot, val, k) => { escrever(x, rot, dx, dy + k * 92, { tam: 20, fonte: "MontB", cor: "#7A7466", alinhar: "left" }); escrever(x, val, dx, dy + k * 92 + 34, { tam: 36, fonte: "Mont", cor: "#222", alinhar: "left", largura: v ? 420 : 520 }); };
       campo("NOME / NAME", (_ses() && _ses().nome || "Acampante").toUpperCase(), 0); campo("EQUIPE", nomeEq().toUpperCase(), 1);
-      campo("DESTINO", "RECONECTADOS", 2); campo("VALIDADE", "PARA SEMPRE", 3); if (v) campo("EMISSÃO", "05 FEV 2027", 4);
+      campo("DESTINO", "", 2); marca(x, dx, dy + 2 * 92 + 34, { alt: 32, escuro: true, alinhar: "left" }); campo("VALIDADE", "PARA SEMPRE", 3); if (v) campo("EMISSÃO", "05 FEV 2027", 4);
       const mrz = `P<BRA<RECONECTADO<<${(_ses() && _ses().nome || "ACAMPANTE").toUpperCase().replace(/[^A-Z]/g, "<")}<<<<<<<<<<<<<<<`;
       escrever(x, mrz.slice(0, v ? 36 : 56), CW / 2, CH / 2 + ph / 2 - 110, { tam: v ? 30 : 34, fonte: "monospace", cor: "#333", largura: pw - 80 });
       escrever(x, "2027<<05FEV<<ÁGAPE<<AMOR<<FÉ<<ALEGRIA<<<<<<<<<<<<<<".slice(0, v ? 36 : 56), CW / 2, CH / 2 + ph / 2 - 66, { tam: v ? 30 : 34, fonte: "monospace", cor: "#333", largura: pw - 80 });
@@ -569,7 +575,7 @@ const MOLDURAS = [
       escrever(x, "a noite toda", G.sub.x, G.sub.y + (G.vert ? 20 : 80), { tam: 56, fonte: "Caveat", cor: "#FFD6EC", brilhoCor: "#FF4FA3" });
       x.save(); x.shadowColor = "#4FD8FF"; x.shadowBlur = 30; setas(x, G.tl[0] + 10, G.tl[1], 120, "#9DEBFF", 2.2); x.restore();
       x.save(); x.shadowColor = "#FF4FA3"; x.shadowBlur = 30; coracao(x, G.tr[0], G.tr[1], 80, "rgba(0,0,0,0)", 10, "#FF9ACB"); x.restore();
-      escrever(x, "RECONECTADOS 2027", G.vert ? 540 : G.tit.x, G.ass[1], { tam: 30, fonte: "Mont", cor: "#9DEBFF", brilhoCor: "#4FD8FF", espaco: 4 }) } },
+      { x.save(); x.shadowColor = "#4FD8FF"; x.shadowBlur = 18; x.fillStyle = "#9DEBFF"; x.font = "900 32px Montserrat, sans-serif"; linhaRec(x, "", "2027", G.vert ? 540 : G.tit.x, G.ass[1], 36, false); x.restore(); } } },
   { id: "postit", nome: "Mural de recados", n: 1,
     slots: G => [fotoG(G, -160, -260, G.vert ? -40 : -40, { rot: -3 })],
     desenhar(x, f, G){ x.fillStyle = "#B88A5A"; x.fillRect(0, 0, CW, CH); const r = rnd(181);
@@ -606,7 +612,7 @@ const MOLDURAS = [
       const v = G.vert, base = v ? CH - (FMT === "story" ? 380 : 330) : CH - 300;
       escrever(x, `ESTRELANDO ${(_ses() && _ses().nome || "VOCÊ").toUpperCase()}`, CW / 2, 80 + (FMT === "story" ? 50 : 0), { tam: 28, fonte: "MontB", cor: "#EDE3D6", espaco: 6, largura: CW - 100 });
       escrever(x, "EM CARTAZ", CW / 2, base - 120, { tam: 30, fonte: "MontB", cor: COR.most, espaco: 10 });
-      escrever(x, "RECONECTADOS", CW / 2, base - 20, { tam: v ? 130 : 160, fonte: "Mont", cor: "#fff", largura: CW - 80, sombraOn: true });
+      marca(x, CW / 2, base - 20, { alt: v ? 140 : 160, larg: CW - 140, sombraOn: true });
       escrever(x, "UMA HISTÓRIA REAL DE FÉ, AMIZADE E MUITO AGAPIX", CW / 2, base + 70, { tam: 26, fonte: "MontB", cor: "#E6D6C2", largura: CW - 120 });
       escrever(x, "DIREÇÃO DE ARTE MINISTÉRIO JOVEM ÁGAPE · TRILHA SONORA O LOUVOR DA GALERA · PRODUÇÃO BANCO ÁGAPE · ELENCO TODOS OS ACAMPANTES", CW / 2, base + 125, { tam: 16, fonte: "MontB", cor: "#9C8F82", largura: CW - 120 });
       escrever(x, "5 A 10 DE FEVEREIRO · SÓ NOS RETIROS", CW / 2, base + 175, { tam: 32, fonte: "Mont", cor: COR.most, largura: CW - 120 }) } },
@@ -621,7 +627,7 @@ const MOLDURAS = [
       x.save(); sombra(x, 30, 16, .45); x.fillStyle = "#fff"; x.fillRect(s.cx - s.w / 2, s.cy - s.h / 2, s.w, s.h); semSombra(x); x.restore();
       desenharFoto(x, s, f[0], 0);
       x.save(); x.fillStyle = "rgba(20,10,12,.55)"; x.fillRect(s.cx - s.w / 2, s.cy + s.h / 2 - 150, s.w, 150); x.restore();
-      escrever(x, "RECONECTADOS", s.cx - s.w / 2 + 40, s.cy + s.h / 2 - 95, { tam: 60, fonte: "Mont", cor: "#fff", alinhar: "left", largura: s.w - 80 });
+      marca(x, s.cx - s.w / 2 + 40, s.cy + s.h / 2 - 95, { alt: 52, larg: s.w - 80, alinhar: "left" });
       escrever(x, `${primeiroNome()} · ao vivo no retiro 2027`, s.cx - s.w / 2 + 40, s.cy + s.h / 2 - 40, { tam: 34, fonte: "Caveat", cor: COR.most, alinhar: "left", largura: s.w - 80 });
       const lx = G.vert ? 540 : G.tit.x + 40, ly = G.vert ? s.cy + s.h / 2 + 130 : 860;
       escrever(x, "LADO A: Deus · LADO B: os amigos", lx, ly, { tam: 34, fonte: "MontB", cor: COR.cafe, largura: G.vert ? 940 : 420 });
@@ -638,7 +644,7 @@ function pintar(c, i, comFotos, fmt){
 function slotsAtuais(){ usarFormato(formato); return MOLDURAS[atual].slots(geo()); }
 window.scrapbook = async function(alvo){
   const el = typeof alvo === "string" ? $(alvo) : alvo;
-  el.innerHTML = `<div class="sb-topo"><h3>Meu scrapbook do retiro</h3><p>Escolha o formato e a moldura, coloque sua foto e poste! 📸✨ ${MOLDURAS.length} molduras exclusivas do Reconectados.</p></div>
+  el.innerHTML = `<div class="sb-topo"><h3>Meu scrapbook do retiro</h3><p>Escolha o formato e a moldura, coloque sua foto e poste! 📸✨ ${MOLDURAS.length} molduras exclusivas do ${REC()}.</p></div>
     ${seg("sb-fmt", [["post", "Post 3:4"], ["story", "Story 9:16"], ["paisagem", "Paisagem 16:9"]], formato)}
     <div class="sb-palco" id="sb-palco"><canvas id="sb-cv"></canvas></div>
     <p class="sb-dica">Toque na foto para trocar · arraste para ajustar · dois dedos para aproximar</p>
@@ -722,7 +728,7 @@ function abrirLink(u){ try { window.open(u, "_blank"); } catch (e) { location.hr
 window.radioCliente = async function(alvo){
   const el = typeof alvo === "string" ? $(alvo) : alvo;
   let modo = window._rdModo || "recado";
-  el.innerHTML = `<div class="rd-topo"><h3><span class="rd-onda"><i></i><i></i><i></i><i></i></span>Rádio Reconectados</h3><p>Mande um recado pra ser lido no ar ou peça sua música. Vai direto pro estúdio! 🎙️</p></div>
+  el.innerHTML = `<div class="rd-topo"><h3><span class="rd-onda"><i></i><i></i><i></i><i></i></span>Rádio ${REC()}</h3><p>Mande um recado pra ser lido no ar ou peça sua música. Vai direto pro estúdio! 🎙️</p></div>
     ${seg("rd-seg", [["recado", "📻 Recado"], ["musica", "🎵 Pedir música"]], modo)}
     <div class="bloco" id="rd-form"></div>
     <h2>Meus envios</h2><div id="rd-meus"><div class="vazio">Carregando…</div></div>`;
@@ -1152,7 +1158,7 @@ const FASE_REC = {
 };
 window.reconeclicado = async function(alvo){
   const el = typeof alvo === "string" ? $(alvo) : alvo;
-  const topo = `<div class="rd-topo rc-topo"><h3>📸 Reconeclicado</h3><p>O concurso da foto mais criativa do Reconectados 2027. Sua foto ganha a moldura oficial do retiro, no formato paisagem 16:9.</p></div>`;
+  const topo = `<div class="rd-topo rc-topo"><h3>📸 Reconeclicado</h3><p>O concurso da foto mais criativa do ${REC()} 2027. Sua foto ganha a moldura oficial do retiro, no formato paisagem 16:9.</p></div>`;
   el.innerHTML = topo + `<div id="rc-c"><div class="vazio">Carregando…</div></div>`;
   let p = null;
   const escolher = () => { const i = document.createElement("input"); i.type = "file"; i.accept = "image/*"; i.onchange = () => i.files[0] && editorRec(i.files[0], carregar); i.click(); };
@@ -1229,6 +1235,112 @@ window.gConcurso = async function(alvo){
   el.innerHTML = `<div class="vazio">Carregando…</div>`; carregar();
 };
 
+/* ================= JOGOS 1x1 E EM GRUPO: FORCA E MEMÓRIA ================= */
+const q1 = (s, r) => r.querySelector(s), qa = (s, r) => [...r.querySelectorAll(s)];
+const NOME_JOGO = { forca: "Forca", memoria: "Jogo da memória" };
+const MAX_JOG = { forca: 6, memoria: 4 };
+let _salaTimer = null;
+const pararSala = () => { if (_salaTimer) { clearInterval(_salaTimer); _salaTimer = null; } };
+function forcaSVG(erros){
+  const p = [
+    '<path d="M10 116h60"/>', '<path d="M24 116V8h46"/>', '<path d="M70 8v14"/>',
+    '<circle cx="70" cy="32" r="10"/>', '<path d="M70 42v30"/>', '<path d="M70 50l-14 12M70 50l14 12"/>', '<path d="M70 72l-12 20M70 72l12 20"/>'];
+  return `<svg viewBox="0 0 100 124" class="fc-svg" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    ${p.map((d, i) => `<g stroke="${i < erros ? (i >= 3 ? "#C8402E" : "#4A3024") : "rgba(74,48,36,.12)"}">${d}</g>`).join("")}</svg>`;
+}
+window.jogosSala = async function(alvo, salaId){
+  const el = typeof alvo === "string" ? $(alvo) : alvo; if (!el) return;
+  pararSala();
+  if (salaId) return abrirSala(el, salaId);
+  el.innerHTML = `<div class="vazio">Carregando…</div>`;
+  let l; try { l = await rpc("jogos_lobby", { p_token: sessao.token }); } catch (e) { el.innerHTML = `<div class="vazio">${esc(e.message)}</div>`; return; }
+  const item = (s, minha) => `<button class="jg-sala" data-sala="${s.id}" data-cod="${s.codigo}" data-minha="${minha ? 1 : ""}">
+      <span class="jg-ic">${s.jogo === "forca" ? "🪢" : "🃏"}</span><span class="jg-tx"><b>${NOME_JOGO[s.jogo]}</b><small>${minha ? (s.status === "jogando" ? "em andamento" : s.status === "fim" ? "terminou · revanche?" : "esperando jogadores") : "criada por " + esc((s.criador || "").split(" ")[0])} · ${s.n}/${MAX_JOG[s.jogo]} jogadores</small></span>
+      <span class="jg-cod">${s.codigo}</span></button>`;
+  el.innerHTML = `<div class="rd-topo jg-topo"><h3>🎮 Jogos com a galera</h3><p>Jogue 1 contra 1 ou em grupo, na hora. ${l.pode_premio && l.premio ? `Quem vencer ganha <b>${agTxt(l.premio)}</b> do banco (vale para ${l.limite} vitória${l.limite === 1 ? "" : "s"} por dia · hoje: ${Math.min(l.ganhos_hoje, l.limite)}/${l.limite}).` : "Vale a honra (e a resenha)! 😄"}</p></div>
+    ${l.ligados ? `<div class="jg-novo"><button class="jg-criar" data-jogo="forca"><span>🪢</span><b>Criar Forca</b><small>2 a 6 jogadores</small></button>
+      <button class="jg-criar" data-jogo="memoria"><span>🃏</span><b>Criar Memória</b><small>2 a 4 jogadores</small></button></div>
+    <div class="bloco"><label>Entrar com o código da sala</label><div class="linha2"><input id="jg-cod" inputmode="numeric" maxlength="4" placeholder="ex.: 4821"><button class="btn amarelo" id="jg-entrar" style="margin:0">Entrar</button></div></div>`
+    : `<div class="bloco"><p>Os jogos estão pausados pela organização agora. 🙏</p></div>`}
+    ${l.minhas.length ? `<h2>Minhas salas</h2>${l.minhas.map(s => item(s, true)).join("")}` : ""}
+    <h2>Salas esperando jogadores</h2>${l.abertas.length ? l.abertas.map(s => item(s, false)).join("") : `<div class="vazio">Nenhuma sala aberta. Crie uma e chame a galera!</div>`}`;
+  qa(".jg-criar", el).forEach(b => b.onclick = async () => { b.disabled = true; try { const s = await rpc("sala_criar", { p_token: sessao.token, p_jogo: b.dataset.jogo }); abrirSala(el, s.id, s); } catch (e) { b.disabled = false; toast(e.message); } });
+  const entrar = async cod => { try { const s = await rpc("sala_entrar", { p_token: sessao.token, p_codigo: cod }); abrirSala(el, s.id, s); } catch (e) { toast(e.message); } };
+  if (q1("#jg-entrar", el)) q1("#jg-entrar", el).onclick = () => entrar(q1("#jg-cod", el).value);
+  qa(".jg-sala", el).forEach(b => b.onclick = () => b.dataset.minha ? abrirSala(el, Number(b.dataset.sala)) : entrar(b.dataset.cod));
+};
+async function abrirSala(el, id, inicial){
+  pararSala();
+  let s = inicial || null, ocupado = false, ultimoMsg = null;
+  const atualizar = async () => {
+    if (!document.body.contains(el) || !el.querySelector("[data-salaview]") && s) { pararSala(); return; }
+    if (el.offsetParent === null) return;
+    if (ocupado) return;
+    try { s = await rpc("sala_estado", { p_token: sessao.token, p_sala: id }); desenhar(); } catch (e) { pararSala(); toast(e.message); window.jogosSala(el); }
+  };
+  const jogar = async v => { if (ocupado) return; ocupado = true;
+    try { s = await rpc("sala_jogar", { p_token: sessao.token, p_sala: id, p_valor: String(v) }); desenhar(); } catch (e) { toast(e.message); }
+    ocupado = false; };
+  const desenhar = () => {
+    const eu = s.jogadores.find(j => j.eu), max = MAX_JOG[s.jogo];
+    const ativos = s.jogadores.filter(j => j.ativo);
+    const jog = ativos.map(j => `<div class="jg-p ${j.vez ? "vez" : ""} ${j.venceu ? "venceu" : ""}"><b>${j.venceu ? "🏆 " : ""}${esc(j.nome.split(" ")[0])}${j.eu ? " (você)" : ""}</b><span>${s.status === "esperando" ? (j.vitorias ? j.vitorias + " vitória(s)" : "pronto") : j.pontos + " pt"}</span></div>`).join("");
+    let corpo = "";
+    if (s.status === "esperando") {
+      corpo = `<div class="bloco jg-espera"><p>Passe o código para quem vai jogar com você:</p><div class="jg-codigo">${s.codigo}</div>
+        <p style="font-size:13px;color:var(--cinza)">${ativos.length}/${max} jogadores na sala</p>
+        ${s.sou_criador ? `<button class="btn amarelo" id="sl-comecar" ${ativos.length < 2 ? "disabled" : ""}>${ativos.length < 2 ? "Esperando mais alguém…" : "Começar o jogo!"}</button>` : `<p><b>Esperando ${esc((ativos[0] || {}).nome || "o criador")} começar…</b></p>`}</div>`;
+    } else {
+      const vezTxt = s.status === "fim" ? "" : s.minha_vez ? `<div class="jg-vez eu">Sua vez! <small>${s.vez_seg}s</small></div>` : `<div class="jg-vez">Vez de <b>${esc((s.vez || "").split(" ")[0])}</b> <small>${s.vez_seg}s</small></div>`;
+      if (s.jogo === "memoria") {
+        const cols = s.cartas.length > 16 ? 5 : 4;
+        corpo = vezTxt + `<div class="mm-grade" style="grid-template-columns:repeat(${cols},1fr)">${s.cartas.map((c, i) => `<button class="mm-c ${c.s ? "aberta" : ""} ${c.dono ? (c.dono === s.eu ? "minha" : "achada") : ""}" data-i="${i}" ${!c.s && s.minha_vez && s.status === "jogando" ? "" : "disabled"}>${c.s ? `<span>${c.s}</span>` : `<img src="img/setas.png" alt="">`}</button>`).join("")}</div>`;
+      } else {
+        const usadas = new Set(s.letras || []);
+        corpo = vezTxt + `<div class="bloco fc-caixa">${forcaSVG(s.erros)}<div class="fc-dir"><span class="etq am">${esc(s.dica || "")}</span>
+            <div class="fc-pal">${[...(s.palavra || s.mascara)].map(ch => ch === " " ? `<i class="esp"></i>` : `<i>${ch === "_" ? "" : ch}</i>`).join("")}</div>
+            <small>Erros: ${s.erros}/${s.max}</small></div></div>
+          ${s.status === "jogando" ? `<div class="fc-teclas">${"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(l => `<button data-l="${l}" ${usadas.has(l) || !s.minha_vez ? "disabled" : ""} class="${usadas.has(l) ? "usada" : ""}">${l}</button>`).join("")}</div>
+          ${s.minha_vez ? `<div class="linha2" style="margin-top:8px"><input id="fc-chute" placeholder="Já sabe? Chute a palavra"><button class="btn claro" id="fc-chutar" style="margin:0">Chutar</button></div><p style="font-size:12px;color:var(--cinza);margin-top:4px">Chute certo vale +3 e mais 1 por letra que faltava. Chute errado conta como erro.</p>` : ""}` : ""}`;
+      }
+      if (s.status === "fim") {
+        const v = ativos.filter(j => j.venceu);
+        corpo += `<div class="bloco jg-fim">${v.length ? `<b>🏆 ${v.map(j => esc(j.nome.split(" ")[0])).join(" e ")} ${v.length > 1 ? "empataram" : "venceu"}!</b>` : `<b>${s.jogo === "forca" ? "A forca venceu dessa vez! 😅" : "Fim de jogo!"}</b>`}
+          ${s.palavra ? `<p>A palavra era <b>${esc(s.palavra)}</b>.</p>` : ""}
+          <button class="btn amarelo" id="sl-revanche">Jogar de novo com a mesma galera</button></div>`;
+      }
+    }
+    el.innerHTML = `<div data-salaview><div class="jg-cab"><button class="voltar" id="sl-voltar" style="margin:0"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Jogos</span></button>
+        <span class="jg-nome">${s.jogo === "forca" ? "🪢" : "🃏"} ${NOME_JOGO[s.jogo]} · <b>${s.codigo}</b></span></div>
+      <div class="jg-ps">${jog}</div>${s.msg && s.status !== "esperando" ? `<p class="jg-msg">${esc(s.msg)}</p>` : ""}${corpo}
+      <button class="btn claro" id="sl-sair" style="margin-top:14px">Sair da sala</button></div>`;
+    if (s.msg !== ultimoMsg && s.status === "jogando" && s.minha_vez && ultimoMsg !== null) { try { navigator.vibrate && navigator.vibrate(60); } catch (e) {} }
+    ultimoMsg = s.msg;
+    q1("#sl-voltar", el).onclick = () => { pararSala(); window.jogosSala(el); };
+    q1("#sl-sair", el).onclick = async () => { pararSala(); try { await rpc("sala_sair", { p_token: sessao.token, p_sala: id }); } catch (e) {} window.jogosSala(el); };
+    if (q1("#sl-comecar", el)) q1("#sl-comecar", el).onclick = async () => { try { s = await rpc("sala_comecar", { p_token: sessao.token, p_sala: id }); desenhar(); } catch (e) { toast(e.message); } };
+    if (q1("#sl-revanche", el)) q1("#sl-revanche", el).onclick = async () => { try { s = await rpc("sala_comecar", { p_token: sessao.token, p_sala: id }); desenhar(); } catch (e) { toast(e.message); } };
+    qa(".mm-c:not([disabled])", el).forEach(b => b.onclick = () => jogar(b.dataset.i));
+    qa(".fc-teclas button:not([disabled])", el).forEach(b => b.onclick = () => jogar(b.dataset.l));
+    if (q1("#fc-chutar", el)) q1("#fc-chutar", el).onclick = () => { const v = q1("#fc-chute", el).value.trim(); if (v.length < 2) return toast("Digite a palavra inteira."); jogar(v); };
+  };
+  if (s) desenhar(); else el.innerHTML = `<div data-salaview><div class="vazio">Entrando na sala…</div></div>`;
+  await atualizar();
+  _salaTimer = setInterval(atualizar, 1500);
+}
+window.gJogos = async function(alvo){
+  const el = typeof alvo === "string" ? $(alvo) : alvo;
+  let g; try { g = await rpc("ger_jogos", { p_token: sessao.token }); } catch (e) { el.innerHTML = `<div class="vazio">${esc(e.message)}</div>`; return; }
+  el.innerHTML = `<div class="bloco"><h4>Como funciona</h4><p style="font-size:13.5px">Os acampantes criam uma sala de <b>Forca</b> ou <b>Jogo da memória</b> e jogam 1 contra 1 ou em grupo, em turnos. Quem vence ganha um prêmio fixo do banco — ninguém aposta nada.</p></div>
+    <div class="bloco"><label style="display:flex;gap:8px;align-items:center;font-weight:800"><input type="checkbox" id="gj-lig" ${g.ligados ? "checked" : ""}> <span>Jogos liberados</span></label>
+      <div class="linha2" style="margin-top:10px"><div><label>Prêmio por vitória (α$)</label><input id="gj-premio" type="number" min="0" max="100" value="${g.premio}"></div>
+      <div><label>Vitórias premiadas por dia</label><input id="gj-lim" type="number" min="0" max="20" value="${g.limite}"></div></div>
+      <button class="btn amarelo" id="gj-salvar">Salvar</button></div>
+    <div class="bloco"><p><b>${g.partidas}</b> partida(s) jogadas · <b>${g.agora}</b> rolando agora</p></div>
+    <h2>Quem mais venceu</h2>${g.top.length ? `<div class="lista">${g.top.map((t, i) => `<div class="item"><div style="width:30px;font-weight:900;text-align:center">${i + 1}º</div><div class="meio"><div class="t1">${esc(t.nome)}</div><div class="t2">${esc(t.grupo || "")}</div></div><div class="val">${t.v} 🏆</div></div>`).join("")}</div>` : `<div class="vazio">Ninguém jogou ainda.</div>`}`;
+  q1("#gj-salvar", el).onclick = async () => { try { await rpc("ger_jogos_salvar", { p_token: sessao.token, p_ligados: q1("#gj-lig", el).checked, p_premio: Number(q1("#gj-premio", el).value), p_limite: Number(q1("#gj-lim", el).value) }); toast("Salvo!"); } catch (e) { toast(e.message); } };
+};
+
 const css3 = document.createElement("style");
 css3.textContent = `
 .rd-acoes.rd-4{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -1271,21 +1383,40 @@ html.noite .am-msg{background:#3D3028;color:#F3E9DC}html.noite .am-msg.eu{backgr
 .rc-podio .rc-p0{grid-column:1/-1;outline:4px solid var(--mostarda);outline-offset:-4px}
 .rc-lug{position:absolute;left:8px;top:8px;padding:5px 10px;border-radius:12px;color:#fff;background:rgba(0,0,0,.7)}
 .rc-lug b{display:block;font-size:14px}.rc-lug small{font-size:11.5px;opacity:.9}
-.vl-inv{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 2px}
-.vl-inv span{font-size:13px;font-weight:800;margin-right:4px}
-.vl-inv button{border:1.5px solid var(--linha);background:#fff;border-radius:20px;padding:7px 12px;font-weight:800;font-size:13px;color:var(--cafe);cursor:pointer}
-.vl-inv button.on{background:var(--cafe);color:var(--mostarda);border-color:var(--cafe)}
-.vl-inv button:disabled{opacity:.35}
-.vl-dica{font-size:12.5px;color:var(--marrom);margin:4px 0 8px}
-.vl-topo{background:linear-gradient(135deg,#2F1D14,#5E3E2E);color:#fff;border:0}.vl-topo p{color:#E9DCCF;font-size:13.5px;margin-top:4px}
-.vl-pote{font-weight:900;color:var(--cafe)}
-.vl-eqs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.vl-eq{text-align:left;border:1.5px solid var(--linha);background:#fff;border-radius:14px;padding:10px;cursor:pointer;display:flex;flex-direction:column;gap:2px;color:var(--cafe)}
-.vl-eq b{font-size:14px}.vl-eq small{font-size:12px;color:var(--cinza)}.vl-eq i{font-style:normal;font-size:12px;font-weight:800;color:#C9951C}
-.vl-eq.minha{border-color:var(--mostarda);background:#FFF6DF}.vl-eq.venceu{border-color:var(--verde,#3E7C4F);background:#EAF5EC}
-.vl-eq:disabled{cursor:default;opacity:.75}.vl-eq.minha:disabled,.vl-eq.venceu:disabled{opacity:1}
-.vl-res{font-size:13.5px;margin-top:4px}.vl-res.ok{color:#3E7C4F}
 .dr-passos{margin:8px 0 12px 18px;padding:0;font-size:13.5px;line-height:1.5}.dr-passos li{margin-bottom:6px}
+.jg-topo{background:radial-gradient(circle at 85% 15%,rgba(245,194,63,.35),transparent 45%),linear-gradient(135deg,#2C4B73,#3D2028)}
+.jg-novo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.jg-criar{border:0;border-radius:16px;padding:16px 10px;background:var(--cafe);color:#fff;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;box-shadow:var(--sombra)}
+.jg-criar span{font-size:30px}.jg-criar b{font-size:15px;color:var(--mostarda)}.jg-criar small{font-size:12px;color:#E9DCCF}
+.jg-sala{width:100%;display:flex;align-items:center;gap:10px;background:var(--creme);border:1px solid var(--linha);border-radius:14px;padding:10px 12px;margin-bottom:8px;text-align:left;cursor:pointer;color:var(--cafe)}
+.jg-ic{font-size:26px}.jg-tx{flex:1}.jg-tx b{display:block;font-size:14.5px}.jg-tx small{font-size:12px;color:var(--cinza)}
+.jg-cod{font-weight:900;letter-spacing:2px;background:var(--cafe);color:var(--mostarda);border-radius:10px;padding:6px 9px;font-size:14px}
+.jg-cab{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0 10px}.jg-nome{font-size:13.5px}
+.jg-ps{display:flex;flex-wrap:wrap;gap:6px}
+.jg-p{flex:1 1 30%;min-width:90px;background:var(--creme);border:1.5px solid var(--linha);border-radius:12px;padding:7px 9px;display:flex;flex-direction:column}
+.jg-p b{font-size:13px}.jg-p span{font-size:12px;color:var(--cinza)}
+.jg-p.vez{border-color:var(--mostarda);background:#FFF6DF;box-shadow:0 0 0 3px rgba(245,194,63,.3)}.jg-p.venceu{border-color:#3E7C4F;background:#EAF5EC}
+.jg-msg{text-align:center;font-weight:700;font-size:13.5px;margin:10px 4px 4px;color:var(--marrom)}
+.jg-vez{text-align:center;margin:8px 0;padding:8px;border-radius:12px;background:#EFE6DA;font-size:14px}
+.jg-vez.eu{background:var(--mostarda);color:var(--cafe);font-weight:900;animation:jgpulsa 1.2s infinite}
+.jg-vez small{opacity:.7;margin-left:4px}
+@keyframes jgpulsa{50%{transform:scale(1.03)}}
+.jg-espera{text-align:center}.jg-codigo{font-size:46px;font-weight:900;letter-spacing:10px;color:var(--cafe);margin:6px 0}
+.jg-fim{text-align:center;margin-top:12px}.jg-fim b{font-size:17px}
+.mm-grade{display:grid;gap:7px;margin-top:6px}
+.mm-c{aspect-ratio:3/4;border:0;border-radius:12px;background:linear-gradient(135deg,#4A3024,#2F1D14);display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.18);transition:transform .25s}
+.mm-c img{width:52%;opacity:.9}.mm-c:not([disabled]):active{transform:scale(.94)}
+.mm-c.aberta{background:#FFFDF8;border:2px solid var(--linha);transform:rotateY(0)}.mm-c span{font-size:30px}
+.mm-c.minha{background:#FFF6DF;border-color:var(--mostarda)}.mm-c.achada{background:#EEE6DA;opacity:.75}
+.mm-c[disabled]{cursor:default}
+.fc-caixa{display:flex;gap:12px;align-items:center}.fc-svg{width:96px;flex:none}
+.fc-dir{flex:1;min-width:0}.fc-dir small{font-size:12px;color:var(--cinza)}
+.fc-pal{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 6px}
+.fc-pal i{font-style:normal;width:22px;height:30px;border-bottom:3px solid var(--cafe);font-weight:900;font-size:19px;text-align:center;line-height:30px;color:var(--cafe)}
+.fc-pal i.esp{border:0;width:10px}
+.fc-teclas{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px}
+.fc-teclas button{border:0;border-radius:9px;padding:10px 0;font-weight:900;font-size:15px;background:var(--cafe);color:#fff;cursor:pointer}
+.fc-teclas button[disabled]{background:#E7DDD0;color:#A99786;cursor:default}.fc-teclas button.usada{text-decoration:line-through}
 .vd-tx b{display:block;font-size:15px}.vd-tx small{color:var(--cinza)}
 `;
 document.head.appendChild(css3);

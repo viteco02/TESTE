@@ -36,6 +36,9 @@ button,input,select{font:inherit;color:inherit}
 .selo{width:42px;height:42px;border-radius:12px;background:var(--cafe2);display:grid;place-items:center;flex:none;
   box-shadow:inset 0 0 0 1.5px rgba(245,194,63,.35)}
 .selo svg{width:26px;height:26px}
+.setas-img{width:28px;height:auto}
+img.rec{height:.78em;width:auto;vertical-align:-.02em;display:inline-block}
+.sub-rec{display:flex!important;align-items:center;gap:5px}.sub-rec img.rec{height:10px}
 .selo img{width:28px;height:auto;display:block}
 .marca-login .selo img{width:32px}
 .cartao img.setas-fundo{height:auto;opacity:.14}
@@ -382,7 +385,7 @@ textarea:focus{border-color:var(--mostarda)}
 <section id="tela-cliente" class="hidden">
   <header class="topo"><div class="in">
     <div class="marca"><div class="selo"><img src="img/setas.png" alt="" class="setas-img"></div>
-      <div><b>Banco Ágape</b><small>Reconectados 2027</small></div></div>
+      <div><b>Banco Ágape</b><small class="sub-rec"><img class="rec" src="img/reconectados-texto.png" alt="Reconectados"> 2027</small></div></div>
     <div class="acoes"><button class="icone-btn" id="c-sino" aria-label="Notificações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="badge hidden"></span></button>
     <button class="icone-btn" id="c-menu" aria-label="Opções"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button></div>
   </div></header>
@@ -488,7 +491,7 @@ textarea:focus{border-color:var(--mostarda)}
       <button class="btn claro" id="g-pin" type="button">Trocar meu PIN</button>
       <button class="btn" id="g-sair" type="button">Sair</button>
     </div>
-    <p style="color:var(--cinza);font-size:13px;text-align:center;margin-top:18px">Banco Ágape · Retiro Espiritual Reconectados 2027</p>
+    <p style="color:var(--cinza);font-size:13px;text-align:center;margin-top:18px">Banco Ágape · Retiro Espiritual <img class="rec" src="img/reconectados-texto-escuro.png" alt="Reconectados"> 2027</p>
   </div>
 
   <nav class="abas" id="abas-g"><div class="in">
@@ -503,8 +506,23 @@ textarea:focus{border-color:var(--mostarda)}
 
 <script>
 const IMG_SETAS = new Image(); IMG_SETAS.src = "img/setas.png";
-window.setasProntas = () => IMG_SETAS.complete && IMG_SETAS.naturalWidth ? Promise.resolve() : new Promise(r => { IMG_SETAS.addEventListener("load", r); IMG_SETAS.addEventListener("error", r); setTimeout(r, 3000); });
+window.setasProntas = () => Promise.all([IMG_SETAS, IMG_REC, IMG_REC_E].map(im => im.complete && im.naturalWidth ? Promise.resolve() : new Promise(r => { im.addEventListener("load", r); im.addEventListener("error", r); setTimeout(r, 3000); })));
 /* desenha as setas reais da logo dentro de uma caixa quadrada (x0, y0, lado) */
+const IMG_REC = new Image(); IMG_REC.src = "img/reconectados-texto.png";
+const IMG_REC_E = new Image(); IMG_REC_E.src = "img/reconectados-texto-escuro.png";
+const _pronta = im => im.complete && im.naturalWidth ? Promise.resolve() : new Promise(r => { im.addEventListener("load", r); im.addEventListener("error", r); setTimeout(r, 3000); });
+/* "RECONECTADOS" sempre com a tipografia da logo oficial (recortada do arquivo da logo) */
+window.REC = (escuro, cls = "rec") => `<img class="${cls}" src="img/reconectados-texto${escuro ? "-escuro" : ""}.png" alt="Reconectados">`;
+window.pintarRec = (x, x0, yMeio, alt, escuro = false, alinhar = "center", alfa = 1) => { const im = escuro ? IMG_REC_E : IMG_REC; if (!im.naturalWidth) return 0;
+  const w = alt * im.naturalWidth / im.naturalHeight, px = alinhar === "center" ? x0 - w / 2 : alinhar === "right" ? x0 - w : x0;
+  x.save(); x.globalAlpha *= alfa; x.drawImage(im, px, yMeio - alt / 2, w, alt); x.restore(); return w; };
+/* texto + marca + texto numa linha só, centralizado em cx (usa a fonte e a cor atuais do contexto) */
+window.linhaRec = (x, antes, depois, cx, y, alt, escuro = false, alinhar = "center") => { const im = escuro ? IMG_REC_E : IMG_REC;
+  const wR = im.naturalWidth ? alt * im.naturalWidth / im.naturalHeight : 0, gap = alt * 0.35;
+  const wa = antes ? x.measureText(antes).width + gap : 0, wd = depois ? x.measureText(depois).width + gap : 0, tot = wa + wR + wd;
+  let px = alinhar === "center" ? cx - tot / 2 : alinhar === "right" ? cx - tot : cx; const al = x.textAlign, bl = x.textBaseline; x.textAlign = "left"; x.textBaseline = "middle";
+  if (antes) { x.fillText(antes, px, y); px += wa; } pintarRec(x, px, y, alt, escuro, "left"); px += wR + gap; if (depois) x.fillText(depois, px, y);
+  x.textAlign = al; x.textBaseline = bl; return tot; };
 window.pintarSetas = (x, x0, y0, lado, alfa = 1) => { if (!IMG_SETAS.naturalWidth) return; const w = lado * 0.86, hh = w * IMG_SETAS.naturalHeight / IMG_SETAS.naturalWidth;
   x.save(); x.globalAlpha *= alfa; x.drawImage(IMG_SETAS, x0 + (lado - w) / 2, y0 + (lado - hh) / 2, w, hh); x.restore(); };
 </script>
@@ -888,7 +906,7 @@ async function desenharComprovante(t){
   x.fillStyle = "#7A5641"; x.font = F(700, 19); x.fillText("CÓDIGO DE AUTENTICAÇÃO", 80, y + 44);
   x.fillStyle = "#4A3024"; x.font = "700 28px ui-monospace, Menlo, monospace"; x.fillText(autenticacao(t), 80, y + 88);
   x.fillStyle = "#8C7B6B"; x.font = F(600, 18); x.textAlign = "center";
-  x.fillText("Agapix (α$) é a moeda do Retiro Espiritual Reconectados 2027.", W / 2, H - 48);
+  linhaRec(x, "Agapix (α$) é a moeda do Retiro Espiritual", "2027.", W / 2, H - 54, 15, true);
   return c.toDataURL("image/png");
 }
 async function verFoto(tid){
