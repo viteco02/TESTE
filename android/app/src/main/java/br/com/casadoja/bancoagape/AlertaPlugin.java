@@ -25,6 +25,9 @@ public class AlertaPlugin extends Plugin {
 
     /** Liga o vigia com a sessão do cliente (funciona com o app fechado). */
     @PluginMethod public void vigiar(PluginCall call) {
+        String novo = call.getString("token");
+        if (novo != null && !novo.equals(VigiaService.prefs(getContext()).getString("token", null)))
+            VigiaService.prefs(getContext()).edit().putLong("ultimoNotif", 0).apply();
         VigiaService.prefs(getContext()).edit()
             .putString("url", call.getString("url")).putString("key", call.getString("key")).putString("token", call.getString("token")).apply();
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(getContext(), Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED && getActivity() != null)

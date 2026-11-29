@@ -8,6 +8,9 @@ import android.view.WindowManager;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
+    static volatile boolean visivel = false;
+    @Override public void onResume() { super.onResume(); visivel = true; }
+    @Override public void onPause() { visivel = false; super.onPause(); }
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(AlertaPlugin.class);

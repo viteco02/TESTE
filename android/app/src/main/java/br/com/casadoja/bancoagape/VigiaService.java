@@ -88,12 +88,13 @@ public class VigiaService extends Service {
         if (url == null || key == null || token == null) return;
         HttpURLConnection con = null;
         try {
-            con = (HttpURLConnection) new URL(url + "/rest/v1/rpc/alerta_pendente").openConnection();
+            con = (HttpURLConnection) new URL(url + "/rest/v1/rpc/vigia").openConnection();
             con.setConnectTimeout(8000); con.setReadTimeout(8000);
             con.setRequestMethod("POST"); con.setDoOutput(true);
             con.setRequestProperty("apikey", key);
             con.setRequestProperty("Content-Type", "application/json");
-            byte[] body = ("{\"p_token\":\"" + token + "\"}").getBytes("UTF-8");
+            long desde = sp.getLong("ultimoNotif", 0);
+            byte[] body = ("{\"p_token\":\"" + token + "\",\"p_desde\":" + desde + "}").getBytes("UTF-8");
             try (OutputStream os = con.getOutputStream()) { os.write(body); }
             int code = con.getResponseCode();
             InputStream is = code < 400 ? con.getInputStream() : con.getErrorStream();
@@ -106,11 +107,21 @@ public class VigiaService extends Service {
                 return;
             }
             if (txt.isEmpty() || txt.equals("null")) return;
-            JSONObject o = new JSONObject(txt);
-            long id = o.optLong("id", 0);
-            if (id > sp.getLong("ultimo", 0)) {
-                sp.edit().putLong("ultimo", id).apply();
-                Alarme.tocar(this, o.optString("titulo", null), o.optString("corpo", null));
+            JSONObject res = new JSONObject(txt);
+            long ultimo = res.optLong("ultimo", 0);
+            // notificações novas na barra do celular (como as de Pix)
+            org.json.JSONArray novas = res.optJSONArray("novas");
+            if (desde > 0 && novas != null && !MainActivity.visivel) {
+                for (int k = 0; k < novas.length(); k++) Avisos.mostrar(this, novas.getJSONObject(k));
+            }
+            if (ultimo > desde) sp.edit().putLong("ultimoNotif", ultimo).apply();
+            JSONObject o = res.optJSONObject("alerta");
+            if (o != null) {
+                long id = o.optLong("id", 0);
+                if (id > sp.getLong("ultimo", 0)) {
+                    sp.edit().putLong("ultimo", id).apply();
+                    Alarme.tocar(this, o.optString("titulo", null), o.optString("corpo", null));
+                }
             }
         } catch (Exception ignored) {
         } finally { if (con != null) con.disconnect(); }
