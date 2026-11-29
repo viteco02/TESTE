@@ -34,23 +34,26 @@ const diaNome = k => { const [y,m,d] = k.split("-").map(Number); const x = new D
 const erroModal = e => abrirModal(`<h3>Ops!</h3><p>${esc(e.message || e)}</p><button class="btn claro" onclick="fecharModal()">Fechar</button>`);
 const seg = (id, itens, ativo) => `<div class="seg" id="${id}">${itens.map(([k,t]) => `<button type="button" data-k="${k}" class="${k===ativo?"on":""}">${t}</button>`).join("")}</div>`;
 const ligarSeg = (id, fn) => $$(`#${id} button`).forEach(b => b.onclick = () => fn(b.dataset.k));
+window.seg = seg; window.ligarSeg = ligarSeg;
 const vazio = t => `<div class="bloco" style="text-align:center;color:var(--cinza)">${t}</div>`;
 const val = id => { const e = $(id); return e ? e.value : ""; };
 
 /* ============================ CLIENTE ============================ */
+let subAg = "programacao";
 let abaC = "banco", subFe = "meditacao", subJogos = "desafios", agendaDia = null, cacheAgenda = [];
 
 $$("#abas-c button").forEach(b => b.addEventListener("click", () => trocarAbaC(b.dataset.aba)));
 function trocarAbaC(a){
   abaC = a;
   $$("#abas-c button").forEach(b => b.classList.toggle("ativa", b.dataset.aba === a));
-  ["banco","agenda","fe","jogos","leilao"].forEach(x => $("#aba-c-"+x).classList.toggle("hidden", x !== a));
+  ["banco","agenda","fe","jogos","leilao","estudio"].forEach(x => { const e = $("#aba-c-"+x); if (e) e.classList.toggle("hidden", x !== a); });
   window.scrollTo(0, 0); carregarAbaC();
 }
 window.carregarAbaC = function(silencioso){
   if (!sessao || sessao.papel !== "cliente") return;
   if (abaC === "banco") carregarCliente(true);
-  else if (abaC === "agenda") carregarAgenda();
+  else if (abaC === "agenda") carregarAgenda(silencioso);
+  else if (abaC === "estudio" && !silencioso) window.estudioRadio("#aba-c-estudio");
   else if (abaC === "fe") carregarFe(silencioso);
   else if (abaC === "jogos") carregarJogos(silencioso);
   else if (abaC === "leilao" && !silencioso) carregarLeilao();
@@ -103,12 +106,19 @@ function situacao(lista){
 const checkinAberto = a => { const t = Date.now(), ini = new Date(a.inicio).getTime();
   return t >= ini - 15*60e3 && t <= (a.fim ? new Date(a.fim).getTime() : ini + 2*3600e3); };
 
-async function carregarAgenda(){
+async function carregarAgenda(silencioso){
+  const raiz = $("#aba-c-agenda");
+  if (!$("#ag-seg")) {
+    raiz.innerHTML = seg("ag-seg", [["programacao","Programação"],["radio","📻 Rádio"],["scrap","📸 Scrapbook"]], subAg) + `<div id="ag-c"></div>`;
+    ligarSeg("ag-seg", k => { subAg = k; $$("#ag-seg button").forEach(b => b.classList.toggle("on", b.dataset.k === k)); $("#ag-c").innerHTML = ""; carregarAgenda(); });
+  }
+  if (subAg === "radio") { if (!silencioso) window.radioCliente("#ag-c"); return; }
+  if (subAg === "scrap") { if (!silencioso) window.scrapbook("#ag-c"); return; }
   try { cacheAgenda = await rpc("programacao", { p_token: sessao.token }); desenharAgenda(); }
-  catch (e) { if (!cacheAgenda.length) $("#aba-c-agenda").innerHTML = vazio(esc(e.message)); }
+  catch (e) { if (!cacheAgenda.length) $("#ag-c").innerHTML = vazio(esc(e.message)); }
 }
 function desenharAgenda(){
-  const lista = cacheAgenda, el = $("#aba-c-agenda");
+  const lista = cacheAgenda, el = $("#ag-c");
   if (!lista.length) { el.innerHTML = `<h2 style="margin-top:6px">Programação</h2>` + vazio("A programação do retiro ainda não foi publicada."); return; }
   const dias = [...new Set(lista.map(a => diaChave(a.inicio)))];
   const hoje = diaChave(Date.now());
@@ -136,7 +146,7 @@ function desenharAgenda(){
             a.checkin_valor > 0 ? (checkinAberto(a) ? `<button class="mini" data-scan>Check-in · ${agTxt(a.checkin_valor)}</button>` : passou ? "" : `<span class="etq">check-in vale ${agTxt(a.checkin_valor)}</span>`) : ""}</div>
         </div></div>`; }).join("")}</div>`;
   $$("#ag-dias .chip").forEach(c => c.onclick = () => { agendaDia = c.dataset.d; desenharAgenda(); });
-  $$("#aba-c-agenda [data-scan]").forEach(b => b.onclick = () => abrirScanner("Check-in", "Aponte a câmera para o QR Code da atividade."));
+  $$("#ag-c [data-scan]").forEach(b => b.onclick = () => abrirScanner("Check-in", "Aponte a câmera para o QR Code da atividade."));
 }
 window.fazerCheckin = async function(codigo){
   try {
@@ -416,6 +426,8 @@ window.irParaNotificacao = function(n){
   switch (n.tipo) {
     case "credito": case "debito": case "recebido": trocarAbaC("banco"); return rolar("#c-extrato");
     case "conquista": subJogos = "medalhas"; return trocarAbaC("jogos");
+    case "radio": subAg = "radio"; if ($("#ag-seg")) $("#ag-seg").remove(); return trocarAbaC("agenda");
+    case "radio_novo": if (sessao.radio) return trocarAbaC("estudio"); subAg = "radio"; if ($("#ag-seg")) $("#ag-seg").remove(); return trocarAbaC("agenda");
     case "agenda": return trocarAbaC("agenda");
     case "desafio": subJogos = "desafios"; return trocarAbaC("jogos");
     case "oracao": subFe = "oracao"; return trocarAbaC("fe");
@@ -440,6 +452,7 @@ const CARDS_R = [
   ["quiz", IC.quiz, "Quiz bíblico", "Rodadas relâmpago"],
   ["enquetes", IC.enquete, "Enquetes", "Opinião valendo α$"],
   ["oracao", IC.maos, "Mural de oração", "Editar e excluir pedidos"],
+  ["radio", SVG('<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M7 8l10-5"/><circle cx="15" cy="14" r="3"/><path d="M6 12h4M6 16h4"/>'), "Rádio", "Recados e pedidos de música"],
   ["leilao", IC.martelo, "Leilão", "Catálogo com fotos"],
   ["ranking", IC.coroa, "Ranking dos mais ricos", ""],
   ["retro", IC.medalha, "Retrospectiva do retiro", ""],
@@ -453,7 +466,7 @@ const CARDS_R = [
 const CATEGORIAS = [
   ["Programação", "Agenda, check-in e meditações", ["programacao","meditacoes"]],
   ["Gincana e jogos", "Pontos, telão, sorteio, desafios, quiz e enquetes", ["gincana","placar","sorteio","desafios","quiz","enquetes"]],
-  ["Comunidade e leilão", "Mural de oração e catálogo do leilão", ["oracao","leilao"]],
+  ["Comunidade, rádio e leilão", "Mural de oração, estúdio da rádio e leilão", ["oracao","radio","leilao"]],
   ["Liberar para os clientes", "Ranking e retrospectiva", ["ranking","retro"]],
   ["Pessoas e banco", "Cadastro, cartões, subgerente, regras, metas e backup", ["lote","cartoes","sub","regras","metas","backup"]]
 ];
@@ -485,7 +498,7 @@ window.abrirRetiro = function(sub){
   $("#r-voltar").onclick = () => abrirRetiro();
   window.scrollTo(0, 0);
   ({ programacao: gProgramacao, desafios: gDesafios, meditacoes: gMeditacoes, quiz: gQuiz, enquetes: gEnquetes,
-     leilao: gLeilao, oracao: gOracao, placar: gPlacar, gincana: () => window.gGincana(), sorteio: () => window.gSorteio() })[subR]();
+     leilao: gLeilao, oracao: gOracao, placar: gPlacar, gincana: () => window.gGincana(), sorteio: () => window.gSorteio(), radio: () => window.estudioRadio("#r-c") })[subR]();
 };
 window.alternarLiberacao = function(item){
   const lig = item === "ranking" ? cfgCache && cfgCache.ranking_publico : cfgCache && cfgCache.retrospectiva_liberada;
