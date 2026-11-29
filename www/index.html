@@ -597,6 +597,7 @@ $("#form-login").addEventListener("submit", async e => {
 
 async function sair(silencioso){
   const tk = sessao && sessao.token;
+  if (window.desligarVigia) desligarVigia();
   sessao = null; guardarSessao(null); pararTempoReal(); saldoCarregando();
   clearInterval(iniciar._timer); clearInterval(iniciar._tn);
   fecharModal(); mostrar("login");
@@ -637,7 +638,7 @@ function iniciar(){
   clearInterval(iniciar._timer); clearInterval(iniciar._tn);
   if (!sessao) return mostrar("login");
   ultimoIdVisto = null; notifs = { nao_lidas: 0, itens: [] }; desenharBadge();
-  carregarNotificacoes(); ativarPush(); setTimeout(() => { if (window.conferirTelaCheia && $("#modal").classList.contains("hidden")) conferirTelaCheia(); }, 5000);
+  carregarNotificacoes(); ativarPush(); if (window.ligarVigia) ligarVigia(); setTimeout(() => { if (window.conferirTelaCheia && $("#modal").classList.contains("hidden")) conferirTelaCheia(); }, 5000);
   iniciar._tn = setInterval(() => { if (!document.hidden) carregarNotificacoes(); }, 10000);
   if (sessao.papel === "gerente") {
     mostrar("gerente"); $("#g-eu").textContent = sessao.nome + (sessao.nivel === "sub" ? " (subgerente)" : "");
@@ -786,7 +787,7 @@ function mostrarSaldo(v){
   const el = $("#c-saldo"), antes = el.dataset.v;
   $("#c-moeda").classList.remove("hidden"); el.textContent = fmt(v); el.dataset.v = v;
   if (antes !== undefined && antes !== String(v)) { el.classList.remove("pisca"); void el.offsetWidth; el.classList.add("pisca");
-    if (Number(v) > Number(antes)) { if (window.plim) plim(); if (window.avisoRecebido) avisoRecebido(Number(v) - Number(antes)); } }
+  }
 }
 
 /* ---- Atualizar, extrato completo e comprovante ---- */
@@ -909,6 +910,14 @@ async function carregarCliente(manual){
     $("#c-numero").textContent = String(c.numero).padStart(4, "0");
     $("#c-grupo").textContent = c.grupo || "";
     meuSaldo = c.saldo; meuUsuario = c.usuario; minhaConta = c; if (c.canal) conectarTempoReal(c.canal);
+    // Agapix recebido: só quando aparece uma transação NOVA de entrada (nunca em retirada ou envio)
+    const maxId = c.extrato.reduce((m, t) => Math.max(m, Number(t.id) || 0), 0);
+    if (carregarCliente._dono !== sessao.token) { carregarCliente._dono = sessao.token; carregarCliente._ultimo = maxId; }
+    else if (maxId > carregarCliente._ultimo) {
+      const novos = c.extrato.filter(t => Number(t.id) > carregarCliente._ultimo && t.valor > 0);
+      carregarCliente._ultimo = maxId;
+      if (novos.length) { if (window.plim) plim(); if (window.avisoRecebido) avisoRecebido(novos.reduce((s2, t) => s2 + t.valor, 0), novos.length === 1 ? novos[0].descricao : `${novos.length} entradas`); }
+    }
     $("#c-extrato").innerHTML = c.extrato.length
       ? c.extrato.slice(0, 5).map(t => linhaTransacao(t, false)).join("")
       : `<div class="vazio">Você ainda não recebeu Agapix.<br>Participe das atividades do retiro! 🙌</div>`;

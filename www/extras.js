@@ -539,13 +539,22 @@ window.addEventListener("alertaOracaoNativo", () => { const t = () => { if (!ses
   carregarNotificacoes().then(() => { const al = notifs.itens.find(x => x.tipo === "alerta_oracao" && !x.lida);
     alertaOracao(al || { titulo: "ALERTA: MOMENTO DE ORAÇÃO", corpo: "", criado_em: new Date().toISOString() }); }); }; t(); });
 // Android 14+: pede uma vez a permissão para o alerta abrir em tela cheia
+window.ligarVigia = function(){
+  const AN = alertaNativo(); if (!AN || !sessao || sessao.papel !== "cliente") return;
+  AN.vigiar({ url: SUPABASE_URL, key: SUPABASE_KEY, token: sessao.token }).catch(() => {});
+};
+window.desligarVigia = function(){ const AN = alertaNativo(); if (AN) AN.pararVigia().catch(() => {}); };
 window.conferirTelaCheia = async function(){
   const AN = alertaNativo(); if (!AN || !sessao || sessao.papel !== "cliente") return;
-  try { const r = await AN.status(); if (r.telaCheia || localStorage.getItem("agape_pref_telacheia") === "pedido") return;
-    localStorage.setItem("agape_pref_telacheia", "pedido");
-    abrirModal(`<h3>🚨 Permita os alertas de oração</h3><p>Para o <b>chamado de oração</b> abrir na sua tela na hora, mesmo com o celular bloqueado, ative a permissão <b>"Notificações em tela cheia"</b> para o Banco Ágape.</p>
-      <button class="btn amarelo" id="tc-ok">Abrir ajuste</button><button class="btn claro" onclick="fecharModal()">Agora não</button>`);
-    $("#tc-ok").onclick = () => { fecharModal(); AN.abrirAjusteTelaCheia(); };
+  try { const r = await AN.status(); if (r.telaCheia && r.bateria) return;
+    if (localStorage.getItem("agape_pref_alertas") === new Date().toDateString()) return;
+    localStorage.setItem("agape_pref_alertas", new Date().toDateString());
+    abrirModal(`<h3>🚨 Ative os alertas de oração</h3><p>Para o <b>chamado de oração</b> tocar e abrir na sua tela na hora, mesmo com o app fechado e o celular bloqueado:</p>
+      ${r.bateria ? "" : `<button class="btn amarelo" id="tc-bat">1. Deixar o Banco Ágape sem restrição de bateria</button>`}
+      ${r.telaCheia ? "" : `<button class="btn amarelo" id="tc-ok">${r.bateria ? "" : "2. "}Permitir abrir em tela cheia</button>`}
+      <button class="btn claro" onclick="fecharModal()">Pronto</button>`);
+    if ($("#tc-bat")) $("#tc-bat").onclick = () => { AN.pedirBateria(); $("#tc-bat").textContent = "✓ Bateria"; };
+    if ($("#tc-ok")) $("#tc-ok").onclick = () => { AN.abrirAjusteTelaCheia(); $("#tc-ok").textContent = "✓ Tela cheia"; };
   } catch (e) {}
 };
 window.alertaOracao = function(n){
@@ -559,6 +568,7 @@ window.alertaOracao = function(n){
     <div class="ao-hora">Chamado às ${hora(n.criado_em)}</div>`;
   document.body.appendChild(el);
   const AN = alertaNativo();
+  if (AN && n.id) AN.visto({ id: Number(n.id) }).catch(() => {});
   if (AN) AN.tocar({ titulo: n.titulo || "ALERTA: MOMENTO DE ORAÇÃO", corpo: n.corpo || "" }).catch(() => {}); // Android: volume máximo, toca até no silencioso
   else try { audioAlerta.volume = 1; audioAlerta.currentTime = 0; audioAlerta.play().catch(() => {
     // sem permissão de tocar sozinho (navegador): toca no primeiro toque na tela
@@ -859,10 +869,8 @@ function avisoPix(titulo, texto){
   setTimeout(sai, 5000); n.onclick = sai;
 }
 // No celular de quem recebeu: aviso no alto da tela (o som do Agapix já toca junto)
-window.avisoRecebido = async function(v){
+window.avisoRecebido = function(v, desc){
   if (!sessao || sessao.papel !== "cliente" || !(v > 0)) return;
-  let desc = "";
-  try { const r = await rpc("minha_conta", { p_token: sessao.token }); const t = (r.extrato || []).find(x => x.valor === v); if (t) desc = t.descricao || ""; } catch (e) {}
   avisoPix("Agapix recebido! 🎉", `Você recebeu <b>${agTxt(v)}</b>${desc ? " · " + esc(desc) : ""}`);
 };
 function confete(){

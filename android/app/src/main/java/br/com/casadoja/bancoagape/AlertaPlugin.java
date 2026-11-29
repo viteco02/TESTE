@@ -1,10 +1,16 @@
 package br.com.casadoja.bancoagape;
 
+import android.Manifest;
 import android.app.NotificationManager;
+import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
+import android.os.PowerManager;
 import android.provider.Settings;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -14,41 +20,56 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 /** Ponte JS ↔ Android para o chamado de oração. */
 @CapacitorPlugin(name = "AlertaOracao")
 public class AlertaPlugin extends Plugin {
-    @PluginMethod
-    public void tocar(PluginCall call) {
-        AlertaSomService.iniciar(getContext(), call.getString("titulo"), call.getString("corpo"));
+    @PluginMethod public void tocar(PluginCall call) { Alarme.tocar(getContext(), call.getString("titulo"), call.getString("corpo")); call.resolve(); }
+    @PluginMethod public void parar(PluginCall call) { Alarme.parar(getContext()); call.resolve(); }
+
+    /** Liga o vigia com a sessão do cliente (funciona com o app fechado). */
+    @PluginMethod public void vigiar(PluginCall call) {
+        VigiaService.prefs(getContext()).edit()
+            .putString("url", call.getString("url")).putString("key", call.getString("key")).putString("token", call.getString("token")).apply();
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(getContext(), Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED && getActivity() != null)
+            ActivityCompat.requestPermissions(getActivity(), new String[]{Manifest.permission.POST_NOTIFICATIONS}, 7001);
+        VigiaService.iniciar(getContext());
+        call.resolve();
+    }
+    @PluginMethod public void pararVigia(PluginCall call) {
+        VigiaService.prefs(getContext()).edit().remove("token").apply();
+        VigiaService.parar(getContext());
+        call.resolve();
+    }
+    /** Marca um alerta como já tocado (para o vigia não tocar de novo). */
+    @PluginMethod public void visto(PluginCall call) {
+        Long id = call.getLong("id");
+        if (id != null && id > VigiaService.prefs(getContext()).getLong("ultimo", 0)) VigiaService.prefs(getContext()).edit().putLong("ultimo", id).apply();
         call.resolve();
     }
 
-    @PluginMethod
-    public void parar(PluginCall call) {
-        AlertaSomService.parar(getContext());
-        call.resolve();
-    }
-
-    /** Diz se o app pode abrir em tela cheia por cima de tudo (Android 14+ pede autorização). */
-    @PluginMethod
-    public void status(PluginCall call) {
-        JSObject r = new JSObject();
+    @PluginMethod public void status(PluginCall call) {
+        Context c = getContext(); JSObject r = new JSObject();
         boolean tela = true;
-        if (Build.VERSION.SDK_INT >= 34) {
-            NotificationManager nm = (NotificationManager) getContext().getSystemService(android.content.Context.NOTIFICATION_SERVICE);
-            tela = nm.canUseFullScreenIntent();
-        }
-        r.put("telaCheia", tela);
-        r.put("tocando", AlertaSomService.tocando);
+        if (Build.VERSION.SDK_INT >= 34) tela = ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).canUseFullScreenIntent();
+        boolean bateria = true;
+        if (Build.VERSION.SDK_INT >= 23) bateria = ((PowerManager) c.getSystemService(Context.POWER_SERVICE)).isIgnoringBatteryOptimizations(c.getPackageName());
+        boolean notif = Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(c, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
+        r.put("telaCheia", tela); r.put("bateria", bateria); r.put("notificacoes", notif); r.put("tocando", Alarme.tocando);
         call.resolve(r);
     }
 
-    @PluginMethod
-    public void abrirAjusteTelaCheia(PluginCall call) {
-        try {
-            Intent i = Build.VERSION.SDK_INT >= 34
-                ? new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:" + getContext().getPackageName()))
-                : new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getContext().getPackageName()));
-            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            getContext().startActivity(i);
-        } catch (Exception e) {}
+    @PluginMethod public void abrirAjusteTelaCheia(PluginCall call) {
+        abrir(Build.VERSION.SDK_INT >= 34 ? Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT : Settings.ACTION_APPLICATION_DETAILS_SETTINGS, true);
         call.resolve();
+    }
+    @PluginMethod public void pedirBateria(PluginCall call) {
+        if (Build.VERSION.SDK_INT >= 23) abrir(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, true);
+        call.resolve();
+    }
+    private void abrir(String acao, boolean pacote) {
+        try {
+            Intent i = pacote ? new Intent(acao, Uri.parse("package:" + getContext().getPackageName())) : new Intent(acao);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); getContext().startActivity(i);
+        } catch (Exception e) {
+            try { Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getContext().getPackageName()));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); getContext().startActivity(i); } catch (Exception ignored) {}
+        }
     }
 }
