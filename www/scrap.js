@@ -62,7 +62,7 @@ function usarFormato(f){ FMT = f; CW = FORMATOS[f].w; CH = FORMATOS[f].h; }
 function geo(){
   if (FMT === "story") return { k: 1, foto: { cx: 540, cy: 900, w: 860, h: 1100 }, tit: { x: 540, y: 1625, w: 940 }, sub: { x: 540, y: 1730 }, topo: { x: 540, y: 200 },
     tl: [130, 250], tr: [950, 250], bl: [130, 1800], br: [950, 1800], ass: [540, 1830],
-    dois: [{ cx: 380, cy: 690, w: 600, h: 720, rot: -5 }, { cx: 700, cy: 1190, w: 600, h: 720, rot: 5 }],
+    dois: [{ cx: 370, cy: 640, w: 580, h: 690, rot: -5 }, { cx: 710, cy: 1130, w: 580, h: 690, rot: 5 }],
     tres: [{ cx: 540, cy: 470, w: 900, h: 560, rot: -2 }, { cx: 320, cy: 1080, w: 520, h: 600, rot: 3 }, { cx: 765, cy: 1360, w: 500, h: 520, rot: -4 }], vert: true };
   if (FMT === "paisagem") return { k: 1.12, foto: { cx: 700, cy: 540, w: 1120, h: 760 }, tit: { x: 1580, y: 430, w: 600 }, sub: { x: 1560, y: 640 }, topo: { x: 1560, y: 230 },
     tl: [130, 130], tr: [1790, 130], bl: [130, 950], br: [1790, 950], ass: [1560, 920],
@@ -70,7 +70,7 @@ function geo(){
     tres: [{ cx: 330, cy: 470, w: 500, h: 560, rot: -4 }, { cx: 820, cy: 500, w: 500, h: 560, rot: 3 }, { cx: 1310, cy: 470, w: 500, h: 560, rot: -2 }], vert: false };
   return { k: 1, foto: { cx: 540, cy: 650, w: 820, h: 880 }, tit: { x: 540, y: 1225, w: 940 }, sub: { x: 540, y: 1320 }, topo: { x: 540, y: 150 },
     tl: [130, 170], tr: [950, 170], bl: [130, 1330], br: [950, 1330], ass: [540, 1385],
-    dois: [{ cx: 365, cy: 580, w: 540, h: 640, rot: -6 }, { cx: 720, cy: 850, w: 540, h: 640, rot: 5 }],
+    dois: [{ cx: 350, cy: 520, w: 500, h: 590, rot: -6 }, { cx: 730, cy: 790, w: 500, h: 590, rot: 5 }],
     tres: [{ cx: 540, cy: 330, w: 880, h: 420, rot: -2 }, { cx: 320, cy: 850, w: 480, h: 520, rot: 3 }, { cx: 765, cy: 1080, w: 470, h: 440, rot: -4 }], vert: true };
 }
 const cp = (o, extra) => Object.assign({}, o, extra || {});
@@ -126,7 +126,7 @@ function fita(x, cx, cy, w, rot, cor = "rgba(245,194,63,.78)", estampa = "listra
   x.globalAlpha = .35; x.strokeStyle = "#fff"; x.lineWidth = 7;
   if (estampa === "listras") for (let i = -w; i < w; i += 26) { x.beginPath(); x.moveTo(i, -h); x.lineTo(i + 40, h); x.stroke(); }
   else if (estampa === "bolinhas") { x.fillStyle = "#fff"; for (let i = -w / 2 + 12; i < w / 2; i += 26) for (let j = -h / 2 + 12; j < h / 2; j += 24) { x.beginPath(); x.arc(i + (j % 48 ? 13 : 0), j, 4.5, 0, 6.28); x.fill(); } }
-  else if (estampa === "setas") { x.globalAlpha = .45; x.lineWidth = 2.4; for (let i = -w / 2; i < w / 2; i += 44) { x.save(); x.translate(i, -h / 2 + 6); x.scale(1.7, 1.7); x.stroke(SETAS); x.restore(); } }
+  else if (estampa === "setas") { for (let i = -w / 2; i < w / 2; i += 46) pintarSetas(x, i, -h / 2 + 2, 40, .55); }
   x.globalAlpha = .25; textura(x);
   x.restore();
 }
@@ -166,10 +166,10 @@ function adesivoSetas(x, cx, cy, s, rot = 0, fundo = COR.cafe){
   x.save(); x.translate(cx, cy); x.rotate(rot * RAD);
   sombra(x, 10, 5, .3); x.fillStyle = "#fff"; x.beginPath(); x.arc(0, 0, s * 0.62, 0, 6.28); x.fill(); semSombra(x);
   x.fillStyle = fundo; x.beginPath(); x.arc(0, 0, s * 0.54, 0, 6.28); x.fill();
-  x.translate(-s * 0.36, -s * 0.36); x.scale(s * 0.03, s * 0.03); x.strokeStyle = COR.most; x.lineWidth = 2.6; x.lineCap = "round"; x.lineJoin = "round"; x.stroke(SETAS);
+  pintarSetas(x, -s * 0.4, -s * 0.4, s * 0.8);
   x.restore();
 }
-function setas(x, cx, cy, s, cor = COR.most, larg = 2.6, alfa = 1){ x.save(); x.globalAlpha = alfa; x.translate(cx - s / 2, cy - s / 2); x.scale(s / 24, s / 24); x.strokeStyle = cor; x.lineWidth = larg; x.lineCap = "round"; x.lineJoin = "round"; x.stroke(SETAS); x.restore(); }
+function setas(x, cx, cy, s, cor = COR.most, larg = 2.6, alfa = 1){ pintarSetas(x, cx - s / 2, cy - s / 2, s, alfa); }
 function moeda(x, cx, cy, r, rot = 0){
   x.save(); x.translate(cx, cy); x.rotate(rot * RAD);
   const g = x.createLinearGradient(0, -r, 0, r); g.addColorStop(0, "#FFE08A"); g.addColorStop(1, "#D9901E");
@@ -291,7 +291,8 @@ const MOLDURAS = [
       fita(x, s.cx, s.cy - s.h / 2 - 20, 300, 4, "rgba(245,194,63,.85)", "listras");
       fita(x, G.bl[0] + 30, G.bl[1] - 260, 220, -40, "rgba(238,122,44,.7)", "bolinhas");
       estrela(x, G.tr[0], G.tr[1], 46, COR.most, 12); estrela(x, G.tr[0] + 50, G.tr[1] + 100, 24, COR.lar, -8); brilho(x, G.tl[0], G.tl[1] + 80, 30);
-      adesivoSetas(x, G.br[0], G.br[1] - 40, 120, 10); assinatura(x, G.ass[0], G.ass[1], -2) } },
+      const [ax, ay] = FMT === "paisagem" ? [G.tit.x, G.tit.y - 230] : FMT === "post" ? [G.br[0] + 10, s.cy + s.h / 2 - 40] : [G.br[0], G.br[1] - 40];
+      adesivoSetas(x, ax, ay, 120, 10); assinatura(x, G.ass[0], G.ass[1], -2) } },
   { id: "gincana", nome: "Eu arrasando na gincana", n: 1,
     slots: G => [G.vert ? fotoG(G, -60, -170, 95, { rot: 2 }) : fotoG(G, -60, -100, 40, { rot: 2 })],
     desenhar(x, f, G){ fundoPapel(x, "#F3E3C7", 21);
@@ -301,11 +302,11 @@ const MOLDURAS = [
       x.beginPath(); x.ellipse(-10, 10, s.w / 2 + 40, s.h / 2 + 30, -0.04, 0.3, 6.1); x.stroke(); x.restore();
       const tx = G.vert ? 540 : G.tit.x, ty = G.vert ? G.topo.y + (FMT === "story" ? 40 : 0) : G.topo.y + 60;
       faixa(x, "EU ARRASANDO", tx, ty, G.vert ? 900 : 560, -2, COR.vinho, COR.most, 76 * G.k);
-      escrever(x, "na gincana!", tx + 60, ty + 95, { tam: 72 * G.k, fonte: "Caveat", cor: COR.vinho, rot: -2 });
+      escrever(x, "na gincana!", tx + 60, ty + 132 * G.k, { tam: 72 * G.k, fonte: "Caveat", cor: COR.vinho, rot: -2 });
       carimbo(x, G.br[0] - 30, G.br[1] - 120, 130, ["", "+100", "PONTOS"], COR.ver, -14);
       fita(x, s.cx - s.w / 2 + 40, s.cy - s.h / 2 + 10, 200, -28, "rgba(63,122,85,.7)", "listras");
       estrela(x, G.bl[0], G.bl[1] - 40, 44, COR.most, -10);
-      assinatura(x, G.vert ? 420 : G.ass[0], G.ass[1], -3) } },
+      assinatura(x, G.vert ? 420 : G.tit.x + 40, G.vert ? G.ass[1] : 640, -3) } },
   { id: "adorando", nome: "Eu adorando a Deus", n: 1,
     slots: G => [fotoG(G, -120, -60, -10, { forma: "arco" })],
     desenhar(x, f, G){ gradiente(x, ["#F7C873", "#EE8A4A", "#7A3A3A"], !G.vert);
@@ -326,9 +327,9 @@ const MOLDURAS = [
       const ponta = a => { x.save(); x.rotate(a); x.translate(R, 0); x.beginPath(); x.moveTo(-44, -30); x.lineTo(0, 22); x.lineTo(44, -30); x.stroke(); x.restore(); };
       ponta(-0.3); ponta(2.85); x.restore();
       moldura(x, s, COR.creme, 18); desenharFoto(x, s, f[0], 0);
-      titulo(x, G, "RECONECTADO", { tam: (G.vert ? 100 : 84), fonte: "Mont", cor: COR.most, linhas: "RECONEC-\nTADO" });
+      titulo(x, G, "RECONECTADO", { tam: (G.vert ? 100 : 66), fonte: "Mont", cor: COR.most });
       escrever(x, "com Deus, com a galera, comigo", G.sub.x, G.sub.y + (G.vert ? 0 : 60), { tam: 50 * G.k, fonte: "Caveat", cor: COR.creme, largura: G.tit.w });
-      escrever(x, "2027", G.tl[0], G.tl[1] - 40, { tam: 50, fonte: "Mont", cor: COR.most, rot: -8 }) } },
+      escrever(x, "2027", G.tl[0], G.vert ? G.tl[1] - 40 : G.tl[1], { tam: 50, fonte: "Mont", cor: COR.most, rot: -8 }) } },
   { id: "equipe", nome: "Minha equipe é a melhor", n: 1,
     slots: G => [fotoG(G, G.vert ? 80 : 0, G.vert ? -220 : -120, G.vert ? 60 : 50, { rot: -1.5 })],
     desenhar(x, f, G){ fundoPapel(x, "#EFE2CB", 51); bandeirolas(x, 50, [COR.most, COR.ver, COR.azul, COR.lar, COR.verde]);
@@ -344,9 +345,9 @@ const MOLDURAS = [
       x.save(); x.strokeStyle = "rgba(200,64,46,.14)"; x.lineWidth = 3; for (let i = 0; i < CW + CH; i += 46) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i - CH, CH); x.stroke(); } x.restore();
       const sl = this.slots(G); sl.forEach((s, i) => polaroid(x, s, f, i, null));
       fita(x, sl[0].cx, sl[0].cy - sl[0].h / 2 - 20, 230, -12, "rgba(245,194,63,.85)", "bolinhas"); fita(x, sl[1].cx + 40, sl[1].cy - sl[1].h / 2 - 20, 200, 18, "rgba(238,122,44,.7)", "listras");
-      const tx = G.vert ? 230 : G.tit.x + 40, ty = G.vert ? G.tit.y - (FMT === "story" ? -40 : 40) : G.tit.y;
-      escrever(x, "amigos", tx, ty, { tam: 88 * G.k, fonte: "Marker", cor: COR.vinho, rot: -8 });
-      escrever(x, "pra eternidade ♥", tx + 70, ty + 95, { tam: 64 * G.k, fonte: "Caveat", cor: COR.ver, rot: -6 });
+      const tx = G.vert ? 500 : G.tit.x + 40, ty = FMT === "story" ? 1775 : FMT === "post" ? 1310 : G.tit.y;
+      escrever(x, "amigos", tx, ty, { tam: 88 * G.k, fonte: "Marker", cor: COR.vinho, rot: -4 });
+      escrever(x, "pra eternidade ♥", tx + 70, ty + 85, { tam: 64 * G.k, fonte: "Caveat", cor: COR.ver, rot: -6 });
       coracao(x, G.tr[0], G.tr[1], 80, COR.ver, 14, "#fff"); coracao(x, G.tr[0] + 60, G.tr[1] + 110, 40, COR.lar, -10); brilho(x, G.tl[0], G.tl[1], 26) } },
   { id: "agapix", nome: "Fiquei rico(a) de Agapix", n: 1,
     slots: G => { const d = G.vert ? 560 : 520; return [{ cx: G.vert ? 540 : 700, cy: G.vert ? G.foto.cy - 20 : 520, w: d, h: d, forma: "circ" }]; },
@@ -363,7 +364,7 @@ const MOLDURAS = [
       escrever(x, "fiquei rico(a) de", tx - 20, ty - 70, { tam: 60, fonte: "Caveat", cor: COR.cafe, rot: -3 });
       x.save(); x.translate(tx, ty + 20); x.rotate(-3 * RAD); x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = COR.verde;
       x.font = "900 92px Montserrat, sans-serif"; x.fillText("AGAPIX", 40, 0); x.font = "800 100px AlfaGrega, serif"; x.fillText("α", -200, -4); x.restore();
-      moeda(x, G.tl[0], G.tl[1], 70, -12); moeda(x, G.tl[0] + 90, G.tl[1] - 60, 44, 20); moeda(x, G.br[0], G.br[1] - 60, 80, 8); moeda(x, G.br[0] + 40, G.br[1] - 170, 46, -14); moeda(x, G.bl[0], G.bl[1], 54, 10) } },
+      moeda(x, G.tl[0], G.tl[1], 70, -12); moeda(x, G.tl[0] + 90, G.tl[1] - 60, 44, 20); if (G.vert) { moeda(x, G.br[0], G.br[1] - 60, 80, 8); moeda(x, G.br[0] + 40, G.br[1] - 170, 46, -14); } else { moeda(x, G.br[0] + 20, G.br[1] + 40, 80, 8); moeda(x, G.br[0] - 100, G.br[1] + 80, 46, -14); } moeda(x, G.bl[0], G.bl[1], 54, 10) } },
   { id: "chorei", nome: "Chorei (de alegria)", n: 1,
     slots: G => [fotoG(G, -40, -80, -20, { rot: 3 })],
     desenhar(x, f, G){ fundoPapel(x, "#DCE7F0", 81);
@@ -404,7 +405,7 @@ const MOLDURAS = [
     desenhar(x, f, G){ x.fillStyle = COR.cafe; x.fillRect(0, 0, CW, CH); textura(x, .9);
       x.save(); x.fillStyle = "rgba(245,194,63,.12)"; for (let i = 0; i < CW / 100 + 1; i++) x.fillRect(i * 100, 0, 46, CH); x.restore();
       const sl = this.slots(G); sl.forEach((s, i) => { moldura(x, s, "#FFFDF8", 20, i === 1 ? 90 : 0); desenharFoto(x, s, f[i], i); });
-      if (G.vert) { const ty = FMT === "story" ? 860 : 650; escrever(x, "melhores", 790, ty, { tam: 82, fonte: "Marker", cor: COR.most, rot: -6 }); escrever(x, "momentos", 800, ty + 88, { tam: 82, fonte: "Marker", cor: "#fff", rot: -6 }); }
+      if (G.vert) { const ty = FMT === "story" ? 860 : 650, tx = FMT === "story" ? 840 : 830; escrever(x, "melhores", tx, ty, { tam: 74, fonte: "Marker", cor: COR.most, rot: -6 }); escrever(x, "momentos", tx + 10, ty + 82, { tam: 74, fonte: "Marker", cor: "#fff", rot: -6 }); }
       else escrever(x, "melhores momentos", 960, 1000, { tam: 76, fonte: "Marker", cor: COR.most, rot: -2 });
       fita(x, sl[0].cx - sl[0].w / 2 + 40, sl[0].cy - sl[0].h / 2 + 10, 190, -30, "rgba(238,122,44,.8)", "listras");
       escrever(x, "Reconectados 2027", G.vert ? 280 : 1700, G.vert ? G.bl[1] - 20 : 120, { tam: 50, fonte: "Caveat", cor: COR.most, rot: -3 }) } },
@@ -431,7 +432,7 @@ const MOLDURAS = [
       x.fillStyle = COR.vinho; x.fillRect(-82, -102, 164, 204); x.restore(); setas(x, G.tr[0] - 30, G.tr[1] + 50, 110);
       escrever(x, "5–10 FEV", G.tr[0] - 30, G.tr[1] + 150, { tam: 28, fonte: "Mont", cor: "#fff", rot: 8 });
       carimbo(x, G.br[0] - 60, G.br[1] - 80, 110, ["", "2027", "RETIRO"], COR.azul, 12);
-      assinatura(x, G.vert ? 360 : G.ass[0], G.ass[1], -2) } },
+      assinatura(x, G.vert ? 360 : 1640, G.vert ? G.ass[1] : 560, -2) } },
   { id: "ingresso", nome: "Lembrança do Reconectados", n: 1,
     slots: G => G.vert ? [{ cx: 540, cy: G.foto.cy - (FMT === "story" ? 120 : 110), w: 820, h: FMT === "story" ? 880 : 620 }] : [{ cx: 620, cy: 540, w: 760, h: 760 }],
     desenhar(x, f, G){ x.fillStyle = COR.vinho; x.fillRect(0, 0, CW, CH); textura(x, .9); const s = this.slots(G)[0];
@@ -629,7 +630,7 @@ const MOLDURAS = [
 
 /* ---------------- editor ---------------- */
 let atual = 0, fotos = [], slotSel = 0, formato = "post";
-async function fontesProntas(){ try { await Promise.all(["400 40px Marker", "700 40px Caveat", "900 40px Montserrat", "700 40px Montserrat", "800 40px AlfaGrega"].map(f => document.fonts.load(f, "Aáα$"))); } catch (e) {} }
+async function fontesProntas(){ try { await setasProntas(); } catch (e) {} try { await Promise.all(["400 40px Marker", "700 40px Caveat", "900 40px Montserrat", "700 40px Montserrat", "800 40px AlfaGrega"].map(f => document.fonts.load(f, "Aáα$"))); } catch (e) {} }
 function pintar(c, i, comFotos, fmt){
   usarFormato(fmt); const x = c.getContext("2d"); x.save(); x.scale(c.width / CW, c.height / CH);
   const m = MOLDURAS[i], G = geo(); m.desenhar.call(m, x, comFotos ? fotos : [], G); x.restore();
@@ -837,6 +838,57 @@ function subirArquivo(url, file, progresso){
     xh.onerror = () => rej(new Error("Sem internet. Tente de novo.")); xh.send(file); });
 }
 const fmtTam = b => b > 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB";
+/* ---------- Google Drive do gerente: cópia automática das memórias ---------- */
+const codigoApps = segredo => `// Banco Ágape → Google Drive (cole tudo isto no Apps Script)
+const SEGREDO = "${segredo}";
+const PASTA_PRINCIPAL = "Reconectados 2027 — acervo do retiro";
+
+function doPost(e) {
+  try {
+    const b = JSON.parse(e.postData.contents);
+    if (b.segredo !== SEGREDO) return saida({ erro: "Chave errada" });
+    const trava = LockService.getScriptLock(); trava.waitLock(20000);
+    let pasta = achar(DriveApp.getRootFolder(), PASTA_PRINCIPAL);
+    String(b.subpasta || "").split("/").filter(String).forEach(n => pasta = achar(pasta, n));
+    trava.releaseLock();
+    return saida({ token: ScriptApp.getOAuthToken(), pasta: pasta.getId() });
+  } catch (err) { return saida({ erro: String(err) }); }
+}
+function achar(pai, nome) { const it = pai.getFoldersByName(nome); return it.hasNext() ? it.next() : pai.createFolder(nome); }
+function saida(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function autorizar() { DriveApp.getRootFolder().getName(); }
+`;
+async function painelDrive(el){
+  let d; try { d = await rpc("ger_drive", { p_token: sessao.token }); } catch (e) { el.innerHTML = ""; return; }
+  el.innerHTML = `<div class="bloco"><h4>☁️ Cópia no seu Google Drive</h4>
+    ${d.url ? `<p style="font-size:13.5px"><span class="etq ve">● Ligado</span> Toda foto e vídeo enviado (e as fotos do Reconeclicado) vai também para a pasta <b>Reconectados 2027 — acervo do retiro</b> no seu Drive.</p>
+      <p style="font-size:13px;margin-top:6px">${d.enviados} já copiado(s) · ${d.pendentes} esperando</p>
+      <div class="linha2" style="margin-top:10px"><button class="btn claro" id="dr-sinc">Enviar os que faltam</button><button class="btn claro" id="dr-testar">Testar ligação</button></div>
+      <button class="btn claro" id="dr-config" style="margin-top:8px">Trocar o link</button>`
+    : `<p style="font-size:13.5px">Ligue uma vez e tudo que a galera mandar vai direto para o seu Google Drive, organizado por dia. Leva uns 5 minutos.</p><button class="btn amarelo" id="dr-config">Ligar meu Google Drive</button>`}</div>`;
+  if ($("#dr-sinc")) $("#dr-sinc").onclick = async () => { const b = $("#dr-sinc"); b.disabled = true; let total = 0;
+    try { for (let i = 0; i < 20; i++) { b.textContent = `Enviando… ${total}`; const r = await fnMemorias({ acao: "drive_sincronizar" }); total += r.feitos;
+        if (r.erros && r.erros.length) { toast("Erro: " + r.erros[0]); break; } if (!r.feitos) break; }
+      toast(total ? `${total} arquivo(s) copiados para o Drive ☁️` : "Nada pendente."); } catch (e) { toast(e.message); }
+    painelDrive(el); };
+  if ($("#dr-testar")) $("#dr-testar").onclick = async () => { try { const r = await fnMemorias({ acao: "drive_testar" }); toast(r.ok ? "Ligação com o Drive funcionando ✅" : "Sem link configurado"); } catch (e) { toast(e.message); } };
+  $("#dr-config").onclick = () => {
+    abrirModal(`<h3>Ligar o Google Drive</h3>
+      <ol class="dr-passos"><li>No computador, abra <b>script.google.com</b> com a conta Google onde quer guardar tudo e clique em <b>Novo projeto</b>.</li>
+      <li>Apague o que estiver lá e cole o código abaixo (botão “Copiar código”).</li>
+      <li>Escolha a função <b>autorizar</b> no topo e clique em <b>Executar</b>. Aceite as permissões do Drive (em “Avançado”, clique para continuar).</li>
+      <li>Clique em <b>Implantar › Nova implantação</b>, tipo <b>App da Web</b>. Em “Executar como”: <b>Eu</b>. Em “Quem pode acessar”: <b>Qualquer pessoa</b>. Implante.</li>
+      <li>Copie o <b>URL do app da Web</b> (termina em /exec) e cole aqui embaixo.</li></ol>
+      <textarea id="dr-cod" readonly rows="6" style="width:100%;font-family:monospace;font-size:11px">${esc(codigoApps(d.segredo))}</textarea>
+      <button class="btn claro" id="dr-copiar">Copiar código</button>
+      <label>URL do app da Web</label><input id="dr-url" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(d.url || "")}">
+      <button class="btn amarelo" id="dr-salvar">Salvar e testar</button><button class="btn claro" onclick="fecharModal()">Cancelar</button>`);
+    $("#dr-copiar").onclick = async () => { try { await navigator.clipboard.writeText(codigoApps(d.segredo)); toast("Código copiado"); } catch (e) { $("#dr-cod").select(); document.execCommand("copy"); toast("Código copiado"); } };
+    $("#dr-salvar").onclick = async () => { try { await rpc("ger_drive_salvar", { p_token: sessao.token, p_url: $("#dr-url").value });
+        const r = await fnMemorias({ acao: "drive_testar" }); fecharModal(); toast(r.ok ? "Drive ligado ✅ Os próximos envios já vão para lá." : "Link removido."); painelDrive(el); }
+      catch (e) { toast(e.message); } };
+  };
+}
 window.memorias = async function(alvo, gerente){
   const el = typeof alvo === "string" ? $(alvo) : alvo;
   el.innerHTML = `<div class="rd-topo" style="background:radial-gradient(circle at 85% 20%,rgba(245,194,63,.35),transparent 45%),linear-gradient(135deg,#3D2028,#2C4B73)"><h3>💾 Memórias que ficam pra sempre</h3>
@@ -846,7 +898,9 @@ window.memorias = async function(alvo, gerente){
       <p style="font-size:12.5px;margin:8px 2px 0">Pode escolher vários de uma vez. Cada arquivo até 50 MB (vídeos curtos).</p>
       <input type="file" id="me-arq" accept="image/*,video/*" multiple hidden>
       <div id="me-fila"></div></div>
+    ${gerente ? `<div id="me-drive"></div>` : ""}
     <h2>${gerente ? "Acervo do retiro" : "O que eu já enviei"}</h2><div id="me-lista"><div class="vazio">Carregando…</div></div>`;
+  if (gerente) painelDrive($("#me-drive"));
   const lista = async () => {
     try { const l = await fnMemorias({ acao: "listar", todas: !!gerente });
       $("#me-lista").innerHTML = l.length ? `${gerente ? `<p style="font-size:13px;margin:0 2px 8px">${l.length} arquivo(s) · ${fmtTam(l.reduce((s, m) => s + (m.tamanho || 0), 0))}</p>` : ""}<div class="me-grade">${l.map(m => `<div class="me-item" data-id="${m.id}">
@@ -998,40 +1052,40 @@ window.gAmigos = async function(alvo){
 };
 
 /* ================= RECONECLICADO — concurso da foto mais criativa ================= */
-const CW9 = 1080, CH9 = 1920;
+const CW9 = 1920, CH9 = 1080;
 let _logoRec = null;
 function logoRec(){
   if (_logoRec) return _logoRec;
   _logoRec = new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = "img/reconectados.png"; });
   return _logoRec;
 }
-function espacado(x, txt, cx, y, esp){
+function espacado(x, txt, ref, y, esp, alinhar = "center"){
   const larg = [...txt].reduce((s, ch) => s + x.measureText(ch).width + esp, -esp);
-  let px = cx - larg / 2; x.textAlign = "left";
+  let px = alinhar === "center" ? ref - larg / 2 : alinhar === "right" ? ref - larg : ref; x.textAlign = "left";
   [...txt].forEach(ch => { x.fillText(ch, px, y); px += x.measureText(ch).width + esp; });
-  x.textAlign = "center";
 }
-/* Moldura de story: só uma faixa em cima e outra embaixo — o meio é a foto inteira */
+/* Moldura paisagem 16:9: só uma faixa em cima e outra embaixo — o meio é a foto inteira */
 function molduraRec(x, logo){
+  const M = 64;
   // faixa de cima
-  let g = x.createLinearGradient(0, 0, 0, 470);
-  g.addColorStop(0, "rgba(28,15,10,.92)"); g.addColorStop(.55, "rgba(28,15,10,.62)"); g.addColorStop(1, "rgba(28,15,10,0)");
-  x.fillStyle = g; x.fillRect(0, 0, CW9, 470);
-  if (logo) { const lw = 470, lh = lw * logo.height / logo.width; x.drawImage(logo, (CW9 - lw) / 2, 64, lw, lh); }
-  x.fillStyle = "#F3E9DC"; x.font = "800 27px Montserrat"; x.textBaseline = "alphabetic";
-  espacado(x, "RETIRO ESPIRITUAL 2027", CW9 / 2, 64 + 228 + 46, 7);
+  let g = x.createLinearGradient(0, 0, 0, 300);
+  g.addColorStop(0, "rgba(28,15,10,.9)"); g.addColorStop(.6, "rgba(28,15,10,.55)"); g.addColorStop(1, "rgba(28,15,10,0)");
+  x.fillStyle = g; x.fillRect(0, 0, CW9, 300);
+  if (logo) { const lw = 360, lh = lw * logo.height / logo.width; x.drawImage(logo, M, 34, lw, lh); }
+  x.textBaseline = "alphabetic";
+  x.fillStyle = "#F3E9DC"; x.font = "800 30px Montserrat"; espacado(x, "RETIRO ESPIRITUAL 2027", CW9 - M, 92, 7, "right");
+  x.fillStyle = COR.most; x.font = "700 24px Montserrat"; espacado(x, "5 A 10 DE FEVEREIRO", CW9 - M, 134, 4, "right");
   // faixa de baixo
-  g = x.createLinearGradient(0, CH9 - 560, 0, CH9);
-  g.addColorStop(0, "rgba(28,15,10,0)"); g.addColorStop(.42, "rgba(28,15,10,.66)"); g.addColorStop(1, "rgba(28,15,10,.95)");
-  x.fillStyle = g; x.fillRect(0, CH9 - 560, CW9, 560);
+  g = x.createLinearGradient(0, CH9 - 330, 0, CH9);
+  g.addColorStop(0, "rgba(28,15,10,0)"); g.addColorStop(.45, "rgba(28,15,10,.62)"); g.addColorStop(1, "rgba(28,15,10,.94)");
+  x.fillStyle = g; x.fillRect(0, CH9 - 330, CW9, 330);
+  x.textAlign = "left";
+  x.fillStyle = "#fff"; x.font = "700 50px Caveat"; x.fillText("a foto mais criativa do retiro", M, CH9 - 150);
+  x.fillStyle = COR.most; x.font = "900 88px Montserrat";
+  x.save(); x.shadowColor = "rgba(0,0,0,.35)"; x.shadowBlur = 14; x.fillText("#RECONECLICADO", M - 4, CH9 - 62); x.restore();
+  x.fillStyle = "#F3E9DC"; x.font = "700 24px Montserrat"; espacado(x, "MINISTÉRIO JOVEM ÁGAPE", CW9 - M, CH9 - 70, 4, "right");
+  x.fillStyle = COR.most; x.fillRect(CW9 - M - 120, CH9 - 112, 120, 5);
   x.textAlign = "center";
-  x.fillStyle = "#fff"; x.font = "700 54px Caveat";
-  x.fillText("a foto mais criativa do retiro", CW9 / 2, CH9 - 262);
-  x.fillStyle = COR.most; x.font = "900 86px Montserrat";
-  x.save(); x.shadowColor = "rgba(0,0,0,.35)"; x.shadowBlur = 14; x.fillText("#RECONECLICADO", CW9 / 2, CH9 - 170); x.restore();
-  x.fillStyle = COR.most; x.fillRect(CW9 / 2 - 230, CH9 - 132, 460, 5);
-  x.fillStyle = "#F3E9DC"; x.font = "700 25px Montserrat";
-  espacado(x, "5 A 10 DE FEVEREIRO · MINISTÉRIO JOVEM ÁGAPE", CW9 / 2, CH9 - 82, 3);
 }
 function desenharRec(cv, img, st, logo){
   const x = cv.getContext("2d");
@@ -1053,12 +1107,12 @@ function editorRec(file, aoEnviar){
     await fontesProntas(); const logo = await logoRec();
     const st = { zoom: 1, dx: 0, dy: 0 };
     abrirModal(`<h3 style="margin-bottom:6px">📸 Sua foto no Reconeclicado</h3>
-      <p style="font-size:13px;margin:0 0 10px">Arraste para ajustar. A foto sai sempre em pé (formato story).</p>
+      <p style="font-size:13px;margin:0 0 10px">Arraste para ajustar. A foto sai sempre deitada (paisagem 16:9).</p>
       <div class="rc-tela"><canvas id="rc-cv" width="${CW9}" height="${CH9}"></canvas></div>
       <label style="margin-top:10px">Zoom</label><input type="range" id="rc-zoom" min="1" max="3" step="0.01" value="1" style="width:100%">
       <label>Título da foto (opcional)</label><input id="rc-leg" maxlength="120" placeholder="ex.: o pulo da equipe Café">
       <button class="btn amarelo" id="rc-env">Enviar para o concurso</button>
-      <button class="btn claro" id="rc-salvar">Salvar no celular (pra postar no story)</button>
+      <button class="btn claro" id="rc-salvar">Salvar no celular</button>
       <button class="btn claro" onclick="fecharModal()">Cancelar</button>`);
     const cv = $("#rc-cv"), draw = () => desenharRec(cv, img, st, logo); draw();
     $("#rc-zoom").oninput = e => { st.zoom = +e.target.value; draw(); };
@@ -1098,7 +1152,7 @@ const FASE_REC = {
 };
 window.reconeclicado = async function(alvo){
   const el = typeof alvo === "string" ? $(alvo) : alvo;
-  const topo = `<div class="rd-topo rc-topo"><h3>📸 Reconeclicado</h3><p>O concurso da foto mais criativa do Reconectados 2027. Sua foto ganha a moldura oficial do retiro, em formato story.</p></div>`;
+  const topo = `<div class="rd-topo rc-topo"><h3>📸 Reconeclicado</h3><p>O concurso da foto mais criativa do Reconectados 2027. Sua foto ganha a moldura oficial do retiro, no formato paisagem 16:9.</p></div>`;
   el.innerHTML = topo + `<div id="rc-c"><div class="vazio">Carregando…</div></div>`;
   let p = null;
   const escolher = () => { const i = document.createElement("input"); i.type = "file"; i.accept = "image/*"; i.onchange = () => i.files[0] && editorRec(i.files[0], carregar); i.click(); };
@@ -1120,7 +1174,7 @@ window.reconeclicado = async function(alvo){
           <img src="${p.minha.url}" alt="" data-minha>${p.minha.legenda ? `<p style="margin-top:8px;font-weight:700">“${esc(p.minha.legenda)}”</p>` : ""}
           <button class="btn claro" id="rc-trocar">Trocar minha foto</button></div>`
         : `<button class="btn amarelo" id="rc-part" style="margin-top:12px">📸 Participar com uma foto</button>`;
-      h += `<div class="bloco"><h4>Como funciona</h4><ul class="rc-regras"><li>Uma foto por pessoa, sempre em pé (retrato).</li><li>A moldura do retiro entra automaticamente em cima e embaixo.</li><li>Na votação, ninguém vê de quem é cada foto.</li><li>Cada um tem 3 votos e não vale votar na própria.</li></ul></div>`;
+      h += `<div class="bloco"><h4>Como funciona</h4><ul class="rc-regras"><li>Uma foto por pessoa, sempre deitada (paisagem 16:9).</li><li>A moldura do retiro entra automaticamente em cima e embaixo.</li><li>Na votação, ninguém vê de quem é cada foto.</li><li>Cada um tem 3 votos e não vale votar na própria.</li></ul></div>`;
     }
     if (p.fase === "votacao") {
       h += `<p class="rc-votos">Você usou <b>${p.votos_usados} de 3</b> votos</p>` + (p.fotos.length ? `<div class="rc-grade">${p.fotos.map(f => `<div class="rc-item ${f.votei ? "votei" : ""}" data-f="${f.id}">
@@ -1200,23 +1254,38 @@ html.noite .am-msg{background:#3D3028;color:#F3E9DC}html.noite .am-msg.eu{backgr
 .vd-item img,.vd-sem{width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;flex:none;background:#2F1D14;display:grid;place-items:center;font-size:28px}
 .vd-play{position:absolute;left:8px;width:120px;aspect-ratio:16/9;display:grid;place-items:center;color:#fff;font-size:26px;text-shadow:0 2px 8px rgba(0,0,0,.6)}
 .rc-topo{background:radial-gradient(circle at 85% 15%,rgba(245,194,63,.4),transparent 45%),linear-gradient(135deg,#2F1D14,#7A3B1E)}
-.rc-tela{border-radius:14px;overflow:hidden;background:#000;max-height:58vh;display:flex;justify-content:center}
-.rc-tela canvas{height:58vh;max-width:100%;aspect-ratio:9/16;object-fit:contain;touch-action:none;display:block}
-.rc-grade{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.rc-item{position:relative;aspect-ratio:9/16;border-radius:12px;overflow:hidden;background:#222;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.rc-tela{border-radius:12px;overflow:hidden;background:#000}
+.rc-tela canvas{width:100%;aspect-ratio:16/9;touch-action:none;display:block}
+.rc-grade{display:grid;grid-template-columns:1fr;gap:10px}
+.rc-item{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#222;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .rc-item img{width:100%;height:100%;object-fit:cover;display:block}
 .rc-item.votei{outline:3px solid var(--mostarda);outline-offset:-3px}
 .rc-item.rc-fora{opacity:.4}
-.rc-cor{position:absolute;right:8px;bottom:8px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);font-size:22px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)}
-.rc-sua{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.65);color:#fff;font-size:11.5px;font-weight:800;padding:4px 8px;border-radius:20px}
-.rc-nome{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 6px;font-size:12px;font-weight:700;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.8))}
+.rc-cor{position:absolute;right:8px;top:8px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);font-size:22px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.rc-sua{position:absolute;right:8px;top:8px;background:rgba(0,0,0,.65);color:#fff;font-size:11.5px;font-weight:800;padding:4px 8px;border-radius:20px}
+.rc-nome{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;font-weight:700;padding:4px 8px;border-radius:20px}
 .rc-votos{margin:14px 2px 8px;font-size:14px}
-.rc-minha img{width:62%;display:block;margin:0 auto;border-radius:12px;aspect-ratio:9/16;object-fit:cover;cursor:pointer}
+.rc-minha img{width:100%;display:block;border-radius:12px;aspect-ratio:16/9;object-fit:cover;cursor:pointer}
 .rc-regras{margin:8px 0 0 18px;padding:0;font-size:14px;line-height:1.55}
 .rc-podio{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-.rc-podio .rc-p0{grid-column:1/-1;width:72%;justify-self:center;outline:4px solid var(--mostarda);outline-offset:-4px}
-.rc-lug{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 8px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.85))}
-.rc-lug b{display:block;font-size:15px}.rc-lug small{font-size:12px;opacity:.9}
+.rc-podio .rc-p0{grid-column:1/-1;outline:4px solid var(--mostarda);outline-offset:-4px}
+.rc-lug{position:absolute;left:8px;top:8px;padding:5px 10px;border-radius:12px;color:#fff;background:rgba(0,0,0,.7)}
+.rc-lug b{display:block;font-size:14px}.rc-lug small{font-size:11.5px;opacity:.9}
+.vl-inv{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 2px}
+.vl-inv span{font-size:13px;font-weight:800;margin-right:4px}
+.vl-inv button{border:1.5px solid var(--linha);background:#fff;border-radius:20px;padding:7px 12px;font-weight:800;font-size:13px;color:var(--cafe);cursor:pointer}
+.vl-inv button.on{background:var(--cafe);color:var(--mostarda);border-color:var(--cafe)}
+.vl-inv button:disabled{opacity:.35}
+.vl-dica{font-size:12.5px;color:var(--marrom);margin:4px 0 8px}
+.vl-topo{background:linear-gradient(135deg,#2F1D14,#5E3E2E);color:#fff;border:0}.vl-topo p{color:#E9DCCF;font-size:13.5px;margin-top:4px}
+.vl-pote{font-weight:900;color:var(--cafe)}
+.vl-eqs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.vl-eq{text-align:left;border:1.5px solid var(--linha);background:#fff;border-radius:14px;padding:10px;cursor:pointer;display:flex;flex-direction:column;gap:2px;color:var(--cafe)}
+.vl-eq b{font-size:14px}.vl-eq small{font-size:12px;color:var(--cinza)}.vl-eq i{font-style:normal;font-size:12px;font-weight:800;color:#C9951C}
+.vl-eq.minha{border-color:var(--mostarda);background:#FFF6DF}.vl-eq.venceu{border-color:var(--verde,#3E7C4F);background:#EAF5EC}
+.vl-eq:disabled{cursor:default;opacity:.75}.vl-eq.minha:disabled,.vl-eq.venceu:disabled{opacity:1}
+.vl-res{font-size:13.5px;margin-top:4px}.vl-res.ok{color:#3E7C4F}
+.dr-passos{margin:8px 0 12px 18px;padding:0;font-size:13.5px;line-height:1.5}.dr-passos li{margin-bottom:6px}
 .vd-tx b{display:block;font-size:15px}.vd-tx small{color:var(--cinza)}
 `;
 document.head.appendChild(css3);

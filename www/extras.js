@@ -22,7 +22,7 @@ css.textContent = `
 .cartao-flip .verso{transform:rotateY(180deg);background:#FBF6EE;display:flex;align-items:center;justify-content:center;gap:14px;padding:14px;color:#4A3024}
 .cf-topo{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}
 .cf-marca{display:flex;align-items:center;gap:8px;font-weight:900;letter-spacing:.8px;font-size:14px}
-.cf-marca svg{width:24px;height:24px}
+.cf-marca svg{width:24px;height:24px}.cf-marca img{width:26px;height:auto}
 .cf-moeda{font-weight:900;font-size:22px;color:#F5C23F}
 .cf-chip{position:relative;z-index:1;width:44px;height:34px;border-radius:7px;margin-top:16px;background:linear-gradient(135deg,#FFE08A,#D9A227);box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
 .cf-chip:before{content:"";position:absolute;inset:8px 6px;border:1.5px solid rgba(74,48,36,.45);border-radius:4px}
@@ -150,7 +150,7 @@ window.abrirPreferencias = function(){
 };
 
 /* ---------------- Cartão do cliente ---------------- */
-const SETAS = '<svg viewBox="0 0 24 24" fill="none" stroke="#F5C23F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5V9a3 3 0 0 1 3-3H19"/><path d="M15.5 2.5L19.5 6l-4 3.5"/><path d="M19.5 13.5V15a3 3 0 0 1-3 3H5"/><path d="M8.5 14.5L4.5 18l4 3.5"/></svg>';
+const SETAS = '<img src="img/setas.png" alt="" class="setas-img">';
 window.abrirCartao = function(){
   const c = minhaConta || {}, num = pad4(c.numero);
   const numFmt = `AG ${num.slice(0,2)} ${num.slice(2)} 2027`;
@@ -274,12 +274,11 @@ async function compartilharImagem(url, nome){
   try { const a = document.createElement("a"); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); toast("Imagem baixada"); } catch (e) { toast("Toque e segure na imagem para salvar."); }
 }
 window.compartilharImagem = compartilharImagem;
-async function fontes(){ try { await Promise.all(["900 40px Montserrat","700 24px Montserrat","800 40px AlfaGrega"].map(f => document.fonts.load(f, "α$"))); } catch (e) {} }
+async function fontes(){ try { await setasProntas(); } catch (e) {} try { await Promise.all(["900 40px Montserrat","700 24px Montserrat","800 40px AlfaGrega"].map(f => document.fonts.load(f, "α$"))); } catch (e) {} }
 const F = (p, t) => `${p} ${t}px Montserrat, AlfaGrega, sans-serif`;
 function cabecalho(x, W, sub){
   x.fillStyle = "#4A3024"; x.fillRect(0, 0, W, 170); x.fillStyle = "#F5C23F"; x.fillRect(0, 166, W, 6);
-  x.save(); x.translate(50, 44); x.scale(3.4, 3.4); x.strokeStyle = "#F5C23F"; x.lineWidth = 2.6; x.lineCap = "round"; x.lineJoin = "round";
-  x.stroke(new Path2D("M4.5 10.5V9a3 3 0 0 1 3-3H19M15.5 2.5L19.5 6l-4 3.5M19.5 13.5V15a3 3 0 0 1-3 3H5M8.5 14.5L4.5 18l4 3.5")); x.restore();
+  pintarSetas(x, 50, 44, 24 * 3.4);
   x.fillStyle = "#fff"; x.font = F(900, 38); x.fillText("BANCO ÁGAPE", 150, 88);
   x.fillStyle = "#E9DCCF"; x.font = F(600, 20); x.fillText(sub, 150, 122);
 }
@@ -471,8 +470,7 @@ async function cartoesImprimir(lista){
       x.setLineDash([8, 8]); x.strokeStyle = "#bbb"; x.lineWidth = 2; x.strokeRect(X - 6, Y - 6, cw + 12, ch + 12); x.setLineDash([]);
       const gr = x.createLinearGradient(X, Y, X + cw, Y + ch); gr.addColorStop(0, "#6B4732"); gr.addColorStop(.5, "#4A3024"); gr.addColorStop(1, "#2F1D14");
       x.fillStyle = gr; x.beginPath(); x.roundRect(X, Y, cw, ch, 22); x.fill();
-      x.save(); x.translate(X + 24, Y + 22); x.scale(1.6, 1.6); x.strokeStyle = "#F5C23F"; x.lineWidth = 2.6; x.lineCap = "round"; x.lineJoin = "round";
-      x.stroke(new Path2D("M4.5 10.5V9a3 3 0 0 1 3-3H19M15.5 2.5L19.5 6l-4 3.5M19.5 13.5V15a3 3 0 0 1-3 3H5M8.5 14.5L4.5 18l4 3.5")); x.restore();
+      pintarSetas(x, X + 24, Y + 22, 24 * 1.6);
       x.fillStyle = "#fff"; x.font = F(900, 24); x.fillText("BANCO ÁGAPE", X + 70, Y + 48);
       x.fillStyle = "#F5C23F"; x.font = F(900, 26); x.textAlign = "right"; x.fillText("α$", X + cw - 24, Y + 48); x.textAlign = "left";
       x.fillStyle = "#fff"; x.font = F(900, 30); let nome = p.nome; while (x.measureText(nome).width > cw - 48 && nome.length > 4) nome = nome.slice(0, -1); x.fillText(nome, X + 24, Y + 118);
@@ -647,8 +645,7 @@ window.abrirRetrospectiva = async function(){
     const W = 1080, H = 1920, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
     const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#5E3E2E"); g.addColorStop(.55, "#4A3024"); g.addColorStop(1, "#2A1810"); x.fillStyle = g; x.fillRect(0, 0, W, H);
     for (let i = 0; i < 26; i++) { const cx = (i * 211) % W, cy = 260 + ((i * 397) % 1500), rr = 10 + (i % 5) * 6; x.fillStyle = "rgba(245,194,63,.07)"; x.beginPath(); x.arc(cx, cy, rr, 0, 7); x.fill(); }
-    x.save(); x.translate(80, 100); x.scale(4, 4); x.strokeStyle = "#F5C23F"; x.lineWidth = 2.6; x.lineCap = "round"; x.lineJoin = "round";
-    x.stroke(new Path2D("M4.5 10.5V9a3 3 0 0 1 3-3H19M15.5 2.5L19.5 6l-4 3.5M19.5 13.5V15a3 3 0 0 1-3 3H5M8.5 14.5L4.5 18l4 3.5")); x.restore();
+    pintarSetas(x, 80, 100, 24 * 4);
     x.fillStyle = "#fff"; x.font = F(900, 44); x.fillText("BANCO ÁGAPE", 200, 160);
     x.fillStyle = "#F5C23F"; x.font = F(800, 30); x.fillText("RETROSPECTIVA · RECONECTADOS 2027", 80, 300);
     x.fillStyle = "#fff"; x.font = F(900, 76); let nome = r.nome; while (x.measureText(nome).width > W - 160) nome = nome.slice(0, -1); x.fillText(nome, 80, 400);

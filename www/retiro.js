@@ -25,7 +25,7 @@ Object.assign(ICONES_NOTIF, { agenda: IC.agenda, desafio: IC.alvo, oracao: IC.ma
   ranking: IC.coroa, meta: IC.trofeu, retrospectiva: IC.medalha, suspeita: SVG('<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.01"/>') });
 const MEDALHA_IC = { pontual: IC.agenda, generoso: SVG('<path d="M4.5 10.5V9a3 3 0 0 1 3-3H19"/><path d="M15.5 2.5L19.5 6l-4 3.5"/><path d="M19.5 13.5V15a3 3 0 0 1-3 3H5"/><path d="M8.5 14.5L4.5 18l4 3.5"/>'),
   guerreiro: IC.maos, sabio: IC.quiz, desafiante: IC.alvo, voz: IC.enquete };
-ICONES_NOTIF.concurso = IC.medalha; ICONES_NOTIF.amigo = ICONES_NOTIF.amigo || IC.maos;
+ICONES_NOTIF.concurso = IC.medalha; ICONES_NOTIF.bolao = IC.trofeu; ICONES_NOTIF.amigo = ICONES_NOTIF.amigo || IC.maos;
 const TIPOS = { palestra: "Palestra", culto: "Culto", refeicao: "Refeição", atividade: "Atividade", livre: "Livre" };
 const hm = d => new Date(d).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 const diaChave = d => { const x = new Date(d); return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`; };
@@ -302,7 +302,7 @@ function feDiario(){
 function carregarJogos(silencioso){
   const el = $("#aba-c-jogos");
   if (!silencioso || !$("#jg-seg")) {
-    const abas = [["desafios","Desafios"],["gincana","Gincana"],["placar","Equipes α$"]].concat(minhaConta && minhaConta.ranking_publico ? [["ranking","Ranking"]] : [], [["quiz","Quiz"],["enquetes","Enquetes"],["medalhas","Medalhas"]]);
+    const abas = [["desafios","Desafios"],["gincana","Gincana"],["bolao","Bolão α$"],["placar","Equipes α$"]].concat(minhaConta && minhaConta.ranking_publico ? [["ranking","Ranking"]] : [], [["quiz","Quiz"],["enquetes","Enquetes"],["medalhas","Medalhas"]]);
     if (subJogos === "ranking" && !(minhaConta && minhaConta.ranking_publico)) subJogos = "placar";
     el.innerHTML = (minhaConta && minhaConta.retrospectiva ? `<button class="btn amarelo" id="jg-retro" style="margin:6px 0 4px">✨ Ver minha retrospectiva do retiro</button>` : "")
       + seg("jg-seg", abas, subJogos) + `<div id="jg-c"></div>`;
@@ -310,7 +310,7 @@ function carregarJogos(silencioso){
     ligarSeg("jg-seg", k => { subJogos = k; carregarJogos(); });
   }
   if (silencioso && ["enquetes","desafios"].includes(subJogos)) return; // não atrapalha quem está respondendo
-  ({ desafios: () => { $("#jg-c").innerHTML = '<div id="dz-c"></div>'; feDesafios(); }, gincana: () => window.jgGincana(), placar: jgPlacar, ranking: jgRanking, quiz: jgQuiz, enquetes: jgEnquetes, medalhas: () => carregarConquistas("#jg-c") })[subJogos]();
+  ({ desafios: () => { $("#jg-c").innerHTML = '<div id="dz-c"></div>'; feDesafios(); }, gincana: () => window.jgGincana(), bolao: jgBolao, placar: jgPlacar, ranking: jgRanking, quiz: jgQuiz, enquetes: jgEnquetes, medalhas: () => carregarConquistas("#jg-c") })[subJogos]();
 }
 const barrasPlacar = (eq, meu) => { const max = Math.max(1, ...eq.map(e => e.total));
   return eq.map((e, i) => `<div class="barra ${e.grupo === meu ? "eu" : ""}"><div class="n">${i+1}º</div>
@@ -339,6 +339,39 @@ async function jgPlacar(){
   } catch (e) { $("#jg-c").innerHTML = vazio(esc(e.message)); }
 }
 function restante(ate){ const s = Math.max(0, Math.round((new Date(ate) - Date.now())/1000)); return s >= 60 ? `${Math.floor(s/60)} min` : `${s} s`; }
+const apostaQuiz = {};
+const saldoAtual = () => (minhaConta && typeof minhaConta.saldo === "number") ? minhaConta.saldo : 9999;
+async function jgBolao(){
+  try {
+    const r = await rpc("boloes", { p_token: sessao.token });
+    const card = b => {
+      const pote = b.total, m = b.minha;
+      const eqs = b.equipes.map(e => { const mult = e.total ? (pote / e.total) : null;
+        return `<button type="button" class="vl-eq ${m && m.grupo === e.grupo ? "minha" : ""} ${b.vencedor === e.grupo ? "venceu" : ""}" data-b="${b.id}" data-g="${esc(e.grupo)}" ${b.status !== "aberto" || (m && m.grupo !== e.grupo) ? "disabled" : ""}>
+          <b>${esc(e.grupo)}${b.vencedor === e.grupo ? " 🏆" : ""}</b><small>${agTxt(e.total)} · ${e.n} pessoa(s)</small><i>${mult ? "paga ~" + mult.toFixed(1).replace(".", ",") + "x" : "ninguém ainda"}</i></button>`; }).join("");
+      const st = b.status === "aberto" ? `<span class="etq ve">● Apostas abertas</span>` : b.status === "fechado" ? `<span class="etq am">Apostas fechadas · aguardando resultado</span>` : `<span class="etq">Encerrado</span>`;
+      const meu = m ? (b.status === "encerrado" ? (m.premio ? `<p class="vl-res ok">Você investiu α$ ${m.valor} na ${esc(m.grupo)} e recebeu <b>${agTxt(m.premio)}</b>! 🎉</p>` : `<p class="vl-res">Você investiu α$ ${m.valor} na ${esc(m.grupo)}. Não foi dessa vez.</p>`)
+        : `<p class="vl-res">Você investiu <b>α$ ${m.valor}</b> na <b>${esc(m.grupo)}</b>.${b.status === "aberto" ? " Toque nela para investir mais." : ""}</p>`) : "";
+      return `<div class="bloco vl-bolao"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap">${st}<span class="vl-pote">Pote: ${agTxt(pote)}</span></div>
+        <h4 style="margin-top:8px">${esc(b.titulo)}</h4>${meu}<div class="vl-eqs">${eqs}</div></div>`; };
+    $("#jg-c").innerHTML = `<div class="bloco vl-topo"><b>💰 Bolão da gincana</b><p>Invista seus Agapix na equipe que você acha que vai vencer a prova. Quem acertar divide o pote inteiro, proporcional ao que investiu. Se ninguém acertar, todo mundo recebe de volta.</p></div>`
+      + (r.boloes.length ? r.boloes.map(card).join("") : vazio("Nenhum bolão ainda. Quando o gerente abrir um, você recebe um aviso!"));
+    $$("#jg-c .vl-eq").forEach(b => b.onclick = () => {
+      const bo = r.boloes.find(x => String(x.id) === b.dataset.b), g = b.dataset.g;
+      abrirModal(`<h3>Investir na ${esc(g)}</h3><p>Bolão: <b>${esc(bo.titulo)}</b> · seu saldo: <b>${agTxt(r.saldo)}</b></p>
+        <div class="vl-inv" id="vl-v">${[5,10,20,50,100].map(v => `<button type="button" data-v="${v}" ${v > r.saldo ? "disabled" : ""}>α$ ${v}</button>`).join("")}</div>
+        <label>Ou digite o valor</label><input id="vl-valor" type="number" inputmode="numeric" min="5" max="200" placeholder="mínimo α$ 5">
+        <p style="font-size:13px;color:var(--cinza)">Máximo α$ 200 por bolão. Depois de investir não dá para trocar de equipe.</p>
+        <button class="btn amarelo" id="vl-ok">Investir</button><button class="btn claro" onclick="fecharModal()">Cancelar</button>`);
+      $$("#vl-v button").forEach(x => x.onclick = () => { $("#vl-valor").value = x.dataset.v; $$("#vl-v button").forEach(y => y.classList.toggle("on", y === x)); });
+      $("#vl-ok").onclick = async () => { const v = Number($("#vl-valor").value);
+        if (!v) return toast("Escolha quanto investir.");
+        $("#vl-ok").disabled = true;
+        try { await rpc("bolao_apostar", { p_token: sessao.token, p_bolao: bo.id, p_grupo: g, p_valor: v }); fecharModal(); toast(`Investiu α$ ${v} na ${g}! 🍀`); jgBolao(); carregarCliente(); }
+        catch (e) { $("#vl-ok").disabled = false; toast(e.message); } };
+    });
+  } catch (e) { $("#jg-c").innerHTML = vazio(esc(e.message)); }
+}
 async function jgQuiz(){
   try {
     const l = await rpc("quiz", { p_token: sessao.token });
@@ -348,17 +381,21 @@ async function jgQuiz(){
         <b style="font-size:18px">Rodada relâmpago!</b><p style="color:#E9DCCF">Responda antes do tempo acabar. Cada acerto vale α$.</p></div>` : "")
       + abertas.map(q => `<div class="bloco"><div style="display:flex;justify-content:space-between;gap:8px"><span class="etq am">${agTxt(q.valor)}</span>
           <span class="etq ca">⏱ ${restante(q.aberta_ate)}</span></div><h4 style="margin-top:10px">${esc(q.pergunta)}</h4>
+          <div class="vl-inv" data-inv="${q.id}"><span>💰 Investir na resposta</span>${[0,10,20,50].map(v => `<button type="button" data-v="${v}" class="${(apostaQuiz[q.id]||0)===v?"on":""}" ${v > saldoAtual() ? "disabled" : ""}>${v ? "α$ " + v : "Não"}</button>`).join("")}</div>
+          <p class="vl-dica">${(apostaQuiz[q.id]||0) ? `Se acertar: ganha ${agTxt(q.valor)} + o dobro dos α$ ${apostaQuiz[q.id]} investidos. Se errar, perde o que investiu.` : "Acertou, ganhou. Quer arriscar? Invista Agapix e dobre se acertar."}</p>
           ${q.opcoes.map((o, i) => `<button class="opcao" data-q="${q.id}" data-i="${i}">${String.fromCharCode(65+i)}) ${esc(o)}</button>`).join("")}</div>`).join("")
       + (!abertas.length ? vazio("Nenhuma pergunta aberta agora. Fique de olho: o gerente libera rodadas relâmpago nos intervalos!") : "")
       + (resto.length ? `<h2>Já respondidas · ${certas} acerto${certas===1?"":"s"}</h2>` + resto.map(q => `<div class="bloco"><h4 style="font-size:15px">${esc(q.pergunta)}</h4>
           ${q.opcoes.map((o, i) => `<div class="opcao ${i===q.correta?"certa":""} ${i===q.minha_escolha&&i!==q.correta?"errada":""}" style="cursor:default">${String.fromCharCode(65+i)}) ${esc(o)}${i===q.minha_escolha?" · sua resposta":""}</div>`).join("")}
-          <p style="font-weight:800">${q.minha_escolha == null ? "Não respondeu a tempo" : q.acertou ? `Acertou! +${agTxt(q.valor)}` : "Não foi dessa vez"}</p></div>`).join("") : "");
+          <p style="font-weight:800">${q.minha_escolha == null ? "Não respondeu a tempo" : q.acertou ? `Acertou! +${agTxt(q.valor + 2 * (q.aposta || 0))}${q.aposta ? ` (investiu α$ ${q.aposta} e dobrou)` : ""}` : `Não foi dessa vez${q.aposta ? ` · perdeu os α$ ${q.aposta} investidos` : ""}`}</p></div>`).join("") : "");
+    $$("#jg-c [data-inv] button").forEach(b => b.onclick = () => { apostaQuiz[b.parentNode.dataset.inv] = Number(b.dataset.v); jgQuiz(); });
     $$("#jg-c [data-q]").forEach(b => b.onclick = async () => {
       $$(`#jg-c [data-q="${b.dataset.q}"]`).forEach(x => x.disabled = true);
-      try { const r = await rpc("responder_quiz", { p_token: sessao.token, p_pergunta: Number(b.dataset.q), p_escolha: Number(b.dataset.i) });
+      try { const ap = apostaQuiz[b.dataset.q] || 0;
+        const r = await rpc("responder_quiz_valendo", { p_token: sessao.token, p_pergunta: Number(b.dataset.q), p_escolha: Number(b.dataset.i), p_aposta: ap });
         b.classList.add(r.acertou ? "certa" : "errada");
         if (!r.acertou) $(`#jg-c [data-q="${b.dataset.q}"][data-i="${r.correta}"]`).classList.add("certa");
-        toast(r.acertou ? `Acertou! +${agTxt(r.valor)}` : "Errou… a certa está em verde");
+        toast(r.acertou ? `Acertou! +${agTxt(r.valor)}${ap ? " (dobrou o investimento!)" : ""}` : `Errou… a certa está em verde${ap ? ` · −α$ ${ap}` : ""}`);
         setTimeout(() => { jgQuiz(); carregarCliente(); }, 1600);
       } catch (e) { toast(e.message); jgQuiz(); }
     });
@@ -436,6 +473,7 @@ window.irParaNotificacao = function(n){
     case "credito": case "debito": case "recebido": trocarAbaC("banco"); return rolar("#c-extrato");
     case "conquista": subJogos = "medalhas"; return trocarAbaC("jogos");
     case "amigo": subFe = "amigo"; return trocarAbaC("fe");
+    case "bolao": subJogos = "bolao"; return trocarAbaC("jogos");
     case "concurso": subAg = "concurso"; if ($("#ag-seg")) $("#ag-seg").remove(); return trocarAbaC("agenda");
     case "radio": subAg = "radio"; if ($("#ag-seg")) $("#ag-seg").remove(); return trocarAbaC("agenda");
     case "radio_novo": if (sessao.radio) return trocarAbaC("estudio"); subAg = "radio"; if ($("#ag-seg")) $("#ag-seg").remove(); return trocarAbaC("agenda");
@@ -458,6 +496,7 @@ const CARDS_R = [
   ["meditacoes", IC.livro, "Meditações", "Texto do dia"],
   ["videos", SVG('<rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9.5l5 2.5-5 2.5z"/>'), "Vídeos para meditar", "Pastores e convidados"],
   ["gincana", IC.trofeu, "Gincana", "Provas e pontos das equipes"],
+  ["bolao", SVG('<circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.6-.9-1.6-1.3-2.8-1.3-1.6 0-2.8.8-2.8 2s1.2 1.7 2.8 2 2.8.8 2.8 2.1-1.2 2.1-2.8 2.1c-1.3 0-2.4-.5-3-1.4M12 6v1.9M12 16.1V18"/>'), "Bolão da gincana", "Agapix investidos nas equipes"],
   ["placar", IC.telao, "Placar no telão", "Com QR para ver por prova"],
   ["sorteio", SVG('<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 4"/><circle cx="12" cy="12" r="1.5"/>'), "Sorteio", "Roleta de nomes"],
   ["desafios", IC.alvo, "Desafios", "Criar e analisar"],
@@ -480,7 +519,7 @@ const CARDS_R = [
 ];
 const CATEGORIAS = [
   ["Programação", "Agenda, check-in, meditações e vídeos", ["programacao","meditacoes","videos"]],
-  ["Gincana e jogos", "Pontos, telão, sorteio, desafios, quiz e enquetes", ["gincana","placar","sorteio","desafios","quiz","enquetes"]],
+  ["Gincana e jogos", "Pontos, bolão, telão, sorteio, desafios, quiz e enquetes", ["gincana","bolao","placar","sorteio","desafios","quiz","enquetes"]],
   ["Comunidade, rádio e leilão", "Mural, rádio, Reconeclicado, memórias e leilão", ["oracao","radio","concurso","memorias","leilao"]],
   ["Liberar para os clientes", "Ranking, retrospectiva e amigo de oração", ["ranking","retro","amigos"]],
   ["Pessoas e banco", "Cadastro, cartões, subgerente, regras, metas e backup", ["lote","cartoes","sub","regras","metas","backup"]]
@@ -513,7 +552,7 @@ window.abrirRetiro = function(sub){
   $("#r-voltar").onclick = () => abrirRetiro();
   window.scrollTo(0, 0);
   ({ programacao: gProgramacao, desafios: gDesafios, meditacoes: gMeditacoes, quiz: gQuiz, enquetes: gEnquetes,
-     leilao: gLeilao, oracao: gOracao, placar: gPlacar, gincana: () => window.gGincana(), sorteio: () => window.gSorteio(), radio: () => window.estudioRadio("#r-c"), videos: () => window.gVideos("#r-c"), memorias: () => window.memorias("#r-c", true), concurso: () => window.gConcurso("#r-c"), amigos: () => window.gAmigos("#r-c") })[subR]();
+     leilao: gLeilao, oracao: gOracao, placar: gPlacar, gincana: () => window.gGincana(), sorteio: () => window.gSorteio(), radio: () => window.estudioRadio("#r-c"), videos: () => window.gVideos("#r-c"), memorias: () => window.memorias("#r-c", true), concurso: () => window.gConcurso("#r-c"), bolao: gBolao, amigos: () => window.gAmigos("#r-c") })[subR]();
 };
 
 /* ---------- PRA MIM: o gerente também participa do retiro ---------- */
@@ -539,6 +578,26 @@ window.abrirPraMim = function(sub){
   const c = $("#eu-c");
   ({ amigo: () => window.amigoOracao(c), concurso: () => window.reconeclicado(c), meditacao: () => feMeditacao(c), radio: () => window.radioCliente(c), scrap: () => window.scrapbook(c) })[sub]();
 };
+async function gBolao(){
+  const el = $("#r-c");
+  try {
+    const l = await rpc("ger_boloes", { p_token: sessao.token });
+    el.innerHTML = `<div class="bloco"><h4>Abrir um bolão</h4><p style="font-size:13.5px">Antes de uma prova, abra o bolão. Os acampantes investem Agapix na equipe que acham que vai ganhar; quem acertar divide o pote. Se ninguém acertar, todos recebem de volta.</p>
+        <input id="gb-tit" maxlength="80" placeholder="ex.: Prova da corda (sexta à tarde)"><button class="btn amarelo" id="gb-criar">Abrir bolão e avisar todo mundo</button></div>`
+      + (l.length ? l.map(b => `<div class="bloco"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span class="etq ${b.status === "aberto" ? "ve" : b.status === "fechado" ? "am" : ""}">${b.status === "aberto" ? "● Aberto" : b.status === "fechado" ? "Apostas fechadas" : "Encerrado"}</span><b>Pote ${agTxt(b.total)} · ${b.pessoas} pessoa(s)</b></div>
+          <h4 style="margin-top:8px">${esc(b.titulo)}${b.vencedor ? ` · 🏆 ${esc(b.vencedor)}` : ""}</h4>
+          ${b.equipes.map(e => `<div class="barra"><div class="t"><div><span>${esc(e.grupo)}</span><span>${agTxt(e.total)} · ${e.n}</span></div><div class="b"><i style="width:${b.total ? Math.max(2, Math.round(100 * e.total / b.total)) : 0}%"></i></div></div></div>`).join("")}
+          ${b.status !== "encerrado" ? `<div class="linha2" style="margin-top:10px"><button class="btn claro" data-st="${b.id}" data-v="${b.status === "aberto" ? "fechado" : "aberto"}">${b.status === "aberto" ? "Fechar apostas" : "Reabrir apostas"}</button>
+            <button class="btn amarelo" data-enc="${b.id}">Dar o resultado</button></div>` : ""}</div>`).join("") : vazio("Nenhum bolão criado."));
+    $("#gb-criar").onclick = async () => { try { await rpc("ger_bolao_criar", { p_token: sessao.token, p_titulo: $("#gb-tit").value }); toast("Bolão aberto! Todos foram avisados."); gBolao(); } catch (e) { toast(e.message); } };
+    $$("#r-c [data-st]").forEach(b => b.onclick = async () => { try { await rpc("ger_bolao_status", { p_token: sessao.token, p_id: Number(b.dataset.st), p_status: b.dataset.v }); gBolao(); } catch (e) { toast(e.message); } });
+    $$("#r-c [data-enc]").forEach(b => b.onclick = () => { const bo = l.find(x => String(x.id) === b.dataset.enc);
+      abrirModal(`<h3>Quem venceu “${esc(bo.titulo)}”?</h3><p>O pote de <b>${agTxt(bo.total)}</b> é dividido na hora entre quem investiu na equipe vencedora.</p>
+        ${bo.equipes.map(e => `<button class="btn claro" data-venc="${esc(e.grupo)}">${esc(e.grupo)}</button>`).join("")}<button class="btn claro" onclick="fecharModal()">Cancelar</button>`);
+      $$("[data-venc]").forEach(v => v.onclick = async () => { try { const r = await rpc("ger_bolao_encerrar", { p_token: sessao.token, p_id: bo.id, p_vencedor: v.dataset.venc });
+        fecharModal(); toast(r.acertaram ? `Pago! ${agTxt(r.pago)} distribuídos.` : "Ninguém acertou: valores devolvidos."); gBolao(); } catch (e) { toast(e.message); } }); });
+  } catch (e) { el.innerHTML = vazio(esc(e.message)); }
+}
 window.alternarLiberacao = function(item){
   const lig = item === "ranking" ? cfgCache && cfgCache.ranking_publico : cfgCache && cfgCache.retrospectiva_liberada;
   const nome = item === "ranking" ? "o ranking dos mais ricos" : "a retrospectiva do retiro";

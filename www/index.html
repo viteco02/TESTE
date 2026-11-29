@@ -36,6 +36,12 @@ button,input,select{font:inherit;color:inherit}
 .selo{width:42px;height:42px;border-radius:12px;background:var(--cafe2);display:grid;place-items:center;flex:none;
   box-shadow:inset 0 0 0 1.5px rgba(245,194,63,.35)}
 .selo svg{width:26px;height:26px}
+.selo img{width:28px;height:auto;display:block}
+.marca-login .selo img{width:32px}
+.cartao img.setas-fundo{height:auto;opacity:.14}
+.acoes-banco .destaque span img{width:24px;height:auto;display:block}
+img.ab-setas{width:150px;height:auto}
+
 .marca b{display:block;font-size:18px;font-weight:900;letter-spacing:.3px;text-transform:uppercase}
 .marca small{display:block;font-size:12px;color:var(--marrom2);font-weight:600;letter-spacing:.6px;text-transform:uppercase}
 
@@ -321,7 +327,7 @@ textarea:focus{border-color:var(--mostarda)}
 .acoes-banco button{border:1px solid var(--linha);background:var(--creme);border-radius:16px;padding:12px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:800;font-size:12.5px;color:var(--cafe);cursor:pointer;box-shadow:var(--sombra)}
 .acoes-banco span{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--cafe);color:var(--mostarda)}
 .acoes-banco span svg{width:21px;height:21px}
-.acoes-banco .destaque span{background:var(--mostarda);color:var(--cafe)}
+.acoes-banco .destaque span{background:var(--cafe);color:var(--mostarda)}
 .item.clicavel{cursor:pointer}.item.clicavel:active{background:#F3EADC}
 .notif{cursor:pointer}.notif:active{background:#F3EADC}
 .comprovante-img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--linha);margin:12px 0}
@@ -341,10 +347,7 @@ textarea:focus{border-color:var(--mostarda)}
 <body>
 <div id="abertura" aria-hidden="true">
   <div class="ab-centro">
-    <svg class="ab-setas" viewBox="0 0 24 24" fill="none" stroke="#F5C23F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-      <path class="ab-s1" pathLength="1" d="M4.5 10.5V9a3 3 0 0 1 3-3H19"/><path class="ab-p1" pathLength="1" d="M15.5 2.5L19.5 6l-4 3.5"/>
-      <path class="ab-s2" pathLength="1" d="M19.5 13.5V15a3 3 0 0 1-3 3H5"/><path class="ab-p2" pathLength="1" d="M8.5 14.5L4.5 18l4 3.5"/>
-    </svg>
+    <img class="ab-setas" src="img/setas.png" alt="">
     <div class="ab-nome">BANCO ÁGAPE</div>
     <div class="ab-sub">O banco oficial do Retiro Espiritual 2027</div>
     <div class="ab-pilhas"><i class="moeda-cai" style="--x:-64px;--y:0px;--d:1.35s;--r:-25deg;z-index:1"></i><i class="moeda-cai" style="--x:0px;--y:0px;--d:1.46s;--r:18deg;z-index:1"></i><i class="moeda-cai" style="--x:64px;--y:0px;--d:1.57s;--r:-12deg;z-index:1"></i><i class="moeda-cai" style="--x:-64px;--y:-9px;--d:1.68s;--r:30deg;z-index:2"></i><i class="moeda-cai" style="--x:0px;--y:-9px;--d:1.79s;--r:-20deg;z-index:2"></i><i class="moeda-cai" style="--x:64px;--y:-9px;--d:1.90s;--r:14deg;z-index:2"></i><i class="moeda-cai" style="--x:-64px;--y:-18px;--d:2.01s;--r:-28deg;z-index:3"></i><i class="moeda-cai" style="--x:0px;--y:-18px;--d:2.12s;--r:22deg;z-index:3"></i><i class="moeda-cai" style="--x:64px;--y:-18px;--d:2.23s;--r:-16deg;z-index:3"></i><i class="moeda-cai" style="--x:0px;--y:-27px;--d:2.34s;--r:10deg;z-index:4"></i></div>
@@ -354,7 +357,7 @@ textarea:focus{border-color:var(--mostarda)}
 <!-- LOGIN -->
 <section id="tela-login">
   <div class="login-topo">
-    <div class="marca-login"><div class="selo"><svg viewBox="0 0 24 24" fill="none" stroke="#F5C23F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5V9a3 3 0 0 1 3-3H19"/><path d="M15.5 2.5L19.5 6l-4 3.5"/><path d="M19.5 13.5V15a3 3 0 0 1-3 3H5"/><path d="M8.5 14.5L4.5 18l4 3.5"/></svg></div><div><b>Banco Ágape</b><small>O banco oficial do Retiro Espiritual 2027</small></div></div>
+    <div class="marca-login"><div class="selo"><img src="img/setas.png" alt="" class="setas-img"></div><div><b>Banco Ágape</b><small>O banco oficial do Retiro Espiritual 2027</small></div></div>
     <img class="logo-tema" src="img/reconectados.png" alt="Reconectados" width="692" height="336">
   </div>
   <form id="form-login" class="cartao-papel" autocomplete="off">
@@ -378,14 +381,14 @@ textarea:focus{border-color:var(--mostarda)}
 <!-- CLIENTE -->
 <section id="tela-cliente" class="hidden">
   <header class="topo"><div class="in">
-    <div class="marca"><div class="selo"><svg viewBox="0 0 24 24" fill="none" stroke="#F5C23F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5V9a3 3 0 0 1 3-3H19"/><path d="M15.5 2.5L19.5 6l-4 3.5"/><path d="M19.5 13.5V15a3 3 0 0 1-3 3H5"/><path d="M8.5 14.5L4.5 18l4 3.5"/></svg></div>
+    <div class="marca"><div class="selo"><img src="img/setas.png" alt="" class="setas-img"></div>
       <div><b>Banco Ágape</b><small>Reconectados 2027</small></div></div>
     <div class="acoes"><button class="icone-btn" id="c-sino" aria-label="Notificações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="badge hidden"></span></button>
     <button class="icone-btn" id="c-menu" aria-label="Opções"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button></div>
   </div></header>
   <div class="wrap" id="aba-c-banco">
     <div class="cartao">
-      <svg class="setas-fundo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5V9a3 3 0 0 1 3-3H19"/><path d="M15.5 2.5L19.5 6l-4 3.5"/><path d="M19.5 13.5V15a3 3 0 0 1-3 3H5"/><path d="M8.5 14.5L4.5 18l4 3.5"/></svg>
+      <img class="setas-fundo" src="img/setas.png" alt="">
       <button class="atualizar" id="c-atualizar" type="button" aria-label="Atualizar saldo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
       <div class="ola">Olá,</div>
       <div class="nome" id="c-nome">—</div>
@@ -395,7 +398,7 @@ textarea:focus{border-color:var(--mostarda)}
     </div>
     <div class="acoes-banco">
       <button type="button" id="c-receber"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20M6 15h4"/></svg></span>Meu cartão</button>
-      <button type="button" id="c-transferir" class="destaque"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5V9a3 3 0 0 1 3-3H19"/><path d="M15.5 2.5L19.5 6l-4 3.5"/><path d="M19.5 13.5V15a3 3 0 0 1-3 3H5"/><path d="M8.5 14.5L4.5 18l4 3.5"/></svg></span>Transferir</button>
+      <button type="button" id="c-transferir" class="destaque"><span><img src="img/setas.png" alt=""></span>Transferir</button>
       <button type="button" id="c-cobrar"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h7v-4"/></svg></span>Cobrar</button>
       <button type="button" id="c-ver-extrato"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h8"/></svg></span>Extrato</button>
     </div>
@@ -420,7 +423,7 @@ textarea:focus{border-color:var(--mostarda)}
 <!-- GERENTE -->
 <section id="tela-gerente" class="hidden">
   <header class="topo"><div class="in">
-    <div class="marca"><div class="selo"><svg viewBox="0 0 24 24" fill="none" stroke="#F5C23F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5V9a3 3 0 0 1 3-3H19"/><path d="M15.5 2.5L19.5 6l-4 3.5"/><path d="M19.5 13.5V15a3 3 0 0 1-3 3H5"/><path d="M8.5 14.5L4.5 18l4 3.5"/></svg></div>
+    <div class="marca"><div class="selo"><img src="img/setas.png" alt="" class="setas-img"></div>
       <div><b>Banco Ágape</b><small>Painel do gerente</small></div></div>
     <div class="acoes"><button class="icone-btn" id="g-sino" aria-label="Notificações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="badge hidden"></span></button>
     <button class="icone-btn" id="g-atualizar" aria-label="Atualizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div>
@@ -498,6 +501,13 @@ textarea:focus{border-color:var(--mostarda)}
   </div></nav>
 </section>
 
+<script>
+const IMG_SETAS = new Image(); IMG_SETAS.src = "img/setas.png";
+window.setasProntas = () => IMG_SETAS.complete && IMG_SETAS.naturalWidth ? Promise.resolve() : new Promise(r => { IMG_SETAS.addEventListener("load", r); IMG_SETAS.addEventListener("error", r); setTimeout(r, 3000); });
+/* desenha as setas reais da logo dentro de uma caixa quadrada (x0, y0, lado) */
+window.pintarSetas = (x, x0, y0, lado, alfa = 1) => { if (!IMG_SETAS.naturalWidth) return; const w = lado * 0.86, hh = w * IMG_SETAS.naturalHeight / IMG_SETAS.naturalWidth;
+  x.save(); x.globalAlpha *= alfa; x.drawImage(IMG_SETAS, x0 + (lado - w) / 2, y0 + (lado - hh) / 2, w, hh); x.restore(); };
+</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/jsQR.js"></script>
 <div id="modal" class="fundo hidden"><div class="folha" id="modal-corpo"></div></div>
@@ -849,14 +859,14 @@ function dadosComprovante(t){
 async function desenharComprovante(t){
   const d = dadosComprovante(t), W = 720, H = 1230, c = document.createElement("canvas"); c.width = W; c.height = H;
   const x = c.getContext("2d");
+  try { await setasProntas(); } catch (e) {}
   try { await Promise.all(["900 40px Montserrat","700 24px Montserrat","800 40px AlfaGrega"].map(f => document.fonts.load(f, "α$"))); } catch (e) {}
   const F = (peso, tam) => `${peso} ${tam}px Montserrat, AlfaGrega, sans-serif`;
   x.fillStyle = "#FBF6EE"; x.fillRect(0, 0, W, H);
   x.fillStyle = "#4A3024"; x.fillRect(0, 0, W, 190);
   x.fillStyle = "#F5C23F"; x.fillRect(0, 186, W, 6);
   // setas da marca
-  x.save(); x.translate(56, 52); x.scale(3.4, 3.4); x.strokeStyle = "#F5C23F"; x.lineWidth = 2.6; x.lineCap = "round"; x.lineJoin = "round";
-  x.stroke(new Path2D("M4.5 10.5V9a3 3 0 0 1 3-3H19M15.5 2.5L19.5 6l-4 3.5M19.5 13.5V15a3 3 0 0 1-3 3H5M8.5 14.5L4.5 18l4 3.5")); x.restore();
+  pintarSetas(x, 56, 52, 24 * 3.4);
   x.fillStyle = "#FFFFFF"; x.font = F(900, 40); x.fillText("BANCO ÁGAPE", 160, 96);
   x.fillStyle = "#E9DCCF"; x.font = F(600, 21); x.fillText("O banco oficial do Retiro Espiritual 2027", 160, 132);
   x.fillStyle = "#7A5641"; x.font = F(800, 22); x.fillText("COMPROVANTE", 56, 250);
