@@ -62,6 +62,7 @@ button,input,select{font:inherit;color:inherit}
 .campo input{padding-left:44px}
 .ajuda-login{text-align:center;font-size:13px;color:var(--cinza);margin:14px 0 0}
 .olho{color:var(--mostarda);font-weight:800;font-size:13px;letter-spacing:2.5px;text-transform:uppercase}
+body.sub #abas-g [data-aba="eu"]{display:none}
 .logo-tema{display:block;width:100%;max-width:400px;height:auto;margin:26px auto 22px}
 .letreiro svg{position:absolute;width:44%;height:auto;color:var(--mostarda)}
 .letreiro .s1{right:0;top:0}.letreiro .s2{right:8%;bottom:0}
@@ -473,6 +474,9 @@ textarea:focus{border-color:var(--mostarda)}
   <!-- aba retiro -->
   <div class="wrap hidden" id="aba-retiro"></div>
 
+  <!-- aba pra mim (o gerente também participa) -->
+  <div class="wrap hidden" id="aba-eu"></div>
+
   <!-- aba conta -->
   <div class="wrap hidden" id="aba-conta">
     <div class="cartao-papel" style="margin-top:6px">
@@ -488,6 +492,7 @@ textarea:focus{border-color:var(--mostarda)}
     <button class="ativa" data-aba="enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 10v4M18 10v4"/></svg>Pagamentos</button>
     <button data-aba="clientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.8 3 2.6 3.5 5.2"/></svg>Clientes</button>
     <button data-aba="retiro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M5 20V10l7-6 7 6v10"/><path d="M10 20v-5h4v5"/></svg>Retiro</button>
+    <button data-aba="eu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg>Pra mim</button>
     <button data-aba="extrato"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h8"/></svg>Controle</button>
     <button data-aba="conta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Conta</button>
   </div></nav>
@@ -607,6 +612,7 @@ async function sair(silencioso){
   sessao = null; guardarSessao(null); pararTempoReal(); saldoCarregando();
   clearInterval(iniciar._timer); clearInterval(iniciar._tn);
   fecharModal(); mostrar("login");
+  ["c-agenda","c-estudio","c-fe","c-jogos","c-leilao","retiro","eu"].forEach(x => { const e = $("#aba-" + x); if (e) e.innerHTML = ""; });
   if (tk && !silencioso) { try { await rpc("sair", { p_token: tk }); } catch(e){} }
 }
 
@@ -1079,8 +1085,9 @@ let contas = [], selecionados = new Set(), modo = "enviar", grupoFiltro = null;
 
 $$("#abas-g button").forEach(b => b.addEventListener("click", () => {
   $$("#abas-g button").forEach(x => x.classList.toggle("ativa", x === b));
-  ["enviar","clientes","retiro","extrato","conta"].forEach(a => $("#aba-"+a).classList.toggle("hidden", a !== b.dataset.aba));
+  ["enviar","clientes","retiro","eu","extrato","conta"].forEach(a => $("#aba-"+a).classList.toggle("hidden", a !== b.dataset.aba));
   if (b.dataset.aba === "retiro") abrirRetiro();
+  if (b.dataset.aba === "eu") abrirPraMim();
   window.scrollTo(0,0);
   if (b.dataset.aba === "extrato") carregarExtratoGeral();
 }));

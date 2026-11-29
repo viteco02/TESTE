@@ -25,6 +25,7 @@ Object.assign(ICONES_NOTIF, { agenda: IC.agenda, desafio: IC.alvo, oracao: IC.ma
   ranking: IC.coroa, meta: IC.trofeu, retrospectiva: IC.medalha, suspeita: SVG('<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.01"/>') });
 const MEDALHA_IC = { pontual: IC.agenda, generoso: SVG('<path d="M4.5 10.5V9a3 3 0 0 1 3-3H19"/><path d="M15.5 2.5L19.5 6l-4 3.5"/><path d="M19.5 13.5V15a3 3 0 0 1-3 3H5"/><path d="M8.5 14.5L4.5 18l4 3.5"/>'),
   guerreiro: IC.maos, sabio: IC.quiz, desafiante: IC.alvo, voz: IC.enquete };
+ICONES_NOTIF.concurso = IC.medalha; ICONES_NOTIF.amigo = ICONES_NOTIF.amigo || IC.maos;
 const TIPOS = { palestra: "Palestra", culto: "Culto", refeicao: "Refeição", atividade: "Atividade", livre: "Livre" };
 const hm = d => new Date(d).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 const diaChave = d => { const x = new Date(d); return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`; };
@@ -33,7 +34,8 @@ const diaNome = k => { const [y,m,d] = k.split("-").map(Number); const x = new D
   return x.toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" }).replace(".", ""); };
 const erroModal = e => abrirModal(`<h3>Ops!</h3><p>${esc(e.message || e)}</p><button class="btn claro" onclick="fecharModal()">Fechar</button>`);
 const seg = (id, itens, ativo) => `<div class="seg" id="${id}">${itens.map(([k,t]) => `<button type="button" data-k="${k}" class="${k===ativo?"on":""}">${t}</button>`).join("")}</div>`;
-const ligarSeg = (id, fn) => $$(`#${id} button`).forEach(b => b.onclick = () => { $$(`#${id} button`).forEach(o => o.classList.toggle("on", o === b)); fn(b.dataset.k); });
+const ligarSeg = (id, fn) => { $$(`#${id} button`).forEach(b => b.onclick = () => { $$(`#${id} button`).forEach(o => o.classList.toggle("on", o === b)); try { b.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" }); } catch (e) {} fn(b.dataset.k); });
+  const on = $(`#${id} button.on`); if (on) try { on.scrollIntoView({ block: "nearest", inline: "center" }); } catch (e) {} };
 window.seg = seg; window.ligarSeg = ligarSeg;
 const vazio = t => `<div class="bloco" style="text-align:center;color:var(--cinza)">${t}</div>`;
 const val = id => { const e = $(id); return e ? e.value : ""; };
@@ -109,12 +111,13 @@ const checkinAberto = a => { const t = Date.now(), ini = new Date(a.inicio).getT
 async function carregarAgenda(silencioso){
   const raiz = $("#aba-c-agenda");
   if (!$("#ag-seg")) {
-    raiz.innerHTML = seg("ag-seg", [["programacao","Agenda"],["radio","Rádio"],["scrap","Scrapbook"],["memorias","Memórias"]], subAg) + `<div id="ag-c"></div>`;
+    raiz.innerHTML = seg("ag-seg", [["programacao","Agenda"],["concurso","Reconeclicado"],["radio","Rádio"],["scrap","Scrapbook"],["memorias","Memórias"]], subAg) + `<div id="ag-c"></div>`;
     ligarSeg("ag-seg", k => { subAg = k; $$("#ag-seg button").forEach(b => b.classList.toggle("on", b.dataset.k === k)); $("#ag-c").innerHTML = ""; carregarAgenda(); });
   }
   if (subAg === "radio") { if (!silencioso) window.radioCliente("#ag-c"); return; }
   if (subAg === "scrap") { if (!silencioso) window.scrapbook("#ag-c"); return; }
   if (subAg === "memorias") { if (!silencioso) window.memorias("#ag-c", false); return; }
+  if (subAg === "concurso") { if (!silencioso) window.reconeclicado("#ag-c"); return; }
   try { cacheAgenda = await rpc("programacao", { p_token: sessao.token }); desenharAgenda(); }
   catch (e) { if (!cacheAgenda.length) $("#ag-c").innerHTML = vazio(esc(e.message)); }
 }
@@ -173,19 +176,20 @@ function carregarFe(silencioso){
   }
   ({ meditacao: feMeditacao, oracao: feOracao, diario: feDiario, amigo: () => window.amigoOracao("#fe-c") })[subFe]();
 }
-async function feMeditacao(){
+async function feMeditacao(alvo){
+  const C = typeof alvo === "string" ? $(alvo) : (alvo || C);
   try {
     const l = await rpc("meditacoes", { p_token: sessao.token });
-    if (!l.length) { $("#fe-c").innerHTML = vazio("A meditação do dia é liberada pela manhã. Volte daqui a pouco!") + `<div id="fe-videos"></div>`; window.videosMeditacao && videosMeditacao("#fe-videos"); return; }
+    if (!l.length) { C.innerHTML = vazio("A meditação do dia é liberada pela manhã. Volte daqui a pouco!") + `<div id="fe-videos"></div>`; window.videosMeditacao && videosMeditacao(C.querySelector("#fe-videos")); return; }
     const [hoje, ...antes] = l;
     const card = (m, grande) => `<div class="bloco" ${grande ? 'style="background:var(--cafe);color:#fff;border:0"' : ""}>
       <span class="etq ${grande?"am":""}">${diaChave(Date.now()) === m.dia ? "Meditação de hoje" : diaNome(m.dia)}</span>
       <h4 style="margin-top:10px;font-size:${grande?"22px":"17px"}">${esc(m.referencia)}</h4>
       ${m.texto_biblico ? `<p style="font-style:italic;border-left:3px solid var(--mostarda);padding-left:12px;margin-top:10px;color:${grande?"#F3E9DC":"var(--marrom)"}">${esc(m.texto_biblico)}</p>` : ""}
       ${m.reflexao ? `<p style="margin-top:12px;color:${grande?"#fff":"var(--cafe)"};white-space:pre-wrap">${esc(m.reflexao)}</p>` : ""}</div>`;
-    $("#fe-c").innerHTML = card(hoje, true) + `<div id="fe-videos"></div>` + (antes.length ? `<h2>Dias anteriores</h2>` + antes.map(m => card(m, false)).join("") : "");
-    window.videosMeditacao && videosMeditacao("#fe-videos");
-  } catch (e) { $("#fe-c").innerHTML = vazio(esc(e.message)); }
+    C.innerHTML = card(hoje, true) + `<div id="fe-videos"></div>` + (antes.length ? `<h2>Dias anteriores</h2>` + antes.map(m => card(m, false)).join("") : "");
+    window.videosMeditacao && videosMeditacao(C.querySelector("#fe-videos"));
+  } catch (e) { C.innerHTML = vazio(esc(e.message)); }
 }
 const STATUS = { pendente: ["etq am", "Aguardando aprovação"], aprovado: ["etq ve", "✓ Cumprido"], recusado: ["etq ca", "Não aprovado · tente de novo"] };
 async function feDesafios(){
@@ -422,6 +426,9 @@ window.irParaNotificacao = function(n){
     if (n.tipo === "seguranca") return aba("clientes");
     if (n.tipo === "suspeita" || n.tipo === "meta") return aba("extrato");
     if (n.tipo === "desafio") { aba("retiro"); return abrirRetiro("desafios"); }
+    if (n.tipo === "amigo") { aba("eu"); return abrirPraMim("amigo"); }
+    if (n.tipo === "concurso") { aba("eu"); return abrirPraMim("concurso"); }
+    if (n.tipo === "radio") { aba("eu"); return abrirPraMim("radio"); }
     return aviso();
   }
   const rolar = sel => setTimeout(() => { const e = $(sel); if (e) e.scrollIntoView({ behavior: "smooth", block: "start" }); }, 350);
@@ -429,6 +436,7 @@ window.irParaNotificacao = function(n){
     case "credito": case "debito": case "recebido": trocarAbaC("banco"); return rolar("#c-extrato");
     case "conquista": subJogos = "medalhas"; return trocarAbaC("jogos");
     case "amigo": subFe = "amigo"; return trocarAbaC("fe");
+    case "concurso": subAg = "concurso"; if ($("#ag-seg")) $("#ag-seg").remove(); return trocarAbaC("agenda");
     case "radio": subAg = "radio"; if ($("#ag-seg")) $("#ag-seg").remove(); return trocarAbaC("agenda");
     case "radio_novo": if (sessao.radio) return trocarAbaC("estudio"); subAg = "radio"; if ($("#ag-seg")) $("#ag-seg").remove(); return trocarAbaC("agenda");
     case "agenda": return trocarAbaC("agenda");
@@ -457,6 +465,7 @@ const CARDS_R = [
   ["enquetes", IC.enquete, "Enquetes", "Opinião valendo α$"],
   ["oracao", IC.maos, "Mural de oração", "Editar e excluir pedidos"],
   ["radio", SVG('<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M7 8l10-5"/><circle cx="15" cy="14" r="3"/><path d="M6 12h4M6 16h4"/>'), "Rádio", "Recados e pedidos de música"],
+  ["concurso", SVG('<rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2.5h5L16 6"/>'), "Reconeclicado", "Concurso da foto mais criativa"],
   ["memorias", SVG('<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/>'), "Memórias do retiro", "Fotos e vídeos enviados"],
   ["leilao", IC.martelo, "Leilão", "Catálogo com fotos"],
   ["ranking", IC.coroa, "Ranking dos mais ricos", ""],
@@ -472,7 +481,7 @@ const CARDS_R = [
 const CATEGORIAS = [
   ["Programação", "Agenda, check-in, meditações e vídeos", ["programacao","meditacoes","videos"]],
   ["Gincana e jogos", "Pontos, telão, sorteio, desafios, quiz e enquetes", ["gincana","placar","sorteio","desafios","quiz","enquetes"]],
-  ["Comunidade, rádio e leilão", "Mural, rádio, memórias e leilão", ["oracao","radio","memorias","leilao"]],
+  ["Comunidade, rádio e leilão", "Mural, rádio, Reconeclicado, memórias e leilão", ["oracao","radio","concurso","memorias","leilao"]],
   ["Liberar para os clientes", "Ranking, retrospectiva e amigo de oração", ["ranking","retro","amigos"]],
   ["Pessoas e banco", "Cadastro, cartões, subgerente, regras, metas e backup", ["lote","cartoes","sub","regras","metas","backup"]]
 ];
@@ -504,7 +513,31 @@ window.abrirRetiro = function(sub){
   $("#r-voltar").onclick = () => abrirRetiro();
   window.scrollTo(0, 0);
   ({ programacao: gProgramacao, desafios: gDesafios, meditacoes: gMeditacoes, quiz: gQuiz, enquetes: gEnquetes,
-     leilao: gLeilao, oracao: gOracao, placar: gPlacar, gincana: () => window.gGincana(), sorteio: () => window.gSorteio(), radio: () => window.estudioRadio("#r-c"), videos: () => window.gVideos("#r-c"), memorias: () => window.memorias("#r-c", true), amigos: () => window.gAmigos("#r-c") })[subR]();
+     leilao: gLeilao, oracao: gOracao, placar: gPlacar, gincana: () => window.gGincana(), sorteio: () => window.gSorteio(), radio: () => window.estudioRadio("#r-c"), videos: () => window.gVideos("#r-c"), memorias: () => window.memorias("#r-c", true), concurso: () => window.gConcurso("#r-c"), amigos: () => window.gAmigos("#r-c") })[subR]();
+};
+
+/* ---------- PRA MIM: o gerente também participa do retiro ---------- */
+const CARDS_EU = [
+  ["amigo", IC.maos, "Amigo de oração", "Sortear e mandar mensagens"],
+  ["concurso", SVG('<rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2.5h5L16 6"/>'), "Reconeclicado", "Mandar a minha foto e votar"],
+  ["meditacao", IC.livro, "Meditação do dia", "Texto e vídeos para meditar"],
+  ["radio", SVG('<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M7 8l10-5"/><circle cx="15" cy="14" r="3"/><path d="M6 12h4M6 16h4"/>'), "Rádio", "Mandar recado ou pedir música"],
+  ["scrap", SVG('<rect x="4" y="3" width="16" height="18" rx="2"/><rect x="7" y="6" width="10" height="8" rx="1"/><path d="M7 17h6"/>'), "Scrapbook", "Molduras do retiro para postar"]
+];
+window.abrirPraMim = function(sub){
+  const el = $("#aba-eu"); if (!el) return;
+  if (!sub) {
+    el.innerHTML = `<h2 style="margin-top:6px">Pra mim</h2><p style="margin:0 2px 12px;color:var(--marrom)">Você também está no retiro, ${esc((sessao.nome || "").split(" ")[0])}! Participe junto com a galera.</p>
+      <div class="cards-retiro">${CARDS_EU.map(([k, ic, t, s]) => `<button class="card-r" data-eu="${k}">${ic}<b>${t}</b><small>${s}</small></button>`).join("")}</div>`;
+    $$("#aba-eu [data-eu]").forEach(b => b.onclick = () => abrirPraMim(b.dataset.eu));
+    return;
+  }
+  const t = CARDS_EU.find(c => c[0] === sub);
+  el.innerHTML = `<button class="voltar" id="eu-voltar">${SETA_VOLTAR}<span>Voltar</span></button><div id="eu-c"><div class="vazio">Carregando…</div></div>`;
+  $("#eu-voltar").onclick = () => abrirPraMim();
+  window.scrollTo(0, 0);
+  const c = $("#eu-c");
+  ({ amigo: () => window.amigoOracao(c), concurso: () => window.reconeclicado(c), meditacao: () => feMeditacao(c), radio: () => window.radioCliente(c), scrap: () => window.scrapbook(c) })[sub]();
 };
 window.alternarLiberacao = function(item){
   const lig = item === "ranking" ? cfgCache && cfgCache.ranking_publico : cfgCache && cfgCache.retrospectiva_liberada;

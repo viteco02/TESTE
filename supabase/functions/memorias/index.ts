@@ -35,6 +35,29 @@ Deno.serve(async (req) => {
       const urls = new Map(data.map((d: { path: string | null; signedUrl: string }) => [d.path, d.signedUrl]));
       return json(l.map((m: { caminho: string }) => ({ ...m, url: urls.get(m.caminho) ?? null })));
     }
+    const assinar = async (l: { caminho: string }[]) => {
+      if (!l.length) return new Map<string, string>();
+      const { data, error } = await sb.storage.from("memorias").createSignedUrls(l.map((m) => m.caminho), 60 * 60 * 6);
+      if (error) throw new Error(error.message);
+      return new Map(data.map((d: { path: string | null; signedUrl: string }) => [d.path as string, d.signedUrl]));
+    };
+    if (b.acao === "concurso_enviar") {
+      const r = await rpc("concurso_preparar", { p_token: b.token });
+      const { data, error } = await sb.storage.from("memorias").createSignedUploadUrl(r.caminho);
+      if (error) throw new Error(error.message);
+      return json({ caminho: r.caminho, url: data.signedUrl });
+    }
+    if (b.acao === "concurso_confirmar") { await rpc("concurso_confirmar", { p_token: b.token, p_caminho: b.caminho, p_legenda: b.legenda ?? null }); return json({ ok: true }); }
+    if (b.acao === "concurso" || b.acao === "concurso_votar" || b.acao === "ger_concurso") {
+      const p = b.acao === "concurso" ? await rpc("concurso_painel", { p_token: b.token })
+        : b.acao === "concurso_votar" ? await rpc("concurso_votar", { p_token: b.token, p_foto: b.id })
+        : await rpc("ger_concurso", { p_token: b.token });
+      const lista = [...(p.fotos || []), ...(p.minha ? [p.minha] : [])];
+      const urls = await assinar(lista);
+      (p.fotos || []).forEach((f: { caminho: string; url?: string }) => { f.url = urls.get(f.caminho); });
+      if (p.minha) p.minha.url = urls.get(p.minha.caminho);
+      return json(p);
+    }
     if (b.acao === "tirar") { await rpc("memoria_tirar", { p_token: b.token, p_id: b.id }); return json({ ok: true }); }
     return json({ erro: "Ação inválida." }, 400);
   } catch (e) {

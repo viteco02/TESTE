@@ -823,7 +823,7 @@ window.estudioRadio = async function(alvo){
 /* ================= MEMÓRIAS (fotos e vídeos para o acervo) ================= */
 const URL_FN = (window.SUPABASE_URL || (typeof SUPABASE_URL !== "undefined" ? SUPABASE_URL : "")) + "/functions/v1/memorias";
 async function fnMemorias(corpo){
-  if (window.__memoriasDemo) return window.__memoriasDemo(corpo);
+  if (window.__memoriasDemo) return window.__memoriasDemo(Object.assign({ token: sessao.token }, corpo));
   const r = await fetch(URL_FN, { method: "POST", headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY }, body: JSON.stringify(Object.assign({ token: sessao.token }, corpo)) });
   const j = await r.json().catch(() => ({ erro: "Sem resposta do servidor." }));
   if (!r.ok || (j && j.erro)) throw new Error(j.erro || "Falha no envio.");
@@ -997,6 +997,184 @@ window.gAmigos = async function(alvo){
     $("#am-rv-ok").onclick = async () => { try { await rpc("ger_revelar_amigos", { p_token: sessao.token, p_valor: vai }); fecharModal(); toast(vai ? "Amigos de oração revelados 🎉" : "Escondido"); gAmigos(el); } catch (e) { toast(e.message); } }; };
 };
 
+/* ================= RECONECLICADO — concurso da foto mais criativa ================= */
+const CW9 = 1080, CH9 = 1920;
+let _logoRec = null;
+function logoRec(){
+  if (_logoRec) return _logoRec;
+  _logoRec = new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = "img/reconectados.png"; });
+  return _logoRec;
+}
+function espacado(x, txt, cx, y, esp){
+  const larg = [...txt].reduce((s, ch) => s + x.measureText(ch).width + esp, -esp);
+  let px = cx - larg / 2; x.textAlign = "left";
+  [...txt].forEach(ch => { x.fillText(ch, px, y); px += x.measureText(ch).width + esp; });
+  x.textAlign = "center";
+}
+/* Moldura de story: só uma faixa em cima e outra embaixo — o meio é a foto inteira */
+function molduraRec(x, logo){
+  // faixa de cima
+  let g = x.createLinearGradient(0, 0, 0, 470);
+  g.addColorStop(0, "rgba(28,15,10,.92)"); g.addColorStop(.55, "rgba(28,15,10,.62)"); g.addColorStop(1, "rgba(28,15,10,0)");
+  x.fillStyle = g; x.fillRect(0, 0, CW9, 470);
+  if (logo) { const lw = 470, lh = lw * logo.height / logo.width; x.drawImage(logo, (CW9 - lw) / 2, 64, lw, lh); }
+  x.fillStyle = "#F3E9DC"; x.font = "800 27px Montserrat"; x.textBaseline = "alphabetic";
+  espacado(x, "RETIRO ESPIRITUAL 2027", CW9 / 2, 64 + 228 + 46, 7);
+  // faixa de baixo
+  g = x.createLinearGradient(0, CH9 - 560, 0, CH9);
+  g.addColorStop(0, "rgba(28,15,10,0)"); g.addColorStop(.42, "rgba(28,15,10,.66)"); g.addColorStop(1, "rgba(28,15,10,.95)");
+  x.fillStyle = g; x.fillRect(0, CH9 - 560, CW9, 560);
+  x.textAlign = "center";
+  x.fillStyle = "#fff"; x.font = "700 54px Caveat";
+  x.fillText("a foto mais criativa do retiro", CW9 / 2, CH9 - 262);
+  x.fillStyle = COR.most; x.font = "900 86px Montserrat";
+  x.save(); x.shadowColor = "rgba(0,0,0,.35)"; x.shadowBlur = 14; x.fillText("#RECONECLICADO", CW9 / 2, CH9 - 170); x.restore();
+  x.fillStyle = COR.most; x.fillRect(CW9 / 2 - 230, CH9 - 132, 460, 5);
+  x.fillStyle = "#F3E9DC"; x.font = "700 25px Montserrat";
+  espacado(x, "5 A 10 DE FEVEREIRO · MINISTÉRIO JOVEM ÁGAPE", CW9 / 2, CH9 - 82, 3);
+}
+function desenharRec(cv, img, st, logo){
+  const x = cv.getContext("2d");
+  x.fillStyle = "#1C0F0A"; x.fillRect(0, 0, CW9, CH9);
+  if (img) {
+    const s = Math.max(CW9 / img.width, CH9 / img.height) * st.zoom, w = img.width * s, h = img.height * s;
+    const mx = (w - CW9) / 2, my = (h - CH9) / 2;
+    st.dx = Math.max(-mx, Math.min(mx, st.dx)); st.dy = Math.max(-my, Math.min(my, st.dy));
+    x.drawImage(img, (CW9 - w) / 2 + st.dx, (CH9 - h) / 2 + st.dy, w, h);
+  }
+  molduraRec(x, logo);
+}
+window._recTeste = { desenharRec, logoRec, fontesProntas: () => fontesProntas() };
+
+function editorRec(file, aoEnviar){
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = async () => {
+    await fontesProntas(); const logo = await logoRec();
+    const st = { zoom: 1, dx: 0, dy: 0 };
+    abrirModal(`<h3 style="margin-bottom:6px">📸 Sua foto no Reconeclicado</h3>
+      <p style="font-size:13px;margin:0 0 10px">Arraste para ajustar. A foto sai sempre em pé (formato story).</p>
+      <div class="rc-tela"><canvas id="rc-cv" width="${CW9}" height="${CH9}"></canvas></div>
+      <label style="margin-top:10px">Zoom</label><input type="range" id="rc-zoom" min="1" max="3" step="0.01" value="1" style="width:100%">
+      <label>Título da foto (opcional)</label><input id="rc-leg" maxlength="120" placeholder="ex.: o pulo da equipe Café">
+      <button class="btn amarelo" id="rc-env">Enviar para o concurso</button>
+      <button class="btn claro" id="rc-salvar">Salvar no celular (pra postar no story)</button>
+      <button class="btn claro" onclick="fecharModal()">Cancelar</button>`);
+    const cv = $("#rc-cv"), draw = () => desenharRec(cv, img, st, logo); draw();
+    $("#rc-zoom").oninput = e => { st.zoom = +e.target.value; draw(); };
+    let ini = null, pinça = null; const toques = new Map();
+    const escala = () => CW9 / cv.getBoundingClientRect().width;
+    cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); toques.set(e.pointerId, [e.clientX, e.clientY]); ini = { x: e.clientX, y: e.clientY, dx: st.dx, dy: st.dy };
+      if (toques.size === 2) { const [a, b] = [...toques.values()]; pinça = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: st.zoom }; } };
+    cv.onpointermove = e => { if (!toques.has(e.pointerId)) return; toques.set(e.pointerId, [e.clientX, e.clientY]);
+      if (toques.size === 2 && pinça) { const [a, b] = [...toques.values()]; st.zoom = Math.max(1, Math.min(3, pinça.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinça.d)); $("#rc-zoom").value = st.zoom; }
+      else if (ini) { const k = escala(); st.dx = ini.dx + (e.clientX - ini.x) * k; st.dy = ini.dy + (e.clientY - ini.y) * k; }
+      draw(); };
+    cv.onpointerup = cv.onpointercancel = e => { toques.delete(e.pointerId); pinça = null; if (!toques.size) ini = null; else { const [p] = [...toques.values()]; ini = { x: p[0], y: p[1], dx: st.dx, dy: st.dy }; } };
+    $("#rc-salvar").onclick = async () => { try { draw(); await compartilharImagem(cv.toDataURL("image/jpeg", 0.92), `reconeclicado-${Date.now()}.jpg`); } catch (e) { toast(e.message || "Não deu para salvar."); } };
+    $("#rc-env").onclick = async () => {
+      const bt = $("#rc-env"); bt.disabled = true; bt.textContent = "Enviando… 0%";
+      try {
+        draw();
+        const blob = await new Promise(r => cv.toBlob(r, "image/jpeg", 0.9));
+        const arq = new File([blob], "reconeclicado.jpg", { type: "image/jpeg" });
+        const r = await fnMemorias({ acao: "concurso_enviar" });
+        await subirArquivo(r.url, arq, p => bt.textContent = `Enviando… ${Math.round(p * 100)}%`);
+        if (window.__memoriasDemo) window.__concursoUltima = cv.toDataURL("image/jpeg", 0.8);
+        await fnMemorias({ acao: "concurso_confirmar", caminho: r.caminho, legenda: $("#rc-leg").value });
+        URL.revokeObjectURL(url); fecharModal(); toast("Foto inscrita no Reconeclicado! 🏆"); aoEnviar && aoEnviar();
+      } catch (e) { bt.disabled = false; bt.textContent = "Enviar para o concurso"; toast(e.message); }
+    };
+  };
+  img.onerror = () => toast("Não consegui abrir essa imagem. Tente outra.");
+  img.src = url;
+}
+
+const FASE_REC = {
+  fechado: ["Em breve", "O concurso abre durante o retiro. Fica de olho! 👀"],
+  envio: ["Inscrições abertas", "Mande a sua foto mais criativa. Uma por pessoa — dá para trocar até a votação começar."],
+  votacao: ["Votação aberta", "Escolha as fotos mais criativas. Você tem 3 votos e as fotos aparecem sem o nome do autor."],
+  resultado: ["Resultado", "Estas foram as fotos mais criativas do retiro! 🏆"]
+};
+window.reconeclicado = async function(alvo){
+  const el = typeof alvo === "string" ? $(alvo) : alvo;
+  const topo = `<div class="rd-topo rc-topo"><h3>📸 Reconeclicado</h3><p>O concurso da foto mais criativa do Reconectados 2027. Sua foto ganha a moldura oficial do retiro, em formato story.</p></div>`;
+  el.innerHTML = topo + `<div id="rc-c"><div class="vazio">Carregando…</div></div>`;
+  let p = null;
+  const escolher = () => { const i = document.createElement("input"); i.type = "file"; i.accept = "image/*"; i.onchange = () => i.files[0] && editorRec(i.files[0], carregar); i.click(); };
+  const ver = f => {
+    abrirModal(`<img src="${f.url}" style="width:100%;border-radius:14px;display:block">
+      ${f.legenda ? `<p style="margin-top:10px;font-weight:700">“${esc(f.legenda)}”</p>` : ""}
+      ${f.nome ? `<p style="margin-top:4px">por <b>${esc(f.nome)}</b>${f.grupo ? " · " + esc(f.grupo) : ""}${f.votos != null ? ` · ${f.votos} voto(s)` : ""}</p>` : ""}
+      ${p.fase === "votacao" && !f.minha ? `<button class="btn ${f.votei ? "claro" : "amarelo"}" id="rc-v1">${f.votei ? "Tirar meu voto" : "❤️ Votar nesta foto"}</button>` : ""}
+      <button class="btn claro" onclick="fecharModal()">Fechar</button>`);
+    if ($("#rc-v1")) $("#rc-v1").onclick = () => { fecharModal(); votar(f.id); };
+  };
+  const votar = async id => { try { p = await fnMemorias({ acao: "concurso_votar", id }); desenhar(); } catch (e) { toast(e.message); } };
+  const desenhar = () => {
+    const [tit, txt] = FASE_REC[p.fase] || FASE_REC.fechado;
+    let h = `<div class="bloco"><span class="etq am">${tit}</span><p style="margin-top:8px">${txt}</p>
+      ${p.fase !== "fechado" ? `<p style="font-size:13px;color:var(--cinza);margin-top:4px">${p.total} foto(s) inscrita(s)</p>` : ""}</div>`;
+    if (p.fase === "envio") {
+      h += p.minha ? `<h2>Minha foto inscrita</h2><div class="bloco rc-minha">${p.minha.removida ? `<p style="color:var(--vermelho,#C8402E)">Sua foto foi retirada pela organização. Envie outra.</p>` : ""}
+          <img src="${p.minha.url}" alt="" data-minha>${p.minha.legenda ? `<p style="margin-top:8px;font-weight:700">“${esc(p.minha.legenda)}”</p>` : ""}
+          <button class="btn claro" id="rc-trocar">Trocar minha foto</button></div>`
+        : `<button class="btn amarelo" id="rc-part" style="margin-top:12px">📸 Participar com uma foto</button>`;
+      h += `<div class="bloco"><h4>Como funciona</h4><ul class="rc-regras"><li>Uma foto por pessoa, sempre em pé (retrato).</li><li>A moldura do retiro entra automaticamente em cima e embaixo.</li><li>Na votação, ninguém vê de quem é cada foto.</li><li>Cada um tem 3 votos e não vale votar na própria.</li></ul></div>`;
+    }
+    if (p.fase === "votacao") {
+      h += `<p class="rc-votos">Você usou <b>${p.votos_usados} de 3</b> votos</p>` + (p.fotos.length ? `<div class="rc-grade">${p.fotos.map(f => `<div class="rc-item ${f.votei ? "votei" : ""}" data-f="${f.id}">
+          <img src="${f.url}" loading="lazy" alt="">${f.minha ? `<span class="rc-sua">sua foto</span>` : `<button class="rc-cor" data-v="${f.id}" aria-label="Votar">${f.votei ? "❤️" : "🤍"}</button>`}</div>`).join("")}</div>` : `<div class="vazio">Nenhuma foto inscrita.</div>`);
+    }
+    if (p.fase === "resultado") {
+      const med = ["🥇", "🥈", "🥉"];
+      h += p.fotos.length ? `<div class="rc-podio">${p.fotos.slice(0, 3).map((f, i) => `<div class="rc-item rc-p${i}" data-f="${f.id}"><img src="${f.url}" alt=""><div class="rc-lug"><b>${med[i]} ${esc(f.nome.split(" ")[0])}</b><small>${f.votos} voto(s)</small></div></div>`).join("")}</div>`
+        + (p.fotos.length > 3 ? `<h2>Todas as fotos</h2><div class="rc-grade">${p.fotos.slice(3).map(f => `<div class="rc-item" data-f="${f.id}"><img src="${f.url}" loading="lazy" alt=""><span class="rc-sua">${f.votos} ❤️</span></div>`).join("")}</div>` : "")
+        : `<div class="vazio">Nenhuma foto participou.</div>`;
+    }
+    $("#rc-c").innerHTML = h;
+    if ($("#rc-part")) $("#rc-part").onclick = escolher;
+    if ($("#rc-trocar")) $("#rc-trocar").onclick = escolher;
+    const mi = $("#rc-c [data-minha]"); if (mi) mi.onclick = () => ver(Object.assign({ minha: true }, p.minha));
+    $$("#rc-c [data-v]").forEach(b => b.onclick = ev => { ev.stopPropagation(); votar(+b.dataset.v); });
+    $$("#rc-c [data-f]").forEach(d => d.onclick = () => ver(p.fotos.find(f => String(f.id) === d.dataset.f)));
+  };
+  const carregar = async () => { try { p = await fnMemorias({ acao: "concurso" }); desenhar(); } catch (e) { $("#rc-c").innerHTML = `<div class="vazio">${esc(e.message)}</div>`; } };
+  carregar();
+};
+
+window.gConcurso = async function(alvo){
+  const el = typeof alvo === "string" ? $(alvo) : alvo;
+  const FASES = [["fechado", "Fechado"], ["envio", "Envio"], ["votacao", "Votação"], ["resultado", "Resultado"]];
+  let p = null;
+  const desenhar = () => {
+    const ativas = p.fotos.filter(f => !f.removida);
+    el.innerHTML = `<div class="rd-topo rc-topo"><h3>📸 Reconeclicado</h3><p>Concurso da foto mais criativa. Você controla as fases; cada mudança avisa todo mundo no celular.</p></div>
+      <div class="bloco"><h4>Fase do concurso</h4><div class="seg" id="gc-seg">${FASES.map(([k, t]) => `<button type="button" data-k="${k}" class="${k === p.fase ? "on" : ""}">${t}</button>`).join("")}</div>
+        <p style="font-size:13px;margin-top:10px">${ativas.length} foto(s) inscrita(s) · ${p.votantes} pessoa(s) já votaram</p></div>
+      <h2>${p.fase === "resultado" ? "Ranking" : "Fotos inscritas"} <small style="font-weight:600;text-transform:none;letter-spacing:0">(com nome e votos — só você vê)</small></h2>
+      ${p.fotos.length ? `<div class="rc-grade">${p.fotos.map((f, i) => `<div class="rc-item ${f.removida ? "rc-fora" : ""}" data-f="${f.id}"><img src="${f.url}" loading="lazy" alt="">
+          <span class="rc-sua">${f.removida ? "retirada" : `${!f.removida && i < 3 && f.votos ? ["🥇", "🥈", "🥉"][i] + " " : ""}${f.votos} ❤️`}</span><div class="rc-nome">${esc(f.nome)}</div></div>`).join("")}</div>`
+        : `<div class="vazio">Nenhuma foto inscrita ainda.</div>`}`;
+    $$("#gc-seg button").forEach(b => b.onclick = () => mudar(b.dataset.k));
+    [...el.querySelectorAll(".rc-grade [data-f]")].forEach(d => d.onclick = () => ver(p.fotos.find(f => String(f.id) === d.dataset.f)));
+  };
+  const AVISO = { fechado: "O concurso fica fechado (ninguém envia nem vota).", envio: "Abre as inscrições e avisa todos no celular.", votacao: "Fecha as inscrições, abre a votação e avisa todos.", resultado: "Encerra a votação e mostra o resultado com os nomes para todos." };
+  const mudar = k => { if (k === p.fase) return;
+    abrirModal(`<h3>Mudar para “${FASES.find(f => f[0] === k)[1]}”?</h3><p>${AVISO[k]}</p><button class="btn amarelo" id="gc-ok">Confirmar</button><button class="btn claro" onclick="fecharModal()">Cancelar</button>`);
+    $("#gc-ok").onclick = async () => { try { await rpc("ger_concurso_fase", { p_token: sessao.token, p_fase: k }); fecharModal(); toast("Fase alterada"); carregar(); } catch (e) { toast(e.message); } }; };
+  const ver = f => {
+    abrirModal(`<img src="${f.url}" style="width:100%;border-radius:14px;display:block">
+      <p style="margin-top:10px"><b>${esc(f.nome)}</b>${f.grupo ? " · " + esc(f.grupo) : ""} · ${f.votos} voto(s)${f.legenda ? `<br>“${esc(f.legenda)}”` : ""}</p>
+      <a class="btn amarelo" href="${f.url}" download target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Baixar foto</a>
+      <button class="btn claro" id="gc-rem">${f.removida ? "Devolver ao concurso" : "Retirar do concurso"}</button>
+      <button class="btn claro" onclick="fecharModal()">Fechar</button>`);
+    $("#gc-rem").onclick = async () => { try { await rpc("ger_concurso_remover", { p_token: sessao.token, p_id: f.id, p_removida: !f.removida }); fecharModal(); carregar(); } catch (e) { toast(e.message); } };
+  };
+  const carregar = async () => { try { p = await fnMemorias({ acao: "ger_concurso" }); desenhar(); } catch (e) { el.innerHTML = `<div class="vazio">${esc(e.message)}</div>`; } };
+  el.innerHTML = `<div class="vazio">Carregando…</div>`; carregar();
+};
+
 const css3 = document.createElement("style");
 css3.textContent = `
 .rd-acoes.rd-4{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -1021,6 +1199,24 @@ html.noite .am-msg{background:#3D3028;color:#F3E9DC}html.noite .am-msg.eu{backgr
 .vd-item{display:flex;gap:12px;align-items:center;border:1px solid var(--linha);background:var(--creme);border-radius:16px;padding:8px;text-align:left;cursor:pointer;position:relative;color:inherit;font:inherit}
 .vd-item img,.vd-sem{width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;flex:none;background:#2F1D14;display:grid;place-items:center;font-size:28px}
 .vd-play{position:absolute;left:8px;width:120px;aspect-ratio:16/9;display:grid;place-items:center;color:#fff;font-size:26px;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.rc-topo{background:radial-gradient(circle at 85% 15%,rgba(245,194,63,.4),transparent 45%),linear-gradient(135deg,#2F1D14,#7A3B1E)}
+.rc-tela{border-radius:14px;overflow:hidden;background:#000;max-height:58vh;display:flex;justify-content:center}
+.rc-tela canvas{height:58vh;max-width:100%;aspect-ratio:9/16;object-fit:contain;touch-action:none;display:block}
+.rc-grade{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rc-item{position:relative;aspect-ratio:9/16;border-radius:12px;overflow:hidden;background:#222;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.rc-item img{width:100%;height:100%;object-fit:cover;display:block}
+.rc-item.votei{outline:3px solid var(--mostarda);outline-offset:-3px}
+.rc-item.rc-fora{opacity:.4}
+.rc-cor{position:absolute;right:8px;bottom:8px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);font-size:22px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.rc-sua{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.65);color:#fff;font-size:11.5px;font-weight:800;padding:4px 8px;border-radius:20px}
+.rc-nome{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 6px;font-size:12px;font-weight:700;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.8))}
+.rc-votos{margin:14px 2px 8px;font-size:14px}
+.rc-minha img{width:62%;display:block;margin:0 auto;border-radius:12px;aspect-ratio:9/16;object-fit:cover;cursor:pointer}
+.rc-regras{margin:8px 0 0 18px;padding:0;font-size:14px;line-height:1.55}
+.rc-podio{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.rc-podio .rc-p0{grid-column:1/-1;width:72%;justify-self:center;outline:4px solid var(--mostarda);outline-offset:-4px}
+.rc-lug{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 8px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.85))}
+.rc-lug b{display:block;font-size:15px}.rc-lug small{font-size:12px;opacity:.9}
 .vd-tx b{display:block;font-size:15px}.vd-tx small{color:var(--cinza)}
 `;
 document.head.appendChild(css3);
