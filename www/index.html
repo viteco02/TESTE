@@ -996,10 +996,21 @@ async function abrirScanner(titulo = "Escanear QR Code", texto = "Aponte a câme
     const cod = decodificar(x.getImageData(0, 0, c.width, c.height), c.width, c.height);
     cod ? (pararCamera(), tratarQR(cod)) : mostrarErro("Não encontrei um QR Code do Banco Ágape nessa foto.");
   };
+  // no app: pede a permissão da câmera ao Android antes de abrir
+  const AN = window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && Capacitor.Plugins.AlertaOracao;
+  if (AN && AN.pedirCamera) { try { const r = await AN.pedirCamera(); if (!r.camera) {
+      $("#sc-msg").innerHTML = `Libere a câmera para escanear.<br><button class="btn amarelo" id="sc-perm" style="margin-top:10px;width:auto;padding:10px 16px">Permitir câmera</button>`;
+      $("#sc-perm").onclick = async () => { const r2 = await AN.pedirCamera({ ajustes: true }); if (r2.camera) { fecharModal(); abrirScanner(titulo, texto); } };
+      const espera = setInterval(async () => { if (!$("#sc-perm")) return clearInterval(espera); const r3 = await AN.status(); if (r3.camera) { clearInterval(espera); fecharModal(); abrirScanner(titulo, texto); } }, 1200);
+      return; } } catch (e) {} }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $("#sc-msg").textContent = "Este navegador não abre a câmera — use uma foto do QR Code."; return; }
   try {
-    camera = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+    camera = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
   } catch (e) {
-    $("#sc-msg").textContent = "Câmera indisponível — use uma foto ou digite o número.";
+    const negou = e && /NotAllowed|Permission/i.test(e.name + e.message);
+    $("#sc-msg").innerHTML = negou ? `A câmera foi bloqueada.<br><small>Toque no cadeado da barra de endereço › Câmera › Permitir, e tente de novo.</small><br><button class="btn amarelo" id="sc-de-novo" style="margin-top:10px;width:auto;padding:10px 16px">Tentar de novo</button>`
+      : `Não consegui abrir a câmera.<br><button class="btn amarelo" id="sc-de-novo" style="margin-top:10px;width:auto;padding:10px 16px">Tentar de novo</button>`;
+    $("#sc-de-novo").onclick = () => { fecharModal(); abrirScanner(titulo, texto); };
     return;
   }
   const v = $("#sc-video"); v.srcObject = camera; await v.play().catch(()=>{});

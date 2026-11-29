@@ -53,6 +53,7 @@ public class AlertaPlugin extends Plugin {
         if (Build.VERSION.SDK_INT >= 23) bateria = ((PowerManager) c.getSystemService(Context.POWER_SERVICE)).isIgnoringBatteryOptimizations(c.getPackageName());
         boolean notif = (Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(c, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)
             && androidx.core.app.NotificationManagerCompat.from(c).areNotificationsEnabled();
+        r.put("camera", ContextCompat.checkSelfPermission(c, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED);
         r.put("telaCheia", tela); r.put("bateria", bateria); r.put("notificacoes", notif); r.put("tocando", Alarme.tocando);
         call.resolve(r);
     }
@@ -75,6 +76,16 @@ public class AlertaPlugin extends Plugin {
         if (vezes < 2 && getActivity() != null) ActivityCompat.requestPermissions(getActivity(), new String[]{Manifest.permission.POST_NOTIFICATIONS}, 7001);
         else abrir(Settings.ACTION_APP_NOTIFICATION_SETTINGS, false);
         call.resolve();
+    }
+    /** Câmera para escanear QR Code: pede ao Android (ou abre os ajustes se já foi negada). */
+    @PluginMethod public void pedirCamera(PluginCall call) {
+        Context c = getContext(); JSObject r = new JSObject();
+        boolean ok = ContextCompat.checkSelfPermission(c, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
+        if (!ok) {
+            if (Boolean.TRUE.equals(call.getBoolean("ajustes", false))) abrir(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, true);
+            else if (getActivity() != null) ActivityCompat.requestPermissions(getActivity(), new String[]{Manifest.permission.CAMERA}, 7002);
+        }
+        r.put("camera", ok); call.resolve(r);
     }
     @PluginMethod public void pedirBateria(PluginCall call) {
         if (Build.VERSION.SDK_INT >= 23) abrir(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, true);

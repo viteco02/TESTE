@@ -33,7 +33,7 @@ const diaNome = k => { const [y,m,d] = k.split("-").map(Number); const x = new D
   return x.toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" }).replace(".", ""); };
 const erroModal = e => abrirModal(`<h3>Ops!</h3><p>${esc(e.message || e)}</p><button class="btn claro" onclick="fecharModal()">Fechar</button>`);
 const seg = (id, itens, ativo) => `<div class="seg" id="${id}">${itens.map(([k,t]) => `<button type="button" data-k="${k}" class="${k===ativo?"on":""}">${t}</button>`).join("")}</div>`;
-const ligarSeg = (id, fn) => $$(`#${id} button`).forEach(b => b.onclick = () => fn(b.dataset.k));
+const ligarSeg = (id, fn) => $$(`#${id} button`).forEach(b => b.onclick = () => { $$(`#${id} button`).forEach(o => o.classList.toggle("on", o === b)); fn(b.dataset.k); });
 window.seg = seg; window.ligarSeg = ligarSeg;
 const vazio = t => `<div class="bloco" style="text-align:center;color:var(--cinza)">${t}</div>`;
 const val = id => { const e = $(id); return e ? e.value : ""; };
@@ -109,11 +109,12 @@ const checkinAberto = a => { const t = Date.now(), ini = new Date(a.inicio).getT
 async function carregarAgenda(silencioso){
   const raiz = $("#aba-c-agenda");
   if (!$("#ag-seg")) {
-    raiz.innerHTML = seg("ag-seg", [["programacao","Programação"],["radio","📻 Rádio"],["scrap","📸 Scrapbook"]], subAg) + `<div id="ag-c"></div>`;
+    raiz.innerHTML = seg("ag-seg", [["programacao","Agenda"],["radio","Rádio"],["scrap","Scrapbook"],["memorias","Memórias"]], subAg) + `<div id="ag-c"></div>`;
     ligarSeg("ag-seg", k => { subAg = k; $$("#ag-seg button").forEach(b => b.classList.toggle("on", b.dataset.k === k)); $("#ag-c").innerHTML = ""; carregarAgenda(); });
   }
   if (subAg === "radio") { if (!silencioso) window.radioCliente("#ag-c"); return; }
   if (subAg === "scrap") { if (!silencioso) window.scrapbook("#ag-c"); return; }
+  if (subAg === "memorias") { if (!silencioso) window.memorias("#ag-c", false); return; }
   try { cacheAgenda = await rpc("programacao", { p_token: sessao.token }); desenharAgenda(); }
   catch (e) { if (!cacheAgenda.length) $("#ag-c").innerHTML = vazio(esc(e.message)); }
 }
@@ -167,22 +168,23 @@ function carregarFe(silencioso){
   const el = $("#aba-c-fe");
   if (!silencioso || !$("#fe-seg")) {
     if (subFe === "desafios") subFe = "meditacao";
-    el.innerHTML = seg("fe-seg", [["meditacao","Meditação"],["oracao","Oração"],["diario","Diário"]], subFe) + `<div id="fe-c"></div>`;
+    el.innerHTML = seg("fe-seg", [["meditacao","Meditação"],["oracao","Oração"],["amigo","🙏 Amigo"],["diario","Diário"]], subFe) + `<div id="fe-c"></div>`;
     ligarSeg("fe-seg", k => { subFe = k; carregarFe(); });
   }
-  ({ meditacao: feMeditacao, oracao: feOracao, diario: feDiario })[subFe]();
+  ({ meditacao: feMeditacao, oracao: feOracao, diario: feDiario, amigo: () => window.amigoOracao("#fe-c") })[subFe]();
 }
 async function feMeditacao(){
   try {
     const l = await rpc("meditacoes", { p_token: sessao.token });
-    if (!l.length) { $("#fe-c").innerHTML = vazio("A meditação do dia é liberada pela manhã. Volte daqui a pouco!"); return; }
+    if (!l.length) { $("#fe-c").innerHTML = vazio("A meditação do dia é liberada pela manhã. Volte daqui a pouco!") + `<div id="fe-videos"></div>`; window.videosMeditacao && videosMeditacao("#fe-videos"); return; }
     const [hoje, ...antes] = l;
     const card = (m, grande) => `<div class="bloco" ${grande ? 'style="background:var(--cafe);color:#fff;border:0"' : ""}>
       <span class="etq ${grande?"am":""}">${diaChave(Date.now()) === m.dia ? "Meditação de hoje" : diaNome(m.dia)}</span>
       <h4 style="margin-top:10px;font-size:${grande?"22px":"17px"}">${esc(m.referencia)}</h4>
       ${m.texto_biblico ? `<p style="font-style:italic;border-left:3px solid var(--mostarda);padding-left:12px;margin-top:10px;color:${grande?"#F3E9DC":"var(--marrom)"}">${esc(m.texto_biblico)}</p>` : ""}
       ${m.reflexao ? `<p style="margin-top:12px;color:${grande?"#fff":"var(--cafe)"};white-space:pre-wrap">${esc(m.reflexao)}</p>` : ""}</div>`;
-    $("#fe-c").innerHTML = card(hoje, true) + (antes.length ? `<h2>Dias anteriores</h2>` + antes.map(m => card(m, false)).join("") : "");
+    $("#fe-c").innerHTML = card(hoje, true) + `<div id="fe-videos"></div>` + (antes.length ? `<h2>Dias anteriores</h2>` + antes.map(m => card(m, false)).join("") : "");
+    window.videosMeditacao && videosMeditacao("#fe-videos");
   } catch (e) { $("#fe-c").innerHTML = vazio(esc(e.message)); }
 }
 const STATUS = { pendente: ["etq am", "Aguardando aprovação"], aprovado: ["etq ve", "✓ Cumprido"], recusado: ["etq ca", "Não aprovado · tente de novo"] };
@@ -426,6 +428,7 @@ window.irParaNotificacao = function(n){
   switch (n.tipo) {
     case "credito": case "debito": case "recebido": trocarAbaC("banco"); return rolar("#c-extrato");
     case "conquista": subJogos = "medalhas"; return trocarAbaC("jogos");
+    case "amigo": subFe = "amigo"; return trocarAbaC("fe");
     case "radio": subAg = "radio"; if ($("#ag-seg")) $("#ag-seg").remove(); return trocarAbaC("agenda");
     case "radio_novo": if (sessao.radio) return trocarAbaC("estudio"); subAg = "radio"; if ($("#ag-seg")) $("#ag-seg").remove(); return trocarAbaC("agenda");
     case "agenda": return trocarAbaC("agenda");
@@ -445,6 +448,7 @@ let subR = null, telaoAberto = null;
 const CARDS_R = [
   ["programacao", IC.agenda, "Programação e check-in", "Horários e QR das atividades"],
   ["meditacoes", IC.livro, "Meditações", "Texto do dia"],
+  ["videos", SVG('<rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9.5l5 2.5-5 2.5z"/>'), "Vídeos para meditar", "Pastores e convidados"],
   ["gincana", IC.trofeu, "Gincana", "Provas e pontos das equipes"],
   ["placar", IC.telao, "Placar no telão", "Com QR para ver por prova"],
   ["sorteio", SVG('<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 4"/><circle cx="12" cy="12" r="1.5"/>'), "Sorteio", "Roleta de nomes"],
@@ -453,9 +457,11 @@ const CARDS_R = [
   ["enquetes", IC.enquete, "Enquetes", "Opinião valendo α$"],
   ["oracao", IC.maos, "Mural de oração", "Editar e excluir pedidos"],
   ["radio", SVG('<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M7 8l10-5"/><circle cx="15" cy="14" r="3"/><path d="M6 12h4M6 16h4"/>'), "Rádio", "Recados e pedidos de música"],
+  ["memorias", SVG('<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/>'), "Memórias do retiro", "Fotos e vídeos enviados"],
   ["leilao", IC.martelo, "Leilão", "Catálogo com fotos"],
   ["ranking", IC.coroa, "Ranking dos mais ricos", ""],
   ["retro", IC.medalha, "Retrospectiva do retiro", ""],
+  ["amigos", IC.maos, "Amigo de oração", "Revelar e ver quem ora por quem"],
   ["lote", SVG('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5"/><path d="M19 8v6M16 11h6"/>'), "Cadastro em lote", "Cole a lista de nomes"],
   ["cartoes", SVG('<rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20M6 15h4"/>'), "Cartões para imprimir", "Usuário e PIN de cada um"],
   ["sub", SVG('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/><path d="M17 4l2 2 3-3"/>'), "Subgerente", "Criar um ajudante"],
@@ -464,10 +470,10 @@ const CARDS_R = [
   ["backup", SVG('<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/>'), "Backup / planilha", "Baixar tudo em CSV"]
 ];
 const CATEGORIAS = [
-  ["Programação", "Agenda, check-in e meditações", ["programacao","meditacoes"]],
+  ["Programação", "Agenda, check-in, meditações e vídeos", ["programacao","meditacoes","videos"]],
   ["Gincana e jogos", "Pontos, telão, sorteio, desafios, quiz e enquetes", ["gincana","placar","sorteio","desafios","quiz","enquetes"]],
-  ["Comunidade, rádio e leilão", "Mural de oração, estúdio da rádio e leilão", ["oracao","radio","leilao"]],
-  ["Liberar para os clientes", "Ranking e retrospectiva", ["ranking","retro"]],
+  ["Comunidade, rádio e leilão", "Mural, rádio, memórias e leilão", ["oracao","radio","memorias","leilao"]],
+  ["Liberar para os clientes", "Ranking, retrospectiva e amigo de oração", ["ranking","retro","amigos"]],
   ["Pessoas e banco", "Cadastro, cartões, subgerente, regras, metas e backup", ["lote","cartoes","sub","regras","metas","backup"]]
 ];
 const ACOES_R = { lote: () => abrirCadastroLote(), cartoes: () => cartoesImprimir(null), sub: () => criarSubgerente(), regras: () => abrirRegras(),
@@ -498,7 +504,7 @@ window.abrirRetiro = function(sub){
   $("#r-voltar").onclick = () => abrirRetiro();
   window.scrollTo(0, 0);
   ({ programacao: gProgramacao, desafios: gDesafios, meditacoes: gMeditacoes, quiz: gQuiz, enquetes: gEnquetes,
-     leilao: gLeilao, oracao: gOracao, placar: gPlacar, gincana: () => window.gGincana(), sorteio: () => window.gSorteio(), radio: () => window.estudioRadio("#r-c") })[subR]();
+     leilao: gLeilao, oracao: gOracao, placar: gPlacar, gincana: () => window.gGincana(), sorteio: () => window.gSorteio(), radio: () => window.estudioRadio("#r-c"), videos: () => window.gVideos("#r-c"), memorias: () => window.memorias("#r-c", true), amigos: () => window.gAmigos("#r-c") })[subR]();
 };
 window.alternarLiberacao = function(item){
   const lig = item === "ranking" ? cfgCache && cfgCache.ranking_publico : cfgCache && cfgCache.retrospectiva_liberada;
