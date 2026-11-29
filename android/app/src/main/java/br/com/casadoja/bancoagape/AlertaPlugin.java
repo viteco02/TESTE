@@ -30,8 +30,6 @@ public class AlertaPlugin extends Plugin {
             VigiaService.prefs(getContext()).edit().putLong("ultimoNotif", 0).apply();
         VigiaService.prefs(getContext()).edit()
             .putString("url", call.getString("url")).putString("key", call.getString("key")).putString("token", call.getString("token")).apply();
-        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(getContext(), Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED && getActivity() != null)
-            ActivityCompat.requestPermissions(getActivity(), new String[]{Manifest.permission.POST_NOTIFICATIONS}, 7001);
         VigiaService.iniciar(getContext());
         call.resolve();
     }
@@ -53,13 +51,29 @@ public class AlertaPlugin extends Plugin {
         if (Build.VERSION.SDK_INT >= 34) tela = ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).canUseFullScreenIntent();
         boolean bateria = true;
         if (Build.VERSION.SDK_INT >= 23) bateria = ((PowerManager) c.getSystemService(Context.POWER_SERVICE)).isIgnoringBatteryOptimizations(c.getPackageName());
-        boolean notif = Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(c, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
+        boolean notif = (Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(c, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)
+            && androidx.core.app.NotificationManagerCompat.from(c).areNotificationsEnabled();
         r.put("telaCheia", tela); r.put("bateria", bateria); r.put("notificacoes", notif); r.put("tocando", Alarme.tocando);
         call.resolve(r);
     }
 
     @PluginMethod public void abrirAjusteTelaCheia(PluginCall call) {
         abrir(Build.VERSION.SDK_INT >= 34 ? Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT : Settings.ACTION_APPLICATION_DETAILS_SETTINGS, true);
+        call.resolve();
+    }
+    /** Pede a permissão de notificações; se a pessoa já negou antes, abre o ajuste do app. */
+    @PluginMethod public void pedirNotificacoes(PluginCall call) {
+        Context c = getContext();
+        boolean ok = Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(c, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
+        if (ok) {
+            // permitidas, mas desligadas nos ajustes do app
+            if (!androidx.core.app.NotificationManagerCompat.from(c).areNotificationsEnabled()) abrir(Settings.ACTION_APP_NOTIFICATION_SETTINGS, false);
+            call.resolve(); return;
+        }
+        int vezes = VigiaService.prefs(c).getInt("pedidosNotif", 0);
+        VigiaService.prefs(c).edit().putInt("pedidosNotif", vezes + 1).apply();
+        if (vezes < 2 && getActivity() != null) ActivityCompat.requestPermissions(getActivity(), new String[]{Manifest.permission.POST_NOTIFICATIONS}, 7001);
+        else abrir(Settings.ACTION_APP_NOTIFICATION_SETTINGS, false);
         call.resolve();
     }
     @PluginMethod public void pedirBateria(PluginCall call) {
@@ -69,6 +83,7 @@ public class AlertaPlugin extends Plugin {
     private void abrir(String acao, boolean pacote) {
         try {
             Intent i = pacote ? new Intent(acao, Uri.parse("package:" + getContext().getPackageName())) : new Intent(acao);
+            if (!pacote) i.putExtra(Settings.EXTRA_APP_PACKAGE, getContext().getPackageName());
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); getContext().startActivity(i);
         } catch (Exception e) {
             try { Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getContext().getPackageName()));

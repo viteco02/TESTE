@@ -638,7 +638,7 @@ function iniciar(){
   clearInterval(iniciar._timer); clearInterval(iniciar._tn);
   if (!sessao) return mostrar("login");
   ultimoIdVisto = null; notifs = { nao_lidas: 0, itens: [] }; desenharBadge();
-  carregarNotificacoes(); ativarPush(); if (window.ligarVigia) ligarVigia(); setTimeout(() => { if (window.conferirTelaCheia && $("#modal").classList.contains("hidden")) conferirTelaCheia(); }, 5000);
+  carregarNotificacoes(); ativarPush(); if (window.ligarVigia) ligarVigia(); if (window.portaoPermissoes) portaoPermissoes();
   iniciar._tn = setInterval(() => { if (!document.hidden) carregarNotificacoes(); }, 10000);
   if (sessao.papel === "gerente") {
     mostrar("gerente"); $("#g-eu").textContent = sessao.nome + (sessao.nivel === "sub" ? " (subgerente)" : "");

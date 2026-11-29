@@ -544,6 +544,36 @@ window.ligarVigia = function(){
   AN.vigiar({ url: SUPABASE_URL, key: SUPABASE_KEY, token: sessao.token }).catch(() => {});
 };
 window.desligarVigia = function(){ const AN = alertaNativo(); if (AN) AN.pararVigia().catch(() => {}); };
+/* ---------- Portão: no app do cliente, só entra depois de liberar tudo que o chamado de oração precisa ---------- */
+let _portaoTimer = null;
+window.portaoPermissoes = async function(){
+  const AN = alertaNativo(); if (!AN || !sessao || sessao.papel !== "cliente") return true;
+  let st; try { st = await AN.status(); } catch (e) { return true; }
+  if (st.notificacoes && st.bateria && st.telaCheia) { const p = $("#portao"); if (p) p.remove(); clearInterval(_portaoTimer); return true; }
+  let el = $("#portao");
+  if (!el) { el = document.createElement("div"); el.id = "portao"; document.body.appendChild(el); }
+  const passos = [
+    ["notificacoes", "Notificações", "Para avisar quando você receber Agapix, novos desafios e avisos do retiro.", "Permitir", () => AN.pedirNotificacoes()],
+    ["bateria", "Sem restrição de bateria", "Para o app continuar conectado com a tela desligada. Toque em Permitir na janela que abrir.", "Permitir", () => AN.pedirBateria()],
+    ["telaCheia", "Alerta em tela cheia", "Para o chamado de oração abrir na sua tela na hora, mesmo bloqueada. Ative o Banco Ágape na lista.", "Ativar", () => AN.abrirAjusteTelaCheia()],
+  ];
+  const faltam = passos.filter(p => !st[p[0]]).length;
+  el.innerHTML = `<div class="pt-in"><div class="pt-selo">${document.querySelector(".marca .selo") ? document.querySelector(".marca .selo").innerHTML : ""}</div>
+    <h2>Falta pouco, ${esc((sessao.nome || "").split(" ")[0])}!</h2>
+    <p class="pt-sub">O Banco Ágape avisa na hora quando chega Agapix e quando é o <b>momento de oração</b> do retiro — mesmo com o celular bloqueado. Para isso, libere ${faltam === 1 ? "o item abaixo" : "os itens abaixo"}. Só leva um minuto.</p>
+    ${passos.map((p, i) => `<div class="pt-passo ${st[p[0]] ? "ok" : ""}"><div class="pt-n">${st[p[0]] ? "✓" : i + 1}</div>
+      <div class="pt-tx"><b>${p[1]}</b><small>${st[p[0]] ? "Pronto!" : p[2]}</small></div>
+      ${st[p[0]] ? "" : `<button class="btn amarelo" data-pp="${i}">${p[3]}</button>`}</div>`).join("")}
+    <button class="btn claro pt-pronto" id="pt-conf">Já liberei, conferir</button>
+    <button class="pt-sair" id="pt-sair">Sair da conta</button></div>`;
+  $$("#portao [data-pp]").forEach(b => b.onclick = () => passos[Number(b.dataset.pp)][4]());
+  $("#pt-conf").onclick = () => portaoPermissoes().then(ok => { if (!ok) toast("Ainda falta liberar um item."); });
+  $("#pt-sair").onclick = () => { const p = $("#portao"); if (p) p.remove(); clearInterval(_portaoTimer); sair(); };
+  clearInterval(_portaoTimer);
+  _portaoTimer = setInterval(() => { if (!document.hidden && $("#portao")) portaoPermissoes().then(ok => { if (ok) toast("Tudo pronto! Bem-vindo ao Banco Ágape 🙌"); }); }, 1500);
+  return false;
+};
+document.addEventListener("visibilitychange", () => { if (!document.hidden && $("#portao")) portaoPermissoes(); });
 window.conferirTelaCheia = async function(){
   const AN = alertaNativo(); if (!AN || !sessao || sessao.papel !== "cliente") return;
   try { const r = await AN.status(); if (r.telaCheia && r.bateria) return;
@@ -719,6 +749,19 @@ html.noite .cat-seta{background:#3D3028}
 .btn-sirene .sir-ic{font-size:34px;animation:ao-pula 1.2s ease-in-out infinite}
 .btn-sirene b{display:block;font-size:17px;font-weight:900;letter-spacing:.02em;text-transform:uppercase}
 .btn-sirene small{display:block;font-size:12.5px;opacity:.9;margin-top:2px;font-weight:600}
+#portao{position:fixed;inset:0;z-index:2500;background:var(--papel);overflow:auto;padding:calc(26px + env(safe-area-inset-top)) 20px calc(26px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center}
+#portao .pt-in{width:100%;max-width:440px}
+#portao .pt-selo{width:72px;height:72px;border-radius:20px;background:#2F1D14;display:grid;place-items:center;margin:0 auto 14px}#portao .pt-selo svg{width:44px;height:44px}
+#portao h2{text-align:center;font-size:23px;font-weight:900;margin:0 0 6px}
+#portao .pt-sub{text-align:center;color:var(--marrom);font-size:14.5px;line-height:1.45;margin:0 0 18px}
+#portao .pt-passo{display:flex;gap:12px;align-items:center;background:var(--creme);border:1px solid var(--linha);border-radius:16px;padding:14px;margin-top:10px}
+#portao .pt-passo.ok{border-color:#7FC694}
+#portao .pt-n{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:900;background:var(--mostarda);color:#2F1D14}
+#portao .pt-passo.ok .pt-n{background:#2E7D4F;color:#fff}
+#portao .pt-tx{flex:1;min-width:0}#portao .pt-tx b{display:block;font-size:15px}#portao .pt-tx small{display:block;color:var(--cinza);font-size:12.5px;margin-top:2px;line-height:1.35}
+#portao .pt-passo button{flex:none;width:auto;padding:10px 14px;font-size:14px;margin:0}
+#portao .pt-pronto{margin-top:18px}
+#portao .pt-sair{display:block;margin:16px auto 0;background:none;border:0;color:var(--cinza);font:inherit;font-size:13px;text-decoration:underline}
 #placar-publico{position:fixed;inset:0;z-index:90;overflow:auto;background:var(--papel)}
 `;
 document.head.appendChild(css2);
