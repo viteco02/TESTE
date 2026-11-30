@@ -131,10 +131,10 @@ function fita(x, cx, cy, w, rot, cor = "rgba(245,194,63,.78)", estampa = "listra
   x.restore();
 }
 /* palavra RECONECTADOS sempre com o letreiro da logo oficial */
-function marca(x, cx, cy, { alt = 60, larg = 0, escuro = false, alinhar = "center", sombraOn = false, brilho = null } = {}){
-  const r = 683 / 115; if (larg && alt * r > larg) alt = larg / r;
+function marca(x, cx, cy, { alt = 60, larg = 0, escuro = false, alinhar = "center", sombraOn = false, brilho = null, singular = false } = {}){
+  const r = (singular ? 637 : 683) / 115; if (larg && alt * r > larg) alt = larg / r;
   x.save(); if (brilho) { x.shadowColor = brilho; x.shadowBlur = alt * 0.5; } else if (sombraOn) sombra(x, 10, 5, .3);
-  pintarRec(x, cx, cy, alt, escuro, alinhar); x.restore(); return alt * r;
+  pintarRec(x, cx, cy, alt, escuro, alinhar, 1, singular); x.restore(); return alt * r;
 }
 function escrever(x, txt, cx, cy, { tam = 70, fonte = "Marker", cor = COR.cafe, rot = 0, alinhar = "center", contorno = null, largura = 0, sombraOn = false, brilhoCor = null, espaco = 0 } = {}){
   x.save(); x.translate(cx, cy); x.rotate(rot * RAD); x.textAlign = alinhar; x.textBaseline = "middle";
@@ -333,7 +333,7 @@ const MOLDURAS = [
       const ponta = a => { x.save(); x.rotate(a); x.translate(R, 0); x.beginPath(); x.moveTo(-44, -30); x.lineTo(0, 22); x.lineTo(44, -30); x.stroke(); x.restore(); };
       ponta(-0.3); ponta(2.85); x.restore();
       moldura(x, s, COR.creme, 18); desenharFoto(x, s, f[0], 0);
-      titulo(x, G, "RECONECTADO", { tam: (G.vert ? 100 : 66), fonte: "Mont", cor: COR.most });
+      marca(x, G.tit.x, G.tit.y, { alt: G.vert ? 100 : 78, larg: G.tit.w, singular: true, sombraOn: true });
       escrever(x, "com Deus, com a galera, comigo", G.sub.x, G.sub.y + (G.vert ? 0 : 60), { tam: 50 * G.k, fonte: "Caveat", cor: COR.creme, largura: G.tit.w });
       escrever(x, "2027", G.tl[0], G.vert ? G.tl[1] - 40 : G.tl[1], { tam: 50, fonte: "Mont", cor: COR.most, rot: -8 }) } },
   { id: "equipe", nome: "Minha equipe é a melhor", n: 1,
@@ -422,7 +422,7 @@ const MOLDURAS = [
       sl.forEach((s, i) => { escrever(x, i ? "como eu saí" : "como eu cheguei", s.cx, s.cy - s.h / 2 - 70, { tam: 52, fonte: "Caveat", cor: COR.cafe, rot: i ? 4 : -4 });
         polaroid(x, s, f, i, null); x.save(); x.translate(s.cx, s.cy); x.rotate(s.rot * RAD); escrever(x, i ? "último dia" : "dia 1", 0, s.h / 2 + 64, { tam: 54, fonte: "Marker", cor: i ? COR.ver : COR.azul }); x.restore(); });
       adesivoSetas(x, (sl[0].cx + sl[1].cx) / 2, (sl[0].cy + sl[1].cy) / 2, 130, 0);
-      faixa(x, "RECONECTADO(A) DE VERDADE", G.vert ? 540 : 960, G.vert ? G.ass[1] - 50 : 1000, G.vert ? 880 : 900, -1, COR.vinho, COR.most, 50) } },
+      faixa(x, "TRANSFORMADO(A) DE VERDADE", G.vert ? 540 : 960, G.vert ? G.ass[1] - 50 : 1000, G.vert ? 880 : 900, -1, COR.vinho, COR.most, 50) } },
   { id: "lugar", nome: "O lugar mais especial", n: 1,
     slots: G => [fotoG(G, -60, G.vert ? -280 : -200, G.vert ? -40 : -30, { rot: -2 })],
     desenhar(x, f, G){ fundoPapel(x, "#E9DCC1", 131);
@@ -491,10 +491,11 @@ const MOLDURAS = [
       : [{ cx: 640, cy: 680, w: 1160, h: 620, filtro: "grayscale(1) contrast(1.15)", tom: false }],
     desenhar(x, f, G){ fundoPapel(x, "#EFE9DC", 161, false); const s = this.slots(G)[0], st = FMT === "story" ? 60 : 0;
       x.fillStyle = "#1E1A17"; x.textAlign = "center";
-      escrever(x, "O RECONECTADO", CW / 2, 110 + st, { tam: G.vert ? 110 : 120, fonte: "Serif", cor: "#1E1A17", largura: CW - 80 });
+      { const al = G.vert ? 92 : 100, wO = (x.font = `800 ${al * 1.15}px Georgia, serif`, x.measureText("O ").width), wM = al * 637 / 115, x0 = CW / 2 - (wO + wM) / 2;
+        escrever(x, "O", x0 + wO * 0.4, 110 + st, { tam: al * 1.15, fonte: "Serif", cor: "#1E1A17" }); marca(x, x0 + wO, 110 + st, { alt: al, larg: CW - 120 - wO, escuro: true, singular: true, alinhar: "left" }); }
       x.fillRect(40, 180 + st, CW - 80, 6); x.fillRect(40, 236 + st, CW - 80, 2);
       escrever(x, `EDIÇÃO EXTRA · ${diaRetiro()} DE FEVEREIRO DE 2027 · RETIRO ESPIRITUAL`, CW / 2, 210 + st, { tam: 24, fonte: "MontB", cor: "#1E1A17", largura: CW - 100 });
-      const h1 = `EXTRA! ${primeiroNome().toUpperCase()} É ${G.vert ? "\n" : ""}RECONECTADO(A) NO RETIRO`;
+      const h1 = `EXTRA! ${primeiroNome().toUpperCase()} VIVE ${G.vert ? "\n" : ""}O MELHOR RETIRO DA VIDA`;
       escrever(x, h1, CW / 2, (G.vert ? 330 : 300) + st, { tam: G.vert ? 64 : 58, fonte: "Mont", cor: "#1E1A17", largura: CW - 80 });
       x.save(); x.strokeStyle = "#1E1A17"; x.lineWidth = 3; x.strokeRect(s.cx - s.w / 2 - 8, s.cy - s.h / 2 - 8, s.w + 16, s.h + 16); x.restore();
       desenharFoto(x, s, f[0], 0);
@@ -558,11 +559,11 @@ const MOLDURAS = [
       const campo = (rot, val, k) => { escrever(x, rot, dx, dy + k * 92, { tam: 20, fonte: "MontB", cor: "#7A7466", alinhar: "left" }); escrever(x, val, dx, dy + k * 92 + 34, { tam: 36, fonte: "Mont", cor: "#222", alinhar: "left", largura: v ? 420 : 520 }); };
       campo("NOME / NAME", (_ses() && _ses().nome || "Acampante").toUpperCase(), 0); campo("EQUIPE", nomeEq().toUpperCase(), 1);
       campo("DESTINO", "", 2); marca(x, dx, dy + 2 * 92 + 34, { alt: 32, escuro: true, alinhar: "left" }); campo("VALIDADE", "PARA SEMPRE", 3); if (v) campo("EMISSÃO", "05 FEV 2027", 4);
-      const mrz = `P<BRA<RECONECTADO<<${(_ses() && _ses().nome || "ACAMPANTE").toUpperCase().replace(/[^A-Z]/g, "<")}<<<<<<<<<<<<<<<`;
+      const mrz = `P<BRA<RETIRO<2027<<${(_ses() && _ses().nome || "ACAMPANTE").toUpperCase().replace(/[^A-Z]/g, "<")}<<<<<<<<<<<<<<<`;
       escrever(x, mrz.slice(0, v ? 36 : 56), CW / 2, CH / 2 + ph / 2 - 110, { tam: v ? 30 : 34, fonte: "monospace", cor: "#333", largura: pw - 80 });
       escrever(x, "2027<<05FEV<<ÁGAPE<<AMOR<<FÉ<<ALEGRIA<<<<<<<<<<<<<<".slice(0, v ? 36 : 56), CW / 2, CH / 2 + ph / 2 - 66, { tam: v ? 30 : 34, fonte: "monospace", cor: "#333", largura: pw - 80 });
       carimbo(x, v ? 780 : 1500, v ? s.cy + s.h / 2 + 170 : 330, 120, ["", "ENTRADA", "05·FEV"], COR.ver, -14);
-      carimboRet(x, v ? 330 : 1400, v ? s.cy + s.h / 2 + 200 : 720, "RECONECTADO", "APROVADO · 2027", COR.verde, 6, 420) } },
+      carimboRet(x, v ? 330 : 1400, v ? s.cy + s.h / 2 + 200 : 720, "ENTRADA LIBERADA", "APROVADO · 2027", COR.verde, 6, 420) } },
   { id: "neon", nome: "Noite de louvor (neon)", n: 1,
     slots: G => [fotoG(G, -120, -160, 20, { forma: "redondo", raio: 30 })],
     desenhar(x, f, G){ x.fillStyle = "#1A1013"; x.fillRect(0, 0, CW, CH);
@@ -601,7 +602,7 @@ const MOLDURAS = [
       desenharFoto(x, s, f[0], 0);
       const px = G.vert ? 540 : G.tit.x, py = G.vert ? s.cy + s.h / 2 + b + 130 : 540, pw2 = G.vert ? 640 : 520;
       x.save(); sombra(x, 12, 6, .4); x.fillStyle = "#EFE6D2"; x.fillRect(px - pw2 / 2, py - 90, pw2, 180); semSombra(x); x.restore();
-      escrever(x, "“Reconectado(a)”", px, py - 45, { tam: 44, fonte: "Serif", cor: "#2A2420", largura: pw2 - 40 });
+      marca(x, px, py - 45, { alt: 34, larg: pw2 - 60, escuro: true, singular: true });
       escrever(x, `${primeiroNome()}, 2027`, px, py + 8, { tam: 28, fonte: "MontB", cor: "#4A4038" });
       escrever(x, "Técnica: muito louvor sobre amizade", px, py + 50, { tam: 24, fonte: "Serif", cor: "#6A6056", largura: pw2 - 40 }) } },
   { id: "cinema", nome: "Pôster de cinema", n: 1,
@@ -632,6 +633,209 @@ const MOLDURAS = [
       const lx = G.vert ? 540 : G.tit.x + 40, ly = G.vert ? s.cy + s.h / 2 + 130 : 860;
       escrever(x, "LADO A: Deus · LADO B: os amigos", lx, ly, { tam: 34, fonte: "MontB", cor: COR.cafe, largura: G.vert ? 940 : 420 });
       escrever(x, "faixa bônus: o abraço do último dia", lx, ly + 60, { tam: 40, fonte: "Caveat", cor: COR.vinho, largura: G.vert ? 940 : 420 }) } },
+  /* ======== 10 molduras novas (bem diferentes entre si) ======== */
+  { id: "chat", nome: "Conversa no celular", n: 1,
+    slots: G => { const v = G.vert, st = FMT === "story";
+      return [v ? { cx: 620, cy: st ? 860 : 700, w: 700, h: st ? 860 : 640, forma: "redondo", raio: 26 } : { cx: 1340, cy: 520, w: 820, h: 560, forma: "redondo", raio: 26 }]; },
+    desenhar(x, f, G){ const s = this.slots(G)[0], v = G.vert, st = FMT === "story";
+      gradiente(x, ["#EFE4D2", "#E4D3BB"]); const r = rnd(41); x.save(); x.globalAlpha = .07; x.fillStyle = COR.cafe;
+      for (let i = 0; i < 70; i++) { const px = r() * CW, py = r() * CH; i % 3 ? coracao(x, px, py, 16 + r() * 10, COR.cafe, r() * 40 - 20) : estrela(x, px, py, 12 + r() * 8, COR.cafe, r() * 40); } x.restore();
+      const hTop = st ? 210 : 150; x.fillStyle = COR.cafe; x.fillRect(0, 0, CW, hTop);
+      x.fillStyle = "#5E3E2E"; x.beginPath(); x.arc(90, hTop - 72, 44, 0, 6.28); x.fill(); setas(x, 90, hTop - 72, 64);
+      escrever(x, "Galera do retiro 🙏", 158, hTop - 92, { tam: 40, fonte: "MontB", cor: "#fff", alinhar: "left" });
+      escrever(x, "online · 214 participantes", 158, hTop - 46, { tam: 26, fonte: "MontB", cor: "#C8B49C", alinhar: "left" });
+      const bolha = (txt, lx, ly, eu, w) => { x.font = "700 34px Montserrat, sans-serif"; const tw = Math.min(w || 640, x.measureText(txt).width + 56), bx = eu ? lx - tw : lx;
+        x.save(); sombra(x, 8, 3, .18); x.fillStyle = eu ? "#FFE7A3" : "#FFFDF8"; x.beginPath(); x.roundRect(bx, ly - 38, tw, 76, 24); x.fill(); semSombra(x); x.restore();
+        escrever(x, txt, bx + 28, ly, { tam: 34, fonte: "MontB", cor: COR.cafe, alinhar: "left", largura: tw - 56 }); };
+      const sx = s.cx - s.w / 2, sy = s.cy - s.h / 2;
+      x.save(); sombra(x, 14, 5, .22); x.fillStyle = "#FFE7A3"; x.beginPath(); x.roundRect(sx - 14, sy - 14, s.w + 28, s.h + 74, 30); x.fill(); semSombra(x); x.restore();
+      desenharFoto(x, s, f[0], 0);
+      escrever(x, "21:47 ✓✓", s.cx + s.w / 2 - 6, s.cy + s.h / 2 + 32, { tam: 26, fonte: "MontB", cor: "#7A8C9A", alinhar: "right" });
+      if (v) { bolha("Cadê vocês?? 👀", 60, hTop + 70, false); bolha("MANO QUE FOTO 😭🔥", 60, s.cy + s.h / 2 + 130, false);
+        bolha(`${primeiroNome()}: melhor dia da minha vida`, CW - 60, s.cy + s.h / 2 + 240, true, 900);
+        x.save(); x.fillStyle = "#FFFDF8"; x.beginPath(); x.roundRect(0, CH - 110, CW, 110, 0); x.fill(); x.restore();
+        x.fillStyle = "#F1E9DC"; x.beginPath(); x.roundRect(40, CH - 88, CW - 190, 66, 33); x.fill();
+        escrever(x, "Mensagem", 80, CH - 55, { tam: 30, fonte: "MontB", cor: "#B5A48F", alinhar: "left" });
+        x.fillStyle = COR.most; x.beginPath(); x.arc(CW - 85, CH - 55, 40, 0, 6.28); x.fill(); escrever(x, "➤", CW - 82, CH - 55, { tam: 36, fonte: "MontB", cor: COR.cafe }); }
+      else { bolha("Cadê vocês?? 👀", 80, 270, false); bolha("Chegou a foto!!", 80, 380, false); bolha("MANO QUE FOTO 😭🔥", 80, 490, false);
+        bolha(`${primeiroNome()}: melhor dia da minha vida`, 900, 640, true, 760); bolha("🙏🙏🙏", 80, 760, false);
+        marca(x, 80, 960, { alt: 54, escuro: true, alinhar: "left" }); escrever(x, "2027", 80 + 54 * 683 / 115 + 20, 960, { tam: 52, fonte: "Mont", cor: COR.cafe, alinhar: "left" }); } } },
+
+  { id: "hq", nome: "Página de gibi", n: 1,
+    slots: G => G.vert ? [{ cx: 540, cy: FMT === "story" ? 880 : 690, w: 960, h: FMT === "story" ? 900 : 700 }] : [{ cx: 640, cy: 560, w: 1180, h: 900 }],
+    desenhar(x, f, G){ const s = this.slots(G)[0], v = G.vert;
+      x.fillStyle = "#FFFBEF"; x.fillRect(0, 0, CW, CH);
+      x.save(); x.fillStyle = "rgba(238,122,44,.18)"; for (let py = 0; py < CH; py += 22) for (let px = (py / 22) % 2 * 11; px < CW; px += 22) { x.beginPath(); x.arc(px, py, 4.5, 0, 6.28); x.fill(); } x.restore();
+      const painel = (px, py, w, h, cor) => { x.fillStyle = cor || "#fff"; x.fillRect(px, py, w, h); x.lineWidth = 10; x.strokeStyle = "#111"; x.strokeRect(px, py, w, h); };
+      const sx = s.cx - s.w / 2, sy = s.cy - s.h / 2;
+      if (v) { const top = FMT === "story" ? 150 : 50; painel(sx, top, s.w, sy - top - 30, COR.most);
+        escrever(x, "ENQUANTO ISSO, NO RETIRO…", CW / 2, (top + sy - 30) / 2, { tam: 52, fonte: "Mont", cor: "#111", largura: s.w - 60 }); }
+      else { painel(1270, 50, 600, 200, COR.most); escrever(x, "ENQUANTO ISSO,\nNO RETIRO…", 1570, 150, { tam: 54, fonte: "Mont", cor: "#111", largura: 540 }); }
+      desenharFoto(x, s, f[0], 0); x.lineWidth = 12; x.strokeStyle = "#111"; x.strokeRect(sx, sy, s.w, s.h);
+      const burst = (cx, cy, r, cor, txt, tam) => { x.save(); x.translate(cx, cy); x.rotate(-8 * RAD); x.beginPath();
+        for (let i = 0; i < 28; i++) { const a = i / 28 * 6.2832, rr = i % 2 ? r * .62 : r; x.lineTo(Math.cos(a) * rr * 1.25, Math.sin(a) * rr); } x.closePath();
+        x.fillStyle = cor; x.fill(); x.lineWidth = 8; x.strokeStyle = "#111"; x.stroke(); x.restore(); escrever(x, txt, cx, cy, { tam, fonte: "Mont", cor: "#111", rot: -8, largura: r * 1.8 }); };
+      const balao = (cx, cy, w, h, txt, cauda) => { x.save(); x.fillStyle = "#fff"; x.strokeStyle = "#111"; x.lineWidth = 7; x.beginPath(); x.ellipse(cx, cy, w / 2, h / 2, 0, 0, 6.28);
+        x.moveTo(cx - w * .12, cy + h * .4); x.lineTo(cauda[0], cauda[1]); x.lineTo(cx + w * .05, cy + h * .45); x.fill(); x.stroke(); x.restore();
+        escrever(x, txt, cx, cy, { tam: 44, fonte: "Marker", cor: "#111", largura: w * .8 }); };
+      if (v) { const by = sy + s.h + 40, bh = CH - by - (FMT === "story" ? 140 : 50);
+        painel(sx, by, s.w * .48, bh, "#fff"); painel(sx + s.w * .52, by, s.w * .48, bh, COR.lar);
+        balao(sx + s.w * .24, by + bh / 2, s.w * .4, bh * .7, "QUE DIA!!", [sx + s.w * .1, by + bh - 20]);
+        burst(sx + s.w * .76, by + bh / 2, Math.min(bh * .42, 190), COR.most, `${primeiroNome().toUpperCase()}\nVOLTOU!`, 40); }
+      else { painel(1270, 290, 600, 340, "#fff"); balao(1570, 460, 480, 250, "QUE DIA!!", [1330, 610]);
+        painel(1270, 670, 600, 360, COR.lar); burst(1570, 850, 160, COR.most, `${primeiroNome().toUpperCase()}\nVOLTOU!`, 42); }
+      escrever(x, "POW!", sx + s.w - 120, sy + 70, { tam: 74, fonte: "Mont", cor: COR.most, contorno: "#111", rot: 12 }) } },
+
+  { id: "pixel", nome: "Game 8-bit", n: 1,
+    slots: G => G.vert ? [{ cx: 540, cy: FMT === "story" ? 930 : 720, w: 800, h: FMT === "story" ? 960 : 760 }] : [{ cx: 760, cy: 560, w: 1000, h: 680 }],
+    desenhar(x, f, G){ const s = this.slots(G)[0], P = 20;
+      x.fillStyle = "#1B1035"; x.fillRect(0, 0, CW, CH);
+      const r = rnd(7); for (let i = 0; i < 90; i++) { x.fillStyle = ["#F5C23F", "#fff", "#7FD4FF", "#FF7AA8"][i % 4]; const px = Math.floor(r() * CW / P) * P, py = Math.floor(r() * CH / P) * P; x.fillRect(px, py, P / 2, P / 2); }
+      const mono = (txt, cx, cy, tam, cor, al = "center") => { x.save(); x.font = `900 ${tam}px "Courier New", monospace`; x.textAlign = al; x.textBaseline = "middle"; x.fillStyle = "#000"; x.fillText(txt, cx + 4, cy + 4); x.fillStyle = cor; x.fillText(txt, cx, cy); x.restore(); };
+      const sx = s.cx - s.w / 2, sy = s.cy - s.h / 2;
+      for (let k = 3; k >= 1; k--) { x.fillStyle = ["#F5C23F", "#EE7A2C", "#C8402E"][k - 1]; x.fillRect(sx - k * P, sy - k * P + P, s.w + k * 2 * P, s.h + k * 2 * P - 2 * P); x.fillRect(sx - k * P + P, sy - k * P, s.w + k * 2 * P - 2 * P, s.h + k * 2 * P); }
+      desenharFoto(x, cp(s, { tom: false }), f[0], 0);
+      const top = G.vert ? (FMT === "story" ? 170 : 70) : 70;
+      mono(`P1 ${primeiroNome().toUpperCase().slice(0, 10)}`, 50, top, 44, "#fff", "left");
+      mono("α$ 009999", CW - 50, top, 44, COR.most, "right");
+      for (let i = 0; i < 3; i++) { const hx = 60 + i * 64, hy = top + 70; x.fillStyle = "#FF4D6D"; [[1,0],[2,0],[4,0],[5,0],[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[6,1],[0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[6,2],[1,3],[2,3],[3,3],[4,3],[5,3],[2,4],[3,4],[4,4],[3,5]].forEach(([a, b]) => x.fillRect(hx + a * 7, hy + b * 7, 7, 7)); }
+      mono("FÉ ▮▮▮▮▮▮▮▮▮▯", CW - 50, top + 90, 32, "#7FD4FF", "right");
+      if (G.vert) { const by = sy + s.h + 110; mono("LEVEL 2027", CW / 2, by, 64, COR.most); marca(x, CW / 2, by + 90, { alt: 58, larg: 760 });
+        mono("▶ PRESS START", CW / 2, by + (FMT === "story" ? 230 : 180), 40, "#fff"); }
+      else { mono("LEVEL", 1620, 330, 60, COR.most); mono("2027", 1620, 410, 80, COR.most); marca(x, 1620, 540, { alt: 52, larg: 500 }); mono("▶ PRESS START", 1620, 700, 36, "#fff");
+        mono("HIGH SCORE", 1620, 850, 30, "#7FD4FF"); mono("214 ACAMPANTES", 1620, 900, 30, "#fff"); } } },
+
+  { id: "mapa", nome: "Mapa do tesouro", n: 1,
+    slots: G => G.vert ? [{ cx: 600, cy: FMT === "story" ? 1000 : 760, w: 640, h: FMT === "story" ? 760 : 640, rot: 4 }] : [{ cx: 1300, cy: 520, w: 660, h: 640, rot: 4 }],
+    desenhar(x, f, G){ const s = this.slots(G)[0];
+      fundoPapel(x, "#DDBF8C", 71); vinheta(x, .55);
+      x.save(); x.strokeStyle = "rgba(90,55,25,.28)"; x.lineWidth = 3; for (let i = 0; i < 9; i++) { x.beginPath(); const yy = CH * (i + 1) / 10; x.moveTo(0, yy); for (let xx = 0; xx <= CW; xx += 60) x.lineTo(xx, yy + Math.sin(xx / 90 + i) * 14); x.stroke(); } x.restore();
+      const ini = G.vert ? [150, FMT === "story" ? 300 : 230] : [180, 200];
+      const fim = [s.cx - s.w / 2 + 40, s.cy - s.h / 2 + 40];
+      x.save(); x.strokeStyle = COR.ver; x.lineWidth = 9; x.setLineDash([26, 20]); x.lineCap = "round"; x.beginPath(); x.moveTo(ini[0], ini[1]);
+      x.bezierCurveTo(ini[0] + 420, ini[1] - 40, ini[0] - 60, (ini[1] + fim[1]) / 2 + 160, fim[0] - 60, fim[1] - 60); x.stroke(); x.restore();
+      escrever(x, "INÍCIO", ini[0], ini[1] - 56, { tam: 40, fonte: "Mont", cor: COR.cafe });
+      x.fillStyle = COR.cafe; x.beginPath(); x.arc(ini[0], ini[1], 16, 0, 6.28); x.fill();
+      const f2 = rasgado(s.cx, s.cy, s.w + 30, s.h + 30, s.rot, 9, "tblr", 9); pintarForma(x, f2, "#F4E6C8");
+      desenharFoto(x, cp(s, { filtro: "sepia(.35) contrast(1.05)" }), f[0], 0);
+      escrever(x, "✕", s.cx + s.w / 2 - 50, s.cy + s.h / 2 - 50, { tam: 140, fonte: "Mont", cor: COR.ver, rot: 8, sombraOn: true });
+      const rosa = G.vert ? [CW - 170, FMT === "story" ? 330 : 250] : [CW - 170, CH - 170], R = 110;
+      x.save(); x.translate(rosa[0], rosa[1]); x.fillStyle = "rgba(47,29,20,.85)"; x.strokeStyle = COR.cafe; x.lineWidth = 4;
+      x.beginPath(); x.arc(0, 0, R * .78, 0, 6.28); x.stroke(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, l = i % 2 ? R * .55 : R; x.save(); x.rotate(a); x.beginPath(); x.moveTo(0, -l); x.lineTo(12, 0); x.lineTo(-12, 0); x.closePath(); x.fillStyle = i % 2 ? COR.kraft : COR.cafe; x.fill(); x.restore(); } x.restore();
+      escrever(x, "N", rosa[0], rosa[1] - R - 30, { tam: 40, fonte: "Mont", cor: COR.cafe });
+      const tx = G.vert ? 540 : 520, ty = G.vert ? s.cy + s.h / 2 + 130 : 860;
+      escrever(x, "Aqui encontrei\no maior tesouro", tx, ty, { tam: G.vert ? 64 : 70, fonte: "Caveat", cor: COR.cafe, largura: G.vert ? 900 : 760, rot: -2 });
+      escrever(x, `— ${primeiroNome()}, fev. 2027`, tx + 120, ty + (G.vert ? 110 : 130), { tam: 42, fonte: "Caveat", cor: COR.ver }) } },
+
+  { id: "cassete", nome: "Fita cassete", n: 1,
+    slots: G => G.vert ? [{ cx: 540, cy: FMT === "story" ? 640 : 430, w: 780, h: FMT === "story" ? 760 : 560 }] : [{ cx: 470, cy: 540, w: 700, h: 820 }],
+    desenhar(x, f, G){ const s = this.slots(G)[0];
+      gradiente(x, ["#2C4B73", "#1D2F4B"]); x.save(); x.strokeStyle = "rgba(255,255,255,.06)"; x.lineWidth = 30; for (let i = -CH; i < CW + CH; i += 90) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + CH, CH); x.stroke(); } x.restore();
+      moldura(x, s, "#F6EBDA", 22, 0); desenharFoto(x, s, f[0], 0);
+      const cw = G.vert ? 900 : 1000, ch = cw * .62, ccx = G.vert ? 540 : 1390, ccy = G.vert ? s.cy + s.h / 2 + ch / 2 + 70 : 470;
+      x.save(); x.translate(ccx, ccy); x.rotate((G.vert ? -3 : 3) * RAD); sombra(x, 30, 16, .5);
+      x.fillStyle = "#222"; x.beginPath(); x.roundRect(-cw / 2, -ch / 2, cw, ch, 34); x.fill(); semSombra(x);
+      x.fillStyle = "#F5C23F"; x.beginPath(); x.roundRect(-cw / 2 + 40, -ch / 2 + 36, cw - 80, ch * .55, 16); x.fill();
+      x.fillStyle = COR.lar; x.fillRect(-cw / 2 + 40, -ch / 2 + 36 + ch * .14, cw - 80, 26); x.fillStyle = COR.ver; x.fillRect(-cw / 2 + 40, -ch / 2 + 36 + ch * .14 + 26, cw - 80, 14);
+      escrever(x, `MIXTAPE DO RETIRO · LADO A · ${primeiroNome().toUpperCase()}`, -cw / 2 + 70, -ch / 2 + 82, { tam: 34, fonte: "Mont", cor: COR.cafe, alinhar: "left" });
+      x.fillStyle = "#3A3A3A"; x.beginPath(); x.roundRect(-cw * .3, -ch * .02, cw * .6, ch * .26, 60); x.fill();
+      [-1, 1].forEach(k => { x.save(); x.translate(k * cw * .19, ch * .11); x.fillStyle = "#EEE"; x.beginPath(); x.arc(0, 0, ch * .1, 0, 6.28); x.fill();
+        x.fillStyle = "#222"; for (let i = 0; i < 6; i++) { x.rotate(Math.PI / 3); x.fillRect(-4, -ch * .07, 8, 18); } x.restore(); });
+      x.fillStyle = "#555"; x.beginPath(); x.moveTo(-cw * .32, ch / 2); x.lineTo(-cw * .26, ch * .32); x.lineTo(cw * .26, ch * .32); x.lineTo(cw * .32, ch / 2); x.fill();
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => { x.fillStyle = "#777"; x.beginPath(); x.arc(a * (cw / 2 - 24), b * (ch / 2 - 24), 9, 0, 6.28); x.fill(); });
+      x.restore();
+      const tx = G.vert ? 540 : 1390, ty = G.vert ? Math.min(CH - 80, ccy + ch / 2 + 90) : 900;
+      escrever(x, "♪ as músicas que tocaram meu coração", tx, ty, { tam: 50, fonte: "Caveat", cor: "#F6EBDA", largura: G.vert ? 960 : 900 }) } },
+
+  { id: "procurase", nome: "Procura-se", n: 1,
+    slots: G => G.vert ? [{ cx: 540, cy: FMT === "story" ? 880 : 690, w: 640, h: FMT === "story" ? 700 : 560 }] : [{ cx: 640, cy: 560, w: 600, h: 620 }],
+    desenhar(x, f, G){ const s = this.slots(G)[0], v = G.vert;
+      x.fillStyle = "#6B4527"; x.fillRect(0, 0, CW, CH); x.save(); x.strokeStyle = "rgba(0,0,0,.18)"; x.lineWidth = 3; for (let i = 0; i < CW; i += 140) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, CH); x.stroke(); } x.restore();
+      const pw = v ? 920 : 1000, ph = v ? CH - (FMT === "story" ? 240 : 100) : 960, pcx = v ? 540 : 640, pcy = CH / 2;
+      const fp = rasgado(pcx, pcy, pw, ph, v ? -1.5 : 1, 31, "tblr", 12); pintarForma(x, fp, "#EAD7AE");
+      x.save(); x.globalAlpha = .25; x.fillStyle = "#8A5A2B"; const r = rnd(5); for (let i = 0; i < 26; i++) { x.beginPath(); x.arc(pcx + (r() - .5) * pw, pcy + (r() - .5) * ph, 10 + r() * 50, 0, 6.28); x.fill(); } x.restore();
+      const topo = pcy - ph / 2;
+      escrever(x, "PROCURA-SE", pcx, topo + (v ? 100 : 90), { tam: v ? 120 : 110, fonte: "Serif", cor: "#3B2312", largura: pw - 80 });
+      moldura(x, s, "#3B2312", 10); desenharFoto(x, cp(s, { filtro: "sepia(.6) contrast(1.1)", tom: false }), f[0], 0);
+      const by = s.cy + s.h / 2;
+      if (v) { escrever(x, primeiroNome().toUpperCase(), pcx, by + 80, { tam: 72, fonte: "Serif", cor: "#3B2312", largura: pw - 100 });
+        escrever(x, "visto(a) pela última vez louvando a Deus", pcx, by + 150, { tam: 34, fonte: "Serif", cor: "#5A3A20", largura: pw - 100 });
+        escrever(x, "RECOMPENSA: α$ 1.000", pcx, by + 230, { tam: 58, fonte: "Mont", cor: COR.ver, largura: pw - 100 }); }
+      else { escrever(x, primeiroNome().toUpperCase(), 1450, 400, { tam: 90, fonte: "Serif", cor: "#F1DDB3", largura: 700 });
+        escrever(x, "visto(a) pela última vez\nlouvando a Deus", 1450, 540, { tam: 42, fonte: "Serif", cor: "#F1DDB3", largura: 700 });
+        escrever(x, "RECOMPENSA\nα$ 1.000", 1450, 730, { tam: 70, fonte: "Mont", cor: COR.most, largura: 700 }); }
+      [[pcx - pw / 2 + 40, topo + 40], [pcx + pw / 2 - 40, topo + 40]].forEach(([a, b]) => { x.fillStyle = "#555"; x.beginPath(); x.arc(a, b, 12, 0, 6.28); x.fill(); }) } },
+
+  { id: "cracha", nome: "Crachá do retiro", n: 1,
+    slots: G => G.vert ? [{ cx: 540, cy: FMT === "story" ? 930 : 700, w: FMT === "story" ? 520 : 400, h: FMT === "story" ? 600 : 440, forma: "redondo", raio: 30 }] : [{ cx: 710, cy: 690, w: 440, h: 520, forma: "redondo", raio: 30 }],
+    desenhar(x, f, G){ const s = this.slots(G)[0], v = G.vert;
+      gradiente(x, ["#F3E9DC", "#E3D2BA"]);
+      const cw = v ? 760 : 1100, ch = v ? (FMT === "story" ? 1300 : 1120) : 760, ccx = v ? 540 : 960, ccy = v ? CH / 2 + 60 : 600;
+      x.save(); x.strokeStyle = COR.lar; x.lineWidth = 46; x.beginPath(); x.moveTo(ccx - 160, -20); x.lineTo(ccx - 30, ccy - ch / 2 + 10); x.moveTo(ccx + 160, -20); x.lineTo(ccx + 30, ccy - ch / 2 + 10); x.stroke();
+      x.strokeStyle = "rgba(0,0,0,.15)"; x.lineWidth = 4; x.setLineDash([10, 12]); x.stroke(); x.restore();
+      x.save(); sombra(x, 30, 16, .35); x.fillStyle = "#fff"; x.beginPath(); x.roundRect(ccx - cw / 2, ccy - ch / 2, cw, ch, 40); x.fill(); semSombra(x); x.restore();
+      x.save(); x.beginPath(); x.roundRect(ccx - cw / 2, ccy - ch / 2, cw, ch, 40); x.clip(); x.fillStyle = COR.cafe; x.fillRect(ccx - cw / 2, ccy - ch / 2, cw, v ? 230 : 200); x.restore();
+      x.fillStyle = "#D9CBB8"; x.beginPath(); x.roundRect(ccx - 70, ccy - ch / 2 + 26, 140, 26, 13); x.fill();
+      marca(x, ccx, ccy - ch / 2 + (v ? 120 : 110), { alt: v ? 64 : 58, larg: cw - 100 });
+      escrever(x, "RETIRO ESPIRITUAL 2027", ccx, ccy - ch / 2 + (v ? 190 : 170), { tam: 26, fonte: "MontB", cor: COR.most, espaco: 4 });
+      desenharFoto(x, s, f[0], 0);
+      const nx = v ? ccx : ccx + 180, ny = v ? s.cy + s.h / 2 + 60 : ccy - 20, al = v ? "center" : "left", nxx = v ? nx : ccx - cw / 2 + 560;
+      escrever(x, "ACAMPANTE", nxx, ny - (v ? 0 : 140), { tam: 30, fonte: "MontB", cor: COR.lar, alinhar: al, espaco: 6 });
+      escrever(x, primeiroNome(), nxx, ny + (v ? 68 : -60), { tam: v ? 76 : 90, fonte: "Mont", cor: COR.cafe, alinhar: al, largura: v ? cw - 80 : 480 });
+      escrever(x, nomeEq(), nxx, ny + (v ? 130 : 30), { tam: 40, fonte: "Caveat", cor: COR.cafe, alinhar: al, largura: v ? cw - 80 : 480 });
+      const qx = v ? ccx - 250 : nxx, qy = v ? s.cy + s.h / 2 + 175 : ccy + 110; const r = rnd(99);
+      for (let i = 0; i < 12; i++) for (let j = 0; j < 12; j++) if (r() > .5 || (i < 3 && j < 3) || (i > 8 && j < 3) || (i < 3 && j > 8)) { x.fillStyle = COR.cafe; x.fillRect(qx + i * 12, qy + j * 12, 12, 12); }
+      escrever(x, "5 a 10 · FEV", v ? ccx + 120 : nxx + 330, qy + 72, { tam: 38, fonte: "MontB", cor: COR.cafe }) } },
+
+  { id: "caderno", nome: "Caderno do retiro", n: 1,
+    slots: G => G.vert ? [{ cx: 600, cy: FMT === "story" ? 860 : 660, w: 620, h: FMT === "story" ? 700 : 560, rot: -4 }] : [{ cx: 1300, cy: 520, w: 640, h: 600, rot: 4 }],
+    desenhar(x, f, G){ const s = this.slots(G)[0], v = G.vert;
+      x.fillStyle = "#FDFBF4"; x.fillRect(0, 0, CW, CH);
+      x.strokeStyle = "rgba(80,140,200,.35)"; x.lineWidth = 2; for (let y = 140; y < CH; y += 52) { x.beginPath(); x.moveTo(0, y); x.lineTo(CW, y); x.stroke(); }
+      x.strokeStyle = "rgba(200,64,46,.5)"; x.lineWidth = 3; x.beginPath(); x.moveTo(150, 0); x.lineTo(150, CH); x.stroke();
+      for (let y = 40; y < CH; y += 70) { x.fillStyle = "#D8D0C2"; x.beginPath(); x.arc(70, y + 20, 16, 0, 6.28); x.fill(); x.strokeStyle = "#888"; x.lineWidth = 6; x.beginPath(); x.arc(52, y + 20, 26, -1.2, 1.2); x.stroke(); }
+      escrever(x, "Querido diário,", v ? 190 : 190, v ? (FMT === "story" ? 220 : 120) : 120, { tam: 72, fonte: "Caveat", cor: "#1F4F8A", alinhar: "left" });
+      moldura(x, s, "#fff", 16, 0); desenharFoto(x, s, f[0], 0); fita(x, s.cx, s.cy - s.h / 2 - 14, 240, -6, "rgba(127,212,255,.6)", "listras");
+      const tx = v ? 190 : 190, ty = v ? s.cy + s.h / 2 + 110 : 300, lw = v ? 820 : 760;
+      ["hoje eu entendi que Deus nunca", "desistiu de mim. ri muito, chorei", "um pouco e voltei pra casa diferente."].forEach((l, i) => escrever(x, l, tx, ty + i * 78, { tam: 52, fonte: "Caveat", cor: "#1F4F8A", alinhar: "left", largura: lw }));
+      escrever(x, `— ${primeiroNome()} ♥`, tx + lw - 40, ty + 3 * 78 + 10, { tam: 52, fonte: "Caveat", cor: COR.ver, alinhar: "right" });
+      coracao(x, v ? CW - 120 : 1000, v ? (FMT === "story" ? 220 : 120) : 140, 40, COR.ver, 12); estrela(x, v ? CW - 200 : 900, v ? (FMT === "story" ? 260 : 170) : 180, 26, COR.most, -10);
+      setaRabisco(x, v ? 330 : 960, v ? s.cy + s.h / 2 + 40 : 520, v ? s.cx - s.w / 2 + 40 : s.cx - s.w / 2 - 10, v ? s.cy + s.h / 2 - 40 : 520, "#1F4F8A") } },
+
+  { id: "lousa", nome: "Lousa de giz", n: 1,
+    slots: G => G.vert ? [{ cx: 540, cy: FMT === "story" ? 900 : 700, w: 760, h: FMT === "story" ? 820 : 620, rot: 2 }] : [{ cx: 1280, cy: 540, w: 760, h: 640, rot: 2 }],
+    desenhar(x, f, G){ const s = this.slots(G)[0], v = G.vert;
+      x.fillStyle = "#7A5332"; x.fillRect(0, 0, CW, CH); x.fillStyle = "#2E3F35"; x.fillRect(36, 36, CW - 72, CH - 72);
+      x.save(); x.globalAlpha = .08; x.fillStyle = "#fff"; const r = rnd(13); for (let i = 0; i < 40; i++) { x.beginPath(); x.ellipse(r() * CW, r() * CH, 80 + r() * 160, 20 + r() * 40, r() * 3, 0, 6.28); x.fill(); } x.restore();
+      const giz = (t, cx, cy, tam, cor = "#F4F1E8", o = {}) => escrever(x, t, cx, cy, Object.assign({ tam, fonte: "Caveat", cor }, o));
+      giz("Lição de hoje:", v ? 540 : 400, v ? (FMT === "story" ? 210 : 130) : 140, v ? 74 : 78);
+      x.save(); x.strokeStyle = "rgba(244,241,232,.8)"; x.lineWidth = 6; x.beginPath(); const lx = v ? 330 : 150, ly = v ? (FMT === "story" ? 255 : 175) : 190; x.moveTo(lx, ly); x.lineTo(lx + (v ? 420 : 500), ly + 6); x.stroke(); x.restore();
+      x.save(); x.translate(s.cx, s.cy); x.rotate(s.rot * RAD); x.strokeStyle = "rgba(244,241,232,.85)"; x.lineWidth = 7; x.setLineDash([18, 14]); x.strokeRect(-s.w / 2 - 26, -s.h / 2 - 26, s.w + 52, s.h + 52); x.restore();
+      moldura(x, s, "#F4F1E8", 10); desenharFoto(x, s, f[0], 0);
+      fita(x, s.cx - s.w / 2 + 30, s.cy - s.h / 2, 150, -35, "rgba(245,194,63,.8)", "lisa"); fita(x, s.cx + s.w / 2 - 30, s.cy - s.h / 2, 150, 35, "rgba(245,194,63,.8)", "lisa");
+      if (v) { const by = s.cy + s.h / 2 + 110; giz("Deus + eu + a galera = ♥", 540, by, 70, COR.most); giz(`aluno(a): ${primeiroNome()} · nota 10`, 540, by + 90, 50); }
+      else { giz("Deus", 400, 380, 90, COR.most); giz("+ eu", 400, 480, 90); giz("+ a galera", 400, 580, 90); x.save(); x.strokeStyle = "#F4F1E8"; x.lineWidth = 6; x.beginPath(); x.moveTo(220, 650); x.lineTo(600, 650); x.stroke(); x.restore();
+        giz("= ♥", 400, 730, 110, "#FF8FA3"); giz(`aluno(a): ${primeiroNome()} · nota 10`, 400, 880, 50); }
+      x.fillStyle = "#F4F1E8"; x.fillRect(CW - 260, CH - 80, 90, 22); x.fillStyle = COR.most; x.fillRect(CW - 150, CH - 82, 70, 24) } },
+
+  { id: "calendario", nome: "Calendário 2027", n: 1,
+    slots: G => G.vert ? [{ cx: 540, cy: FMT === "story" ? 640 : 470, w: 920, h: FMT === "story" ? 760 : 560 }] : [{ cx: 520, cy: 540, w: 880, h: 900 }],
+    desenhar(x, f, G){ const s = this.slots(G)[0], v = G.vert;
+      x.fillStyle = "#F7F2EA"; x.fillRect(0, 0, CW, CH);
+      const top = s.cy - s.h / 2; x.fillStyle = COR.cafe;
+      if (v) { for (let i = 0; i < 14; i++) { x.fillStyle = "#555"; x.beginPath(); x.roundRect(70 + i * 68, top - 70, 14, 50, 7); x.fill(); } }
+      desenharFoto(x, s, f[0], 0);
+      const gx = v ? 60 : 1010, gy = v ? s.cy + s.h / 2 + 50 : 140, gw = v ? CW - 120 : 850, gh = v ? CH - gy - (FMT === "story" ? 150 : 50) : 860;
+      x.fillStyle = COR.cafe; x.fillRect(gx, gy, gw, 110);
+      escrever(x, "FEVEREIRO", gx + 40, gy + 56, { tam: 64, fonte: "Mont", cor: "#fff", alinhar: "left" }); escrever(x, "2027", gx + gw - 40, gy + 56, { tam: 64, fonte: "Mont", cor: COR.most, alinhar: "right" });
+      const dias = ["D", "S", "T", "Q", "Q", "S", "S"], cw2 = gw / 7, rows = 5, ch2 = (gh - 170) / (rows + 0.6);
+      dias.forEach((d, i) => escrever(x, d, gx + cw2 * (i + .5), gy + 150, { tam: 32, fonte: "MontB", cor: COR.lar }));
+      for (let dia = 1; dia <= 28; dia++) { const pos = dia + 0 - 1 + 1, col = (pos) % 7, row = Math.floor(pos / 7);
+        const cx = gx + cw2 * (col + .5), cy = gy + 200 + ch2 * (row + .5) - ch2 * .1, ret = dia >= 5 && dia <= 10;
+        if (ret) { x.save(); x.fillStyle = dia === 5 || dia === 10 ? COR.most : "rgba(245,194,63,.45)"; x.beginPath(); x.roundRect(cx - cw2 / 2 + 4, cy - ch2 / 2 + 4, cw2 - 8, ch2 - 8, 16); x.fill(); x.restore(); }
+        escrever(x, String(dia), cx, cy, { tam: Math.min(48, ch2 * .5), fonte: ret ? "Mont" : "MontB", cor: ret ? COR.cafe : "#8C7B6B" }); }
+      const c5 = { x: gx + cw2 * (5 % 7 + .5), y: gy + 200 + ch2 * (Math.floor(5 / 7) + .5) - ch2 * .1 };
+      escrever(x, "← o melhor retiro!", gx + cw2 * 4.6, gy + 200 + ch2 * 4.5, { tam: 52, fonte: "Caveat", cor: COR.ver, rot: -4 }) } },
 ];
 
 /* ---------------- editor ---------------- */
@@ -768,48 +972,112 @@ window.radioCliente = async function(alvo){
 };
 
 /* Estúdio: radialista (login Rádio) e gerente */
-let filtroEst = "fila", _estTimer = null;
+let abaEst = "recados", _estTimer = null;
 const MOTIVOS = ["Não combina com o momento", "Link não funciona", "Já tocou hoje", "Fila cheia, não deu tempo", "Conteúdo não permitido"];
+const MOTIVOS_REC = ["Conteúdo não permitido", "Recado repetido", "Fila cheia, não deu tempo", "Melhor entregar pessoalmente"];
+const hm2 = s => { const d = new Date(s); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
 window.estudioRadio = async function(alvo){
   const el = typeof alvo === "string" ? $(alvo) : alvo;
-  const marcar = async (id, st, motivo) => { try { await rpc("radio_situacao", { p_token: sessao.token, p_id: Number(id), p_status: st, p_motivo: motivo || null });
-      toast({ vai_tocar: "Confirmado: vai tocar 🎧", proxima: "Marcado como o próximo 🔥", no_ar: "Já tocou ✔", descartado: "Não vai tocar", novo: "De volta pra fila" }[st]); desenhar(); } catch (e) { toast(e.message); } };
-  const naoVai = id => {
-    abrirModal(`<h3>Não vai tocar</h3><p>A pessoa recebe um aviso. Quer dizer o motivo?</p>
-      <div class="valores">${MOTIVOS.map(m => `<button class="chip" type="button" data-mt="${esc(m)}">${esc(m)}</button>`).join("")}</div>
+  const souGerente = sessao.papel === "gerente";
+  let fila = { itens: [], contagem: {} }, avisos = [];
+  const marcar = async (id, st, motivo, silencio) => { try { await rpc("radio_situacao", { p_token: sessao.token, p_id: Number(id), p_status: st, p_motivo: motivo || null });
+      if (!silencio) toast({ vai_tocar: "Separado para o próximo bloco", proxima: "Marcado como o próximo 🔥", no_ar: "✓ Foi ao ar", descartado: "Não vai ao ar", novo: "De volta pra fila" }[st]); desenhar(); } catch (e) { toast(e.message); } };
+  const naoVai = (id, rec) => {
+    abrirModal(`<h3>Não vai ao ar</h3><p>A pessoa recebe um aviso. Quer dizer o motivo?</p>
+      <div class="valores">${(rec ? MOTIVOS_REC : MOTIVOS).map(m => `<button class="chip" type="button" data-mt="${esc(m)}">${esc(m)}</button>`).join("")}</div>
       <label>Motivo (opcional)</label><input id="mt-txt" maxlength="140" placeholder="escreva ou toque numa opção">
-      <button class="btn perigo" id="mt-ok">Não vai tocar</button><button class="btn claro" onclick="fecharModal()">Cancelar</button>`);
+      <button class="btn perigo" id="mt-ok">Não vai ao ar</button><button class="btn claro" onclick="fecharModal()">Cancelar</button>`);
     $$("#modal-corpo [data-mt]").forEach(b => b.onclick = () => { $("#mt-txt").value = b.dataset.mt; $$("#modal-corpo [data-mt]").forEach(o => o.classList.toggle("on", o === b)); });
     $("#mt-ok").onclick = () => { fecharModal(); marcar(id, "descartado", $("#mt-txt").value); };
   };
+  /* ---------- modo leitura: tela cheia com letra grande ---------- */
+  const lerNoAr = (lista, idx = 0) => {
+    const fechar = () => { const o = $("#est-leitura"); if (o) o.remove(); desenhar(); };
+    if (!lista.length || idx >= lista.length) { fechar(); toast("Fim da fila de leitura 🎙️"); return; }
+    const p = lista[idx]; let ov = $("#est-leitura");
+    if (!ov) { ov = document.createElement("div"); ov.id = "est-leitura"; document.body.appendChild(ov); }
+    const aviso = p._aviso;
+    ov.innerHTML = `<div class="lt-top"><span>${aviso ? "📢 Aviso da organização" : "📻 Recado"} · ${idx + 1} de ${lista.length}</span><button id="lt-x">✕</button></div>
+      <div class="lt-corpo">${aviso ? "" : `<div class="lt-de">${p.nome && !p.anonimo ? `De <b>${esc(p.nome)}</b>` : "De <b>alguém especial</b> (anônimo)"}${p.para ? ` para <b>${esc(p.para)}</b>` : ""}:</div>`}
+        <div class="lt-txt">${esc(p.texto || "")}</div></div>
+      <div class="lt-acoes"><button class="btn amarelo" id="lt-ok">✓ Li no ar · próximo</button><button class="btn claro" id="lt-pular">Pular</button></div>`;
+    $("#lt-x").onclick = fechar;
+    $("#lt-pular").onclick = () => lerNoAr(lista, idx + 1);
+    $("#lt-ok").onclick = async () => { try { if (aviso) await rpc("radio_aviso_lido", { p_token: sessao.token, p_id: p.id, p_lido: true }); else await rpc("radio_situacao", { p_token: sessao.token, p_id: p.id, p_status: "no_ar", p_motivo: null }); } catch (e) { toast(e.message); }
+      lerNoAr(lista, idx + 1); };
+  };
+  const cartao = p => {
+    const li = linkInfo(p.link), mus = p.tipo === "musica", ativo = ["novo", "vai_tocar", "proxima"].includes(p.status);
+    return `<div class="rd-item ${p.status === "proxima" ? "rd-proxima" : ""} ${mus ? "" : "rd-rec"}" data-id="${p.id}"><div class="rd-cab"><span>${mus ? "🎵 Música" : "📻 Recado"} · ${hora(p.criado_em)}</span><span class="rd-st ${p.status}">${stTxt(p)}</span></div>
+      <div class="rd-quem">${p.nome ? esc(p.nome) + (p.grupo ? ` <span>· ${esc(p.grupo)}</span>` : "") + (p.anonimo ? ` <span class="etq">anônimo no ar</span>` : "") : "🙈 Anônimo"}</div>
+      ${p.para ? `<div class="rd-linha">para: <b>${esc(p.para)}</b></div>` : ""}
+      ${p.texto ? `<div class="rd-txt ${mus ? "" : "grande"}">${esc(p.texto)}</div>` : ""}
+      ${mus ? `<div class="rd-mus">${p.link ? `<button class="rd-play" data-play="${p.id}" aria-label="Tocar">▶</button>` : `<span style="font-size:26px">🎵</span>`}
+        <div style="min-width:0"><b>${esc(p.musica || "Música pelo link")}</b><small style="color:var(--cinza)">${li ? li.tipo : "sem link — procure pelo nome"}</small></div></div>` : ""}
+      ${ativo ? `<div class="rd-acoes rd-4">
+          ${mus ? "" : `<button class="btn amarelo" data-ler="${p.id}">🎙️ Ler agora</button>`}
+          ${p.status !== "proxima" ? `<button class="btn claro" data-st="proxima" data-i="${p.id}">${mus ? "É a próxima" : "É o próximo"}</button>` : ""}
+          ${mus ? `<button class="btn amarelo" data-st="no_ar" data-i="${p.id}">✓ Tocou</button>` : `<button class="btn claro" data-st="no_ar" data-i="${p.id}">✓ Lido</button>`}
+          <button class="btn claro" data-nao="${p.id}">Não vai</button></div>`
+        : `<div class="rd-acoes"><button class="btn claro" data-st="novo" data-i="${p.id}">Voltar pra fila</button></div>`}
+      ${p.status === "descartado" && p.motivo ? `<div class="rd-linha">motivo: ${esc(p.motivo)}</div>` : ""}
+      ${p.atendido_por ? `<div class="rd-linha">por ${esc(p.atendido_por)} · ${hora(p.atendido_em)}</div>` : ""}</div>`; };
+  const roteiro = async () => {
+    const h = new Date().getHours(), sauda = h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
+    let prog = [], plac = null, dev = null;
+    try { prog = await rpc("programacao", { p_token: sessao.token }); } catch (e) {}
+    try { plac = await rpc("placar", { p_token: sessao.token }); } catch (e) {}
+    try { dev = await rpc("devocionais", { p_token: sessao.token }); } catch (e) {}
+    const agora = Date.now(), prox = prog.filter(a => new Date(a.inicio).getTime() > agora).slice(0, 2);
+    const atual = prog.filter(a => new Date(a.inicio).getTime() <= agora).pop();
+    const m = dev && (dev.itens.find(x => x.dia === dev.hoje && x.aberta) || dev.itens.find(x => x.aberta));
+    const rec = fila.itens.filter(p => p.tipo !== "musica").length, mus = fila.itens.filter(p => p.tipo === "musica").length;
+    const top = plac && plac.equipes ? plac.equipes.slice(0, 3) : [];
+    return `<div class="rt-card"><span class="etq am">Roteiro pronto para falar</span>
+      <p class="rt-fala">“${sauda}, acampamento! Aqui é a Rádio ${REC()}. Agora são <b>${hm2(new Date())}</b>.”</p>
+      ${atual ? `<p class="rt-fala">“Neste momento: <b>${esc(atual.titulo)}</b>${atual.local ? " — " + esc(atual.local) : ""}.”</p>` : ""}
+      ${prox.length ? `<p class="rt-fala">“Fiquem ligados: ${prox.map(a => `às <b>${hm2(a.inicio)}</b> tem <b>${esc(a.titulo)}</b>${a.local ? " (" + esc(a.local) + ")" : ""}`).join("; e ")}.”</p>` : ""}
+      ${top.length ? `<p class="rt-fala">“No placar das equipes: ${top.map((e, i) => `${i + 1}º lugar, <b>${esc(e.grupo)}</b>`).join("; ")}.”</p>` : ""}
+      ${m ? `<p class="rt-fala">“Palavra do dia: <b>${esc(m.referencia || "")}</b> — ${esc(m.texto_biblico || m.titulo)}”</p>` : ""}
+      <p class="rt-fala">“Na fila hoje: <b>${rec}</b> recado(s) e <b>${mus}</b> música(s). Mande o seu pelo app, em Retiro › Rádio!”</p></div>`;
+  };
   const desenhar = async (silencioso) => {
-    let r; try { r = await rpc("radio_fila", { p_token: sessao.token, p_status: filtroEst }); } catch (e) { if (!silencioso) el.innerHTML = `<div class="vazio">${esc(e.message)}</div>`; return; }
+    const st = abaEst === "historico" ? "todos" : "fila";
+    try { fila = await rpc("radio_fila", { p_token: sessao.token, p_status: st }); } catch (e) { if (!silencioso) el.innerHTML = `<div class="vazio">${esc(e.message)}</div>`; return; }
+    try { avisos = await rpc("radio_avisos", { p_token: sessao.token }); } catch (e) { avisos = []; }
     if (!document.body.contains(el)) return clearInterval(_estTimer);
     if (silencioso && document.activeElement && el.contains(document.activeElement) && /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
-    const ct = r.contagem || {};
-    el.innerHTML = `<div class="rd-topo"><h3><span class="rd-onda"><i></i><i></i><i></i><i></i></span>Estúdio da Rádio</h3><p>${ct.fila || 0} na fila · ${ct.no_ar || 0} já foram ao ar</p></div>
-      ${seg("est-seg", [["fila", `Na fila (${ct.fila || 0})`], ["no_ar", "Já tocou"], ["descartado", "Não vai"], ["todos", "Todos"]], filtroEst)}
-      <div id="est-lista">${r.itens.length ? r.itens.map(p => {
-        const li = linkInfo(p.link), mus = p.tipo === "musica", ativo = ["novo", "vai_tocar", "proxima"].includes(p.status);
-        return `<div class="rd-item ${p.status === "proxima" ? "rd-proxima" : ""}" data-id="${p.id}"><div class="rd-cab"><span>${mus ? "🎵 Música" : "📻 Recado"} · ${hora(p.criado_em)}</span><span class="rd-st ${p.status}">${stTxt(p)}</span></div>
-          <div class="rd-quem">${p.nome ? esc(p.nome) + (p.grupo ? ` <span>· ${esc(p.grupo)}</span>` : "") + (p.anonimo ? ` <span class="etq">anônimo pra rádio</span>` : "") : "🙈 Anônimo"}</div>
-          ${p.para ? `<div class="rd-linha">para: <b>${esc(p.para)}</b></div>` : ""}
-          ${p.texto ? `<div class="rd-txt">${esc(p.texto)}</div>` : ""}
-          ${mus ? `<div class="rd-mus">${p.link ? `<button class="rd-play" data-play="${p.id}" aria-label="Tocar">▶</button>` : `<span style="font-size:26px">🎵</span>`}
-            <div style="min-width:0"><b>${esc(p.musica || "Música pelo link")}</b><small style="color:var(--cinza)">${li ? li.tipo : "sem link — procure pelo nome"}</small></div></div>` : ""}
-          ${ativo ? `<div class="rd-acoes rd-4">
-              ${p.status !== "vai_tocar" ? `<button class="btn claro" data-st="vai_tocar" data-i="${p.id}">${mus ? "Vai tocar" : "Vai ler"}</button>` : ""}
-              ${p.status !== "proxima" ? `<button class="btn claro" data-st="proxima" data-i="${p.id}">${mus ? "É a próxima" : "É o próximo"}</button>` : ""}
-              <button class="btn amarelo" data-st="no_ar" data-i="${p.id}">${mus ? "✓ Tocou" : "✓ Lido"}</button>
-              <button class="btn claro" data-nao="${p.id}">Não vai</button></div>`
-            : `<div class="rd-acoes"><button class="btn claro" data-st="novo" data-i="${p.id}">Voltar pra fila</button></div>`}
-          ${p.status === "descartado" && p.motivo ? `<div class="rd-linha">motivo: ${esc(p.motivo)}</div>` : ""}
-          ${p.atendido_por ? `<div class="rd-linha">por ${esc(p.atendido_por)} · ${hora(p.atendido_em)}</div>` : ""}</div>`; }).join("")
-        : `<div class="vazio">${filtroEst === "fila" ? "Nenhum pedido na fila. Quando chegar, aparece aqui na hora. 🎧" : "Nada por aqui ainda."}</div>`}</div>`;
-    ligarSeg("est-seg", k => { filtroEst = k; desenhar(); });
+    if (silencioso && $("#est-leitura")) return;
+    const ativos = fila.itens.filter(p => ["novo", "vai_tocar", "proxima"].includes(p.status));
+    const recados = ativos.filter(p => p.tipo !== "musica"), musicas = ativos.filter(p => p.tipo === "musica");
+    const avPend = avisos.filter(a => !a.lido);
+    let corpo = "";
+    if (abaEst === "recados") corpo = (recados.length ? `<button class="btn amarelo rd-seq" id="est-seq">🎙️ Ler todos em sequência (${recados.length})</button>` : "")
+      + (recados.length ? recados.map(cartao).join("") : `<div class="vazio">Nenhum recado esperando. Quando chegar, aparece aqui na hora. 📻</div>`);
+    if (abaEst === "musicas") corpo = musicas.length ? musicas.map(cartao).join("") : `<div class="vazio">Nenhum pedido de música na fila. 🎧</div>`;
+    if (abaEst === "avisos") corpo = (souGerente ? `<div class="bloco"><label>Novo aviso para a rádio ler</label><textarea id="av-txt" maxlength="600" placeholder="ex.: O almoço vai atrasar 15 minutos. Equipe Azul, encontro na quadra às 15h."></textarea><button class="btn amarelo" id="av-env">Mandar para o estúdio</button></div>` : "")
+      + (avPend.length ? `<button class="btn amarelo rd-seq" id="av-seq">📢 Ler avisos em sequência (${avPend.length})</button>` : "")
+      + (avisos.length ? avisos.map(a => `<div class="rd-item rd-rec ${a.lido ? "rd-lido" : ""}"><div class="rd-cab"><span>📢 Aviso · ${hora(a.criado_em)}${a.autor ? " · " + esc(a.autor.split(" ")[0]) : ""}</span><span class="rd-st ${a.lido ? "no_ar" : "novo"}">${a.lido ? "Lido" : "Para ler"}</span></div>
+          <div class="rd-txt grande">${esc(a.texto)}</div>
+          <div class="rd-acoes">${a.lido ? `<button class="btn claro" data-av="${a.id}" data-v="0">Marcar como não lido</button>` : `<button class="btn amarelo" data-avler="${a.id}">🎙️ Ler agora</button><button class="btn claro" data-av="${a.id}" data-v="1">✓ Lido</button>`}</div>
+          ${a.lido_por ? `<div class="rd-linha">lido por ${esc(a.lido_por)} · ${hora(a.lido_em)}</div>` : ""}</div>`).join("") : `<div class="vazio">Nenhum aviso da organização por enquanto.</div>`);
+    if (abaEst === "roteiro") corpo = `<div id="rt-c"><div class="vazio">Montando o roteiro…</div></div>`;
+    if (abaEst === "historico") { const fe = fila.itens.filter(p => !["novo", "vai_tocar", "proxima"].includes(p.status)); corpo = fe.length ? fe.map(cartao).join("") : `<div class="vazio">Nada no histórico ainda.</div>`; }
+    el.innerHTML = `<div class="rd-topo"><h3><span class="rd-onda"><i></i><i></i><i></i><i></i></span>Estúdio da Rádio</h3><p>${recados.length} recado(s) · ${musicas.length} música(s) · ${avPend.length} aviso(s) para ler</p></div>
+      ${seg("est-seg", [["recados", `📻 Recados (${recados.length})`], ["musicas", `🎵 Músicas (${musicas.length})`], ["avisos", `📢 Avisos (${avPend.length})`], ["roteiro", "🎙️ Roteiro"], ["historico", "Histórico"]], abaEst)}
+      <div id="est-lista">${corpo}</div>`;
+    ligarSeg("est-seg", k => { abaEst = k; desenhar(); });
+    if (abaEst === "roteiro") roteiro().then(h => { const c = $("#rt-c"); if (c) c.innerHTML = h + `<button class="btn claro" id="rt-at">Atualizar roteiro</button>`; if ($("#rt-at")) $("#rt-at").onclick = () => desenhar(); });
     $$("#est-lista [data-st]").forEach(b => b.onclick = () => marcar(b.dataset.i, b.dataset.st));
-    $$("#est-lista [data-nao]").forEach(b => b.onclick = () => naoVai(b.dataset.nao));
-    $$("#est-lista [data-play]").forEach(b => b.onclick = () => { const p = r.itens.find(i => String(i.id) === b.dataset.play); tocar(p); });
+    $$("#est-lista [data-nao]").forEach(b => b.onclick = () => naoVai(b.dataset.nao, (fila.itens.find(p => String(p.id) === b.dataset.nao) || {}).tipo !== "musica"));
+    $$("#est-lista [data-play]").forEach(b => b.onclick = () => { const p = fila.itens.find(i => String(i.id) === b.dataset.play); tocar(p); });
+    $$("#est-lista [data-ler]").forEach(b => b.onclick = () => { const k = recados.findIndex(p => String(p.id) === b.dataset.ler); lerNoAr(recados.slice(k)); });
+    if ($("#est-seq")) $("#est-seq").onclick = () => lerNoAr(recados);
+    const avL = avPend.map(a => Object.assign({ _aviso: true }, a));
+    if ($("#av-seq")) $("#av-seq").onclick = () => lerNoAr(avL);
+    $$("#est-lista [data-avler]").forEach(b => b.onclick = () => { const k = avL.findIndex(a => String(a.id) === b.dataset.avler); lerNoAr(avL.slice(k)); });
+    $$("#est-lista [data-av]").forEach(b => b.onclick = async () => { try { await rpc("radio_aviso_lido", { p_token: sessao.token, p_id: Number(b.dataset.av), p_lido: b.dataset.v === "1" }); desenhar(); } catch (e) { toast(e.message); } });
+    if ($("#av-env")) $("#av-env").onclick = async () => { try { await rpc("ger_radio_aviso", { p_token: sessao.token, p_texto: $("#av-txt").value }); toast("Aviso enviado para o estúdio 📢"); desenhar(); } catch (e) { toast(e.message); } };
   };
   const tocar = p => {
     const li = linkInfo(p.link);
@@ -1010,12 +1278,16 @@ window.amigoOracao = async function(alvo){
 /* ================= VÍDEOS PARA MEDITAR ================= */
 window.videosMeditacao = async function(alvo){
   const el = typeof alvo === "string" ? $(alvo) : alvo; if (!el) return;
-  let l = []; try { l = await rpc("videos_meditacao", { p_token: sessao.token }); } catch (e) { return; }
-  if (!l.length) { el.innerHTML = ""; return; }
-  el.innerHTML = `<h2>🎬 Vídeos para meditar</h2><div class="vd-lista">${l.map(v => { const li = linkInfo(v.url) || {};
-    return `<button class="vd-item" data-v="${v.id}">${li.thumb ? `<img src="${li.thumb}" alt="" loading="lazy">` : `<div class="vd-sem">🎬</div>`}<span class="vd-play">▶</span>
-      <div class="vd-tx"><b>${esc(v.titulo)}</b>${v.autor ? `<small>${esc(v.autor)}</small>` : ""}</div></button>`; }).join("")}</div>`;
-  el.querySelectorAll(".vd-item").forEach(b => b.onclick = () => { const v = l.find(x => String(x.id) === b.dataset.v), li = linkInfo(v.url) || {};
+  let l = []; try { l = await rpc("videos_meditacao", { p_token: sessao.token }); } catch (e) { l = []; }
+  const card = v => { const li = linkInfo(v.url) || {};
+    return `<button class="vd-card" data-v="${v.id}"><div class="vd-capa">${li.thumb ? `<img src="${li.thumb}" alt="" loading="lazy">` : `<div class="vd-sem">${v.tipo === "amigo" ? "🙋" : "🎙️"}</div>`}<span class="vd-play">▶</span></div>
+      <b>${esc(v.titulo)}</b><small>${esc(v.autor || "")}</small></button>`; };
+  const embreve = (tipo, n) => Array.from({ length: n }, () => `<div class="vd-card vd-breve"><div class="vd-capa"><div class="vd-sem">${tipo === "amigo" ? "🙋" : "🎙️"}</div><span class="vd-tag">em breve</span></div>
+      <b>${tipo === "amigo" ? "Meditação de um amigo" : "Meditação de um pastor"}</b><small>chega por aqui</small></div>`).join("");
+  const prat = (tipo, titulo, sub) => { const vs = l.filter(v => (v.tipo || "pastor") === tipo);
+    return `<div class="vd-prat"><div class="vd-tit"><b>${titulo}</b><small>${sub}</small></div><div class="vd-fila">${vs.map(card).join("") + (vs.length < 2 ? embreve(tipo, 2 - vs.length) : "")}</div></div>`; };
+  el.innerHTML = `<h2>🎬 Vídeos para meditar</h2>${prat("pastor", "Pastores", "Uma palavra para o seu coração")}${prat("amigo", "Amigos do retiro", "Gente como a gente contando o que Deus fez")}`;
+  el.querySelectorAll(".vd-card[data-v]").forEach(b => b.onclick = () => { const v = l.find(x => String(x.id) === b.dataset.v), li = linkInfo(v.url) || {};
     abrirModal(`<h3>${esc(v.titulo)}</h3>${v.autor ? `<p>${esc(v.autor)}</p>` : ""}
       ${li.embed && li.tipo === "YouTube" ? `<div class="rd-player"><iframe src="${li.embed}" allow="autoplay; encrypted-media" allowfullscreen></iframe></div>` : ""}
       <button class="btn ${li.tipo === "YouTube" ? "claro" : "amarelo"}" id="vd-abrir">Abrir no ${esc(li.tipo || "navegador")}</button><button class="btn claro" onclick="fecharModal()">Fechar</button>`);
@@ -1025,16 +1297,17 @@ window.gVideos = async function(alvo){
   const el = typeof alvo === "string" ? $(alvo) : alvo;
   const l = await rpc("ger_videos", { p_token: sessao.token });
   el.innerHTML = `<button class="btn amarelo" id="vd-novo">+ Vídeo para meditar</button>
-    <p style="font-size:13px;margin:8px 2px">Vídeos de pastores e convidados (YouTube, Instagram, Drive…). Sem dia: aparece sempre. Com dia: aparece a partir daquele dia.</p>
-    ${l.length ? l.map(v => `<div class="lote-item"><div style="flex:1;min-width:0"><div style="font-weight:800">${esc(v.titulo)}</div><div style="font-size:12.5px;color:var(--cinza)">${esc(v.autor || "")}${v.dia ? " · a partir de " + v.dia.split("-").reverse().slice(0, 2).join("/") : " · sempre"}</div></div>
+    <p style="font-size:13px;margin:8px 2px">Vídeos de pastores e de amigos do retiro (YouTube, Instagram, Drive…). Sem dia: aparece sempre. Com dia: aparece a partir daquele dia.</p>
+    ${l.length ? l.map(v => `<div class="lote-item"><div style="flex:1;min-width:0"><div style="font-weight:800">${v.tipo === "amigo" ? "🙋" : "🎙️"} ${esc(v.titulo)}</div><div style="font-size:12.5px;color:var(--cinza)">${v.tipo === "amigo" ? "Amigo" : "Pastor"} · ${esc(v.autor || "")}${v.dia ? " · a partir de " + v.dia.split("-").reverse().slice(0, 2).join("/") : " · sempre"}</div></div>
       <button class="mini cl" data-ed="${v.id}">✎</button><button class="mini cl" data-rm="${v.id}">✕</button></div>`).join("") : `<div class="vazio">Nenhum vídeo ainda.</div>`}`;
   const form = v => { abrirModal(`<h3>${v ? "Editar vídeo" : "Novo vídeo"}</h3>
       <label>Título</label><input id="vd-t" maxlength="100" value="${esc(v ? v.titulo : "")}" placeholder="ex.: O que é estar reconectado?">
-      <label>Quem fala (pastor, convidado)</label><input id="vd-a" maxlength="80" value="${esc(v && v.autor || "")}" placeholder="ex.: Pr. Fulano">
+      <label>É de quem?</label><select id="vd-tp"><option value="pastor" ${!v || v.tipo !== "amigo" ? "selected" : ""}>Pastor</option><option value="amigo" ${v && v.tipo === "amigo" ? "selected" : ""}>Amigo do retiro</option></select>
+      <label>Nome de quem fala</label><input id="vd-a" maxlength="80" value="${esc(v && v.autor || "")}" placeholder="ex.: Pr. Fulano">
       <label>Link do vídeo</label><input id="vd-u" inputmode="url" maxlength="500" value="${esc(v ? v.url : "")}" placeholder="https://youtu.be/…">
       <label>A partir de qual dia? (opcional)</label><input id="vd-d" type="date" value="${v && v.dia || ""}">
       <div id="t-erro" class="erro hidden"></div><button class="btn amarelo" id="vd-ok">Salvar</button><button class="btn claro" onclick="fecharModal()">Cancelar</button>`);
-    $("#vd-ok").onclick = async () => { try { await rpc("ger_salvar_video", { p_token: sessao.token, p_id: v ? v.id : null, p_titulo: $("#vd-t").value, p_autor: $("#vd-a").value, p_url: $("#vd-u").value, p_dia: $("#vd-d").value || null });
+    $("#vd-ok").onclick = async () => { try { await rpc("ger_salvar_video2", { p_token: sessao.token, p_id: v ? v.id : null, p_titulo: $("#vd-t").value, p_autor: $("#vd-a").value, p_url: $("#vd-u").value, p_dia: $("#vd-d").value || null, p_tipo: $("#vd-tp").value });
       fecharModal(); toast("Vídeo salvo ✔"); gVideos(el); } catch (e) { mostrarErro(e.message); } }; };
   $("#vd-novo").onclick = () => form(null);
   el.querySelectorAll("[data-ed]").forEach(b => b.onclick = () => form(l.find(v => String(v.id) === b.dataset.ed)));
@@ -1417,6 +1690,46 @@ html.noite .am-msg{background:#3D3028;color:#F3E9DC}html.noite .am-msg.eu{backgr
 .fc-teclas{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px}
 .fc-teclas button{border:0;border-radius:9px;padding:10px 0;font-weight:900;font-size:15px;background:var(--cafe);color:#fff;cursor:pointer}
 .fc-teclas button[disabled]{background:#E7DDD0;color:#A99786;cursor:default}.fc-teclas button.usada{text-decoration:line-through}
+.md-hero{background:linear-gradient(150deg,#2F1D14,#5E3E2E);color:#fff;border-radius:20px;padding:20px 18px;margin-top:6px;box-shadow:var(--sombra)}
+.md-hero h3{font-size:24px;margin:10px 0 2px;color:#fff}.md-ref{font-weight:800;color:var(--mostarda);font-size:13.5px}
+.md-vers{font-style:italic;color:#F3E9DC;margin:10px 0 4px;border-left:3px solid var(--mostarda);padding-left:12px;font-size:15px}
+.md-prog{font-weight:700;color:var(--cinza);text-transform:none;letter-spacing:0;font-size:13px;margin-left:6px}
+.md-barra{height:7px;border-radius:7px;background:#EAE0D4;overflow:hidden;margin:-4px 2px 10px}.md-barra i{display:block;height:100%;background:var(--mostarda);border-radius:7px}
+.md-lista{display:flex;flex-direction:column;gap:8px}
+.md-item{display:flex;align-items:center;gap:12px;background:var(--creme);border:1px solid var(--linha);border-radius:14px;padding:11px 12px;text-align:left;color:var(--cafe);cursor:pointer;width:100%}
+.md-item .md-n{width:34px;height:34px;border-radius:50%;background:var(--cafe);color:var(--mostarda);display:grid;place-items:center;font-weight:900;flex:none}
+.md-item.lida .md-n{background:#3E7C4F;color:#fff}.md-item.trancada{opacity:.6;cursor:default}.md-item.trancada .md-n{background:rgba(140,123,107,.35)}
+.md-tx{flex:1;min-width:0}.md-tx b{display:block;font-size:14.5px}.md-tx small{font-size:12.5px;color:var(--cinza)}.md-seta{font-size:24px;color:var(--cinza)}
+.md-ler h3{font-size:24px;margin:10px 0 0}.md-ler p{font-size:15.5px;line-height:1.6}
+.md-ler blockquote{margin:12px 0;padding:12px 14px;background:rgba(245,194,63,.14);color:inherit;border-left:4px solid var(--mostarda);border-radius:10px;font-style:italic;font-size:16px}
+.md-ler blockquote small{display:block;font-style:normal;font-size:12px;color:var(--cinza);margin-top:6px}
+.md-box{background:var(--creme);border:1px solid var(--linha);border-radius:14px;padding:12px 14px;margin-top:10px}.md-box p{margin:4px 0 0}.md-box.ora{background:#2F1D14;color:#fff;border:0}.md-box.ora b{color:var(--mostarda)}
+.vd-prat{margin-bottom:14px}.vd-tit b{display:block;font-size:15px}.vd-tit small{font-size:12.5px;color:var(--cinza)}
+.vd-fila{display:flex;gap:10px;overflow-x:auto;padding:8px 2px 6px;scroll-snap-type:x mandatory}
+.vd-card{flex:0 0 62%;max-width:240px;scroll-snap-align:start;border:0;background:none;padding:0;text-align:left;color:var(--cafe);cursor:pointer}
+.vd-card b{display:block;font-size:13.5px;margin-top:6px}.vd-card small{font-size:12px;color:var(--cinza)}
+.vd-capa{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,#4A3024,#2F1D14);box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.vd-capa img{width:100%;height:100%;object-fit:cover}.vd-capa .vd-sem{width:100%;height:100%;display:grid;place-items:center;font-size:34px}
+.vd-capa .vd-play{position:absolute;inset:auto auto 8px 8px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;font-size:14px}
+.vd-breve{cursor:default;opacity:.75}.vd-tag{position:absolute;right:8px;top:8px;background:var(--mostarda);color:var(--cafe);font-size:11px;font-weight:900;padding:3px 8px;border-radius:20px}
+.cd-topo{background:linear-gradient(135deg,#7A3B1E,#2F1D14);color:#fff;border-radius:18px;padding:16px;margin-top:4px}.cd-topo b{display:block;font-size:18px}.cd-topo small{color:#E9DCCF}
+.cd-dias{display:flex;gap:6px;overflow-x:auto;padding:10px 0}.cd-dias .chip{flex:none}
+.cd-ref{display:flex;gap:12px;background:var(--creme);border:1px solid var(--linha);border-radius:16px;padding:12px 14px;margin-bottom:8px}
+.cd-ic{width:44px;height:44px;border-radius:14px;background:rgba(245,194,63,.18);display:grid;place-items:center;font-size:22px;flex:none}
+.cd-cab{display:flex;justify-content:space-between;gap:8px;align-items:center}.cd-cab b{font-size:15.5px}.cd-cab span{font-size:12.5px;font-weight:800;color:inherit;background:rgba(245,194,63,.25);border-radius:20px;padding:3px 9px}
+.cd-ref ul{margin:6px 0 0 16px;padding:0;font-size:14px;line-height:1.5}
+.rd-rec .rd-txt.grande{font-size:17px;line-height:1.5;font-weight:600}
+.rd-lido{opacity:.6}.rd-seq{margin:4px 0 12px}
+#est-leitura{position:fixed;inset:0;z-index:3000;background:#160C08;color:#fff;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 20px calc(env(safe-area-inset-bottom) + 18px)}
+.lt-top{display:flex;justify-content:space-between;align-items:center;color:var(--mostarda);font-weight:800;font-size:14px}
+.lt-top button{background:rgba(255,255,255,.1);border:0;color:#fff;width:40px;height:40px;border-radius:50%;font-size:18px}
+.lt-corpo{flex:1;display:flex;flex-direction:column;justify-content:center;overflow:auto}
+.lt-de{font-size:20px;color:#E9DCCF;margin-bottom:16px}.lt-de b{color:var(--mostarda)}
+.lt-txt{font-size:clamp(26px,7.5vw,44px);line-height:1.35;font-weight:800;white-space:pre-wrap}
+.lt-acoes{display:grid;grid-template-columns:2fr 1fr;gap:10px}.lt-acoes .btn{margin:0}
+.rt-card{background:linear-gradient(150deg,#2F1D14,#5E3E2E);color:#fff;border-radius:18px;padding:16px}
+.rt-fala{font-size:17px;line-height:1.5;margin:12px 0 0;color:#F3E9DC}.rt-fala b{color:var(--mostarda)}
+.rt-fala img.rec{height:.8em}
 .vd-tx b{display:block;font-size:15px}.vd-tx small{color:var(--cinza)}
 `;
 document.head.appendChild(css3);

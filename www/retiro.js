@@ -10,7 +10,7 @@ const IC = {
   qr: SVG('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h7v-4"/>'),
   livro: SVG('<path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M19 19v3H6a2 2 0 0 1 0-4h13"/><path d="M11.5 6.5v6M9 9h5"/>'),
   alvo: SVG('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>'),
-  maos: SVG('<path d="M12 21c-4-2-7-5.5-7-10V5l3-2v7"/><path d="M12 21c4-2 7-5.5 7-10V5l-3-2v7"/><path d="M12 21V9"/>'),
+  maos: '<svg viewBox="0 0 256 256" fill="currentColor" stroke="none"><path d="M235.32,180l-36.24-36.25L162.62,28.7A20,20,0,0,0,128,26.66,20,20,0,0,0,93.38,28.7L56.92,143.79,20.68,180a16,16,0,0,0,0,22.62l32.69,32.69a16,16,0,0,0,22.63,0L124.28,187a40.68,40.68,0,0,0,3.72-4.29,40.68,40.68,0,0,0,3.72,4.29L180,235.32a16,16,0,0,0,22.63,0l32.69-32.69A16,16,0,0,0,235.32,180ZM64.68,224,32,191.32l12.69-12.69,32.69,32.69ZM120,158.75a23.85,23.85,0,0,1-7,17L88.68,200,56,167.32l13.65-13.66a8,8,0,0,0,2-3.34l37-116.68a8.13,8.13,0,0,1,.18-.53A4,4,0,0,1,120,34.75Zm23,17a23.85,23.85,0,0,1-7-17v-124a4,4,0,0,1,7.15-1.83,8.13,8.13,0,0,1,.18.53l37,116.68a8,8,0,0,0,2,3.34L200,167.32,167.32,200ZM191.32,224,158.63,191.32l12.69-12.69L204,211.32Z"/></svg>',
   pena: SVG('<path d="M20 4c-8 0-14 6-14 14v2h2c8 0 12-6 12-16z"/><path d="M4 20L14 10"/>'),
   trofeu: SVG('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>'),
   quiz: SVG('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17v.01"/>'),
@@ -108,16 +108,49 @@ function situacao(lista){
 const checkinAberto = a => { const t = Date.now(), ini = new Date(a.inicio).getTime();
   return t >= ini - 15*60e3 && t <= (a.fim ? new Date(a.fim).getTime() : ini + 2*3600e3); };
 
+/* ---------- Cardápio ---------- */
+const REFEICOES = [["cafe", "☕", "Café da manhã"], ["almoco", "🍽️", "Almoço"], ["lanche", "🥪", "Lanche"], ["jantar", "🍲", "Jantar"], ["ceia", "🌙", "Ceia"]];
+const DIAS_RETIRO = ["2027-02-05", "2027-02-06", "2027-02-07", "2027-02-08", "2027-02-09", "2027-02-10"];
+const diaCurto = s => { const [a, m, d] = s.split("-").map(Number); return ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"][new Date(a, m - 1, d).getDay()] + " " + d; };
+let diaCardapio = null;
+async function verCardapio(el){
+  let l; try { l = await rpc("cardapio", { p_token: sessao.token }); } catch (e) { el.innerHTML = vazio(esc(e.message)); return; }
+  const hoje = isoLocal(Date.now()).data;
+  const dias = [...new Set(DIAS_RETIRO.concat(l.map(x => x.dia)))].sort();
+  if (!diaCardapio || !dias.includes(diaCardapio)) diaCardapio = dias.includes(hoje) ? hoje : dias[0];
+  const doDia = l.filter(x => x.dia === diaCardapio);
+  el.innerHTML = `<div class="cd-topo"><b>🍽️ Cardápio do retiro</b><small>O que vai ter em cada refeição</small></div>
+    <div class="cd-dias">${dias.map(d => `<button class="chip ${d === diaCardapio ? "on" : ""}" data-d="${d}">${diaCurto(d)}</button>`).join("")}</div>
+    ${doDia.length ? REFEICOES.filter(([k]) => doDia.some(x => x.refeicao === k)).map(([k, ic, nome]) => { const x = doDia.find(y => y.refeicao === k);
+      return `<div class="cd-ref"><div class="cd-ic">${ic}</div><div style="flex:1"><div class="cd-cab"><b>${nome}</b>${x.hora ? `<span>${esc(x.hora)}</span>` : ""}</div>
+        <ul>${x.itens.split(/\n|;/).map(i => i.trim()).filter(Boolean).map(i => `<li>${esc(i)}</li>`).join("")}</ul></div></div>`; }).join("")
+      : vazio(l.length ? "O cardápio deste dia ainda não foi publicado." : "O cardápio vai ser publicado pela organização em breve. 🍽️")}`;
+  el.querySelectorAll(".cd-dias [data-d]").forEach(b => b.onclick = () => { diaCardapio = b.dataset.d; verCardapio(el); });
+}
+async function gCardapio(){
+  const el = $("#r-c"); const l = await rpc("cardapio", { p_token: sessao.token });
+  if (!diaCardapio) diaCardapio = DIAS_RETIRO[0];
+  el.innerHTML = `<p style="font-size:13px;margin:0 2px 8px">Escreva um item por linha. Refeição em branco não aparece para os acampantes.</p>
+    <div class="cd-dias">${DIAS_RETIRO.map(d => `<button class="chip ${d === diaCardapio ? "on" : ""}" data-d="${d}">${diaCurto(d)}</button>`).join("")}</div>
+    ${REFEICOES.map(([k, ic, nome]) => { const x = l.find(y => y.dia === diaCardapio && y.refeicao === k) || {};
+      return `<div class="bloco"><div class="linha2" style="align-items:center"><h4 style="margin:0">${ic} ${nome}</h4><input data-h="${k}" placeholder="horário (ex.: 7h30)" value="${esc(x.hora || "")}" style="margin:0"></div>
+        <textarea data-i="${k}" placeholder="ex.:\nPão integral\nFrutas\nSuco de acerola">${esc(x.itens || "")}</textarea></div>`; }).join("")}
+    <button class="btn amarelo" id="cd-salvar">Salvar ${diaCurto(diaCardapio)}</button>`;
+  el.querySelectorAll(".cd-dias [data-d]").forEach(b => b.onclick = () => { diaCardapio = b.dataset.d; gCardapio(); });
+  $("#cd-salvar").onclick = async () => { try { for (const [k] of REFEICOES) await rpc("ger_salvar_cardapio", { p_token: sessao.token, p_dia: diaCardapio, p_refeicao: k,
+      p_hora: el.querySelector(`[data-h="${k}"]`).value, p_itens: el.querySelector(`[data-i="${k}"]`).value }); toast("Cardápio salvo ✔"); } catch (e) { toast(e.message); } };
+}
 async function carregarAgenda(silencioso){
   const raiz = $("#aba-c-agenda");
   if (!$("#ag-seg")) {
-    raiz.innerHTML = seg("ag-seg", [["programacao","Agenda"],["concurso","Reconeclicado"],["radio","Rádio"],["scrap","Scrapbook"],["memorias","Memórias"]], subAg) + `<div id="ag-c"></div>`;
+    raiz.innerHTML = seg("ag-seg", [["programacao","Cronograma"],["cardapio","Cardápio"],["concurso","Reconeclicado"],["radio","Rádio"],["scrap","Scrapbook"],["memorias","Memórias"]], subAg) + `<div id="ag-c"></div>`;
     ligarSeg("ag-seg", k => { subAg = k; $$("#ag-seg button").forEach(b => b.classList.toggle("on", b.dataset.k === k)); $("#ag-c").innerHTML = ""; carregarAgenda(); });
   }
   if (subAg === "radio") { if (!silencioso) window.radioCliente("#ag-c"); return; }
   if (subAg === "scrap") { if (!silencioso) window.scrapbook("#ag-c"); return; }
   if (subAg === "memorias") { if (!silencioso) window.memorias("#ag-c", false); return; }
   if (subAg === "concurso") { if (!silencioso) window.reconeclicado("#ag-c"); return; }
+  if (subAg === "cardapio") { if (!silencioso) verCardapio($("#ag-c")); return; }
   try { cacheAgenda = await rpc("programacao", { p_token: sessao.token }); desenharAgenda(); }
   catch (e) { if (!cacheAgenda.length) $("#ag-c").innerHTML = vazio(esc(e.message)); }
 }
@@ -177,19 +210,40 @@ function carregarFe(silencioso){
   ({ meditacao: feMeditacao, oracao: feOracao, diario: feDiario, amigo: () => window.amigoOracao("#fe-c") })[subFe]();
 }
 async function feMeditacao(alvo){
-  const C = typeof alvo === "string" ? $(alvo) : (alvo || C);
-  try {
-    const l = await rpc("meditacoes", { p_token: sessao.token });
-    if (!l.length) { C.innerHTML = vazio("A meditação do dia é liberada pela manhã. Volte daqui a pouco!") + `<div id="fe-videos"></div>`; window.videosMeditacao && videosMeditacao(C.querySelector("#fe-videos")); return; }
-    const [hoje, ...antes] = l;
-    const card = (m, grande) => `<div class="bloco" ${grande ? 'style="background:var(--cafe);color:#fff;border:0"' : ""}>
-      <span class="etq ${grande?"am":""}">${diaChave(Date.now()) === m.dia ? "Meditação de hoje" : diaNome(m.dia)}</span>
-      <h4 style="margin-top:10px;font-size:${grande?"22px":"17px"}">${esc(m.referencia)}</h4>
-      ${m.texto_biblico ? `<p style="font-style:italic;border-left:3px solid var(--mostarda);padding-left:12px;margin-top:10px;color:${grande?"#F3E9DC":"var(--marrom)"}">${esc(m.texto_biblico)}</p>` : ""}
-      ${m.reflexao ? `<p style="margin-top:12px;color:${grande?"#fff":"var(--cafe)"};white-space:pre-wrap">${esc(m.reflexao)}</p>` : ""}</div>`;
-    C.innerHTML = card(hoje, true) + `<div id="fe-videos"></div>` + (antes.length ? `<h2>Dias anteriores</h2>` + antes.map(m => card(m, false)).join("") : "");
-    window.videosMeditacao && videosMeditacao(C.querySelector("#fe-videos"));
-  } catch (e) { C.innerHTML = vazio(esc(e.message)); }
+  const C = typeof alvo === "string" ? $(alvo) : (alvo || $("#fe-c"));
+  if (!C) return;
+  let d; try { d = await rpc("devocionais", { p_token: sessao.token }); } catch (e) { C.innerHTML = vazio(esc(e.message)); return; }
+  const prep = d.itens.filter(m => m.serie === "preparo"), ret = d.itens.filter(m => m.serie === "retiro");
+  const hojeRet = ret.find(m => m.dia === d.hoje && m.aberta);
+  const destaque = hojeRet || prep.find(m => !m.lida) || ret.filter(m => m.aberta).pop() || prep[prep.length - 1];
+  const lidasP = prep.filter(m => m.lida).length;
+  const DIAS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+  const dataTxt = s => { const [a, m, dd] = s.split("-").map(Number); const dt = new Date(a, m - 1, dd); return `${String(dd).padStart(2, "0")}/${String(m).padStart(2, "0")} · ${DIAS[dt.getDay()]}`; };
+  const item = (m, n) => m.aberta
+    ? `<button class="md-item ${m.lida ? "lida" : ""}" data-md="${m.id}"><span class="md-n">${m.lida ? "✓" : n}</span><span class="md-tx"><b>${esc(m.titulo)}</b><small>${esc(m.referencia || "")}${m.serie === "retiro" ? " · " + dataTxt(m.dia) : ""}</small></span><span class="md-seta">›</span></button>`
+    : `<div class="md-item trancada"><span class="md-n">🔒</span><span class="md-tx"><b>Dia ${n} do retiro</b><small>abre ${dataTxt(m.dia)} às ${m.liberar_em}</small></span></div>`;
+  C.innerHTML = (destaque ? `<div class="md-hero">
+      <span class="etq am">${hojeRet ? "Meditação de hoje" : destaque.lida ? "Releia" : destaque.serie === "preparo" ? "Preparação · " + destaque.ordem + " de " + prep.length : "Meditação"}</span>
+      <h3>${esc(destaque.titulo)}</h3><p class="md-ref">${esc(destaque.referencia || "")}</p>
+      ${destaque.texto_biblico ? `<p class="md-vers">“${esc(destaque.texto_biblico)}”</p>` : ""}
+      <button class="btn amarelo" data-md="${destaque.id}">Ler meditação</button></div>` : "")
+    + `<div id="fe-videos"></div>`
+    + `<h2>Semana de preparação <small class="md-prog">${lidasP}/${prep.length}</small></h2><div class="md-barra"><i style="width:${prep.length ? Math.round(100 * lidasP / prep.length) : 0}%"></i></div>
+       <div class="md-lista">${prep.map((m, i) => item(m, i + 1)).join("")}</div>
+       <h2>No retiro · 5 a 10 de fevereiro</h2><div class="md-lista">${ret.map((m, i) => item(m, i + 1)).join("")}</div>`;
+  window.videosMeditacao && videosMeditacao(C.querySelector("#fe-videos"));
+  C.querySelectorAll("[data-md]").forEach(b => b.onclick = () => lerMeditacao(d.itens.find(m => String(m.id) === b.dataset.md), () => feMeditacao(C)));
+}
+function lerMeditacao(m, depois){
+  abrirModal(`<div class="md-ler"><span class="etq am">${m.serie === "preparo" ? "Preparação · " + m.ordem : "Retiro · dia " + m.ordem}</span>
+    <h3>${esc(m.titulo)}</h3><p class="md-ref">${esc(m.referencia || "")}</p>
+    ${m.texto_biblico ? `<blockquote>“${esc(m.texto_biblico)}”<small>${esc(m.referencia || "")} · ARC</small></blockquote>` : ""}
+    ${(m.reflexao || "").split(/\n\s*\n/).map(p => `<p>${esc(p)}</p>`).join("")}
+    ${m.pergunta ? `<div class="md-box"><b>Para pensar</b><p>${esc(m.pergunta)}</p></div>` : ""}
+    ${m.oracao ? `<div class="md-box ora"><b>🙏 Oração</b><p>${esc(m.oracao)}</p></div>` : ""}</div>
+    ${m.lida ? `<p style="text-align:center;color:var(--cinza);font-size:13px">Você já meditou nesta ✓</p>` : `<button class="btn amarelo" id="md-ok">Meditei ✓</button>`}
+    <button class="btn claro" onclick="fecharModal()">Fechar</button>`);
+  if ($("#md-ok")) $("#md-ok").onclick = async () => { try { await rpc("devocional_lida", { p_token: sessao.token, p_id: m.id }); fecharModal(); toast("Que Deus fale com você hoje 🙏"); depois && depois(); } catch (e) { toast(e.message); } };
 }
 const STATUS = { pendente: ["etq am", "Aguardando aprovação"], aprovado: ["etq ve", "✓ Cumprido"], recusado: ["etq ca", "Não aprovado · tente de novo"] };
 async function feDesafios(){
@@ -455,7 +509,8 @@ window.irParaNotificacao = function(n){
 /* ============================== GERENTE ============================== */
 let subR = null, telaoAberto = null;
 const CARDS_R = [
-  ["programacao", IC.agenda, "Programação e check-in", "Horários e QR das atividades"],
+  ["programacao", IC.agenda, "Cronograma e check-in", "Horários e QR das atividades"],
+  ["cardapio", SVG('<path d="M4 3v8a3 3 0 0 0 3 3v7M7 3v6M10 3v8a3 3 0 0 1-3 3"/><path d="M17 21V3c-2.5 1.5-3.5 4-3.5 7.5S15 14 17 14"/>'), "Cardápio", "Refeições de cada dia"],
   ["meditacoes", IC.livro, "Meditações", "Texto do dia"],
   ["videos", SVG('<rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9.5l5 2.5-5 2.5z"/>'), "Vídeos para meditar", "Pastores e convidados"],
   ["gincana", IC.trofeu, "Gincana", "Provas e pontos das equipes"],
@@ -481,7 +536,7 @@ const CARDS_R = [
   ["backup", SVG('<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/>'), "Backup / planilha", "Baixar tudo em CSV"]
 ];
 const CATEGORIAS = [
-  ["Programação", "Agenda, check-in, meditações e vídeos", ["programacao","meditacoes","videos"]],
+  ["Programação", "Cronograma, check-in, cardápio, meditações e vídeos", ["programacao","cardapio","meditacoes","videos"]],
   ["Gincana e jogos", "Pontos, jogos, telão, sorteio, desafios, quiz e enquetes", ["gincana","jogos","placar","sorteio","desafios","quiz","enquetes"]],
   ["Comunidade, rádio e leilão", "Mural, rádio, Reconeclicado, memórias e leilão", ["oracao","radio","concurso","memorias","leilao"]],
   ["Liberar para os clientes", "Ranking, retrospectiva e amigo de oração", ["ranking","retro","amigos"]],
@@ -514,7 +569,7 @@ window.abrirRetiro = function(sub){
   el.innerHTML = `<button class="voltar" id="r-voltar">${SETA_VOLTAR}<span>Voltar</span></button><h2 style="margin-top:4px">${t[2]}</h2><div id="r-c"><div class="vazio">Carregando…</div></div>`;
   $("#r-voltar").onclick = () => abrirRetiro();
   window.scrollTo(0, 0);
-  ({ programacao: gProgramacao, desafios: gDesafios, meditacoes: gMeditacoes, quiz: gQuiz, enquetes: gEnquetes,
+  ({ programacao: gProgramacao, cardapio: gCardapio, desafios: gDesafios, meditacoes: gMeditacoes, quiz: gQuiz, enquetes: gEnquetes,
      leilao: gLeilao, oracao: gOracao, placar: gPlacar, gincana: () => window.gGincana(), sorteio: () => window.gSorteio(), radio: () => window.estudioRadio("#r-c"), videos: () => window.gVideos("#r-c"), memorias: () => window.memorias("#r-c", true), concurso: () => window.gConcurso("#r-c"), jogos: () => window.gJogos("#r-c"), amigos: () => window.gAmigos("#r-c") })[subR]();
 };
 
@@ -597,7 +652,7 @@ async function gProgramacao(){
     abrirTelao(`<span class="etq am" style="font-size:16px;padding:6px 14px">CHECK-IN · ${agTxt(a.checkin_valor)}</span>
       <h1 style="margin-top:14px">${esc(a.titulo)}</h1><p style="font-size:clamp(16px,2.2vw,24px);color:#E9DCCF;margin:0">${hm(a.inicio)}${a.local ? " · " + esc(a.local) : ""}</p>
       <div class="qr-caixa" style="margin:22px auto">${qrSvg("AGAPIX-CHECKIN:" + a.codigo)}</div>
-      <p style="font-size:clamp(15px,2vw,22px);color:#E9DCCF">Abra o Banco Ágape → Agenda → Escanear QR de check-in</p>`); });
+      <p style="font-size:clamp(15px,2vw,22px);color:#E9DCCF">Abra o Banco Ágape → Retiro → Cronograma → Escanear QR de check-in</p>`); });
   $$("#r-c [data-pr]").forEach(b => b.onclick = async () => { const a = l.find(x => x.id == b.dataset.pr);
     try { const r = await rpc("ger_presencas", { p_token: sessao.token, p_atividade: a.id });
       abrirModal(`<h3>${esc(a.titulo)}</h3><p><b>${r.presentes.length}</b> presentes · <b>${r.ausentes.length}</b> ainda não fizeram check-in</p>
@@ -684,26 +739,32 @@ function formDesafio(d){
 
 /* ---------- Meditações ---------- */
 async function gMeditacoes(){
-  const l = await rpc("ger_meditacoes", { p_token: sessao.token });
-  $("#r-c").innerHTML = `<button class="btn amarelo" id="md-novo">+ Meditação</button>` + (l.length ? l.map(m => `<div class="bloco">
-      <div style="display:flex;justify-content:space-between;gap:8px"><span class="etq ${m.liberada?"ve":""}">${diaNome(m.dia)} · ${m.liberada ? "liberada" : "libera às " + m.liberar_em}</span>
-      <button class="mini cl" data-ed="${m.dia}">Editar</button></div>
-      <h4 style="margin-top:8px">${esc(m.referencia)}</h4>${m.texto_biblico ? `<p style="font-style:italic">${esc(m.texto_biblico)}</p>` : ""}</div>`).join("")
-    : vazio("Cadastre a meditação de cada dia do retiro. Ela aparece para todos no horário que você escolher."));
+  const l = await rpc("ger_devocionais", { p_token: sessao.token });
+  const bloco = (titulo, itens) => `<h2>${titulo}</h2>` + (itens.length ? itens.map(m => `<div class="bloco">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="etq ${m.serie === "preparo" ? "ve" : ""}">${m.serie === "preparo" ? "Preparação " + m.ordem + " · disponível já" : diaNome(m.dia) + " · " + m.hora}</span>
+      <button class="mini cl" data-ed="${m.id}">Editar</button></div>
+      <h4 style="margin-top:8px">${esc(m.titulo)}</h4><p style="font-size:13px;color:var(--cinza)">${esc(m.referencia || "")} · ${m.leitores} pessoa(s) já meditaram</p></div>`).join("") : vazio("Nada aqui ainda."));
+  $("#r-c").innerHTML = `<button class="btn amarelo" id="md-novo">+ Meditação</button>
+    <p style="font-size:13px;margin:8px 2px">A <b>preparação</b> fica disponível desde já. As do <b>retiro</b> abrem no dia e no horário escolhidos.</p>`
+    + bloco("Semana de preparação", l.filter(m => m.serie === "preparo")) + bloco("No retiro", l.filter(m => m.serie === "retiro"));
   $("#md-novo").onclick = () => formMeditacao();
-  $$("#r-c [data-ed]").forEach(b => b.onclick = () => formMeditacao(l.find(m => m.dia === b.dataset.ed)));
+  $$("#r-c [data-ed]").forEach(b => b.onclick = () => formMeditacao(l.find(m => String(m.id) === b.dataset.ed)));
 }
 function formMeditacao(m){
   abrirModal(`<h3>${m ? "Editar meditação" : "Nova meditação"}</h3>
-    <div class="linha2"><div><label>Dia</label><input id="fm-d" type="date" value="${m ? m.dia : isoLocal(Date.now()).data}" ${m ? "disabled" : ""}></div>
-    <div><label>Libera às</label><input id="fm-h" type="time" value="${m ? m.liberar_em : "06:00"}"></div></div>
+    <div class="linha2"><div><label>Série</label><select id="fm-s"><option value="preparo" ${m && m.serie === "preparo" ? "selected" : ""}>Preparação</option><option value="retiro" ${!m || m.serie === "retiro" ? "selected" : ""}>No retiro</option></select></div>
+    <div><label>Ordem</label><input id="fm-o" type="number" min="1" value="${m ? m.ordem : ""}"></div></div>
+    <div class="linha2"><div><label>Dia (retiro)</label><input id="fm-d" type="date" value="${m && m.dia || "2027-02-05"}"></div>
+    <div><label>Abre às</label><input id="fm-h" type="time" value="${m ? m.hora : "06:00"}"></div></div>
+    <label>Título</label><input id="fm-ti" maxlength="80" value="${esc(m?.titulo||"")}">
     <label>Referência bíblica</label><input id="fm-r" maxlength="60" value="${esc(m?.referencia||"")}" placeholder="ex.: João 15:5">
     <label>Texto bíblico</label><textarea id="fm-t" maxlength="1500">${esc(m?.texto_biblico||"")}</textarea>
-    <label>Reflexão</label><textarea id="fm-x" maxlength="3000" style="min-height:150px">${esc(m?.reflexao||"")}</textarea>
-    ${m ? '<button class="link" id="fm-del" style="margin-top:10px">Excluir</button>' : ""}
+    <label>Reflexão</label><textarea id="fm-x" maxlength="4000" style="min-height:180px">${esc(m?.reflexao||"")}</textarea>
+    <label>Para pensar</label><input id="fm-p" maxlength="200" value="${esc(m?.pergunta||"")}">
+    <label>Oração</label><textarea id="fm-or" maxlength="600">${esc(m?.oracao||"")}</textarea>
     ${rodape("fm-ok", "Salvar")}`);
-  $("#fm-ok").onclick = salvarCom("ger_salvar_meditacao", () => ({ p_dia: val("#fm-d"), p_referencia: val("#fm-r"), p_texto: val("#fm-t"), p_reflexao: val("#fm-x"), p_liberar_em: val("#fm-h") }), "Meditação salva");
-  if (m) $("#fm-del").onclick = () => confirmar("Excluir meditação?", diaNome(m.dia), () => rpc("ger_excluir_meditacao", { p_token: sessao.token, p_dia: m.dia }));
+  $("#fm-ok").onclick = salvarCom("ger_salvar_devocional", () => ({ p_id: m ? m.id : null, p_serie: val("#fm-s"), p_ordem: Number(val("#fm-o")) || null, p_dia: val("#fm-d") || null, p_hora: val("#fm-h"),
+    p_titulo: val("#fm-ti"), p_referencia: val("#fm-r"), p_texto: val("#fm-t"), p_reflexao: val("#fm-x"), p_pergunta: val("#fm-p"), p_oracao: val("#fm-or") }), "Meditação salva");
 }
 
 /* ---------- Quiz ---------- */

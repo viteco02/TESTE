@@ -201,7 +201,7 @@ const TUTO = [
   ["Bem-vindo ao Banco Ágape!", "Aqui você guarda seus Agapix (α$), a moeda do retiro. Participe das atividades para ganhar.", '<rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20M6 15h4"/>'],
   ["Receber e cobrar", "Toque em Meu cartão e vire para mostrar seu QR Code. Em Cobrar, você gera um QR já com o valor.", '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h7v-4"/>'],
   ["Transferir", "Em Transferir, escaneie o QR de outra pessoa ou digite o número da conta. Todo envio gera um comprovante.", '<path d="M4.5 10.5V9a3 3 0 0 1 3-3H19"/><path d="M15.5 2.5L19.5 6l-4 3.5"/><path d="M19.5 13.5V15a3 3 0 0 1-3 3H5"/><path d="M8.5 14.5L4.5 18l4 3.5"/>'],
-  ["Check-in e muito mais", "Na Agenda, escaneie o QR das atividades. Em Espiritual e Jogos tem desafios, quiz, enquetes e medalhas!", '<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M8 15l2.5 2.5L16 12"/>']
+  ["Check-in e muito mais", "Em Retiro › Cronograma, escaneie o QR das atividades. Em Espiritual e Jogos tem desafios, quiz, enquetes e medalhas!", '<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M8 15l2.5 2.5L16 12"/>']
 ];
 window.abrirTutorial = function(i = 0){
   const [t, d, ic] = TUTO[i], ult = i === TUTO.length - 1;

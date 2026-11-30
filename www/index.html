@@ -416,7 +416,7 @@ textarea:focus{border-color:var(--mostarda)}
   <nav class="abas" id="abas-c"><div class="in">
     <button class="ativa" data-aba="banco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20h18"/></svg>Banco</button>
     <button data-aba="agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M7.5 14h3M13.5 14h3M7.5 17.5h3"/></svg>Retiro</button>
-    <button data-aba="fe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 8h10"/></svg>Espiritual</button>
+    <button data-aba="fe"><svg viewBox="0 0 256 256" fill="currentColor" stroke="none"><path d="M235.32,180l-36.24-36.25L162.62,28.7A20,20,0,0,0,128,26.66,20,20,0,0,0,93.38,28.7L56.92,143.79,20.68,180a16,16,0,0,0,0,22.62l32.69,32.69a16,16,0,0,0,22.63,0L124.28,187a40.68,40.68,0,0,0,3.72-4.29,40.68,40.68,0,0,0,3.72,4.29L180,235.32a16,16,0,0,0,22.63,0l32.69-32.69A16,16,0,0,0,235.32,180ZM64.68,224,32,191.32l12.69-12.69,32.69,32.69ZM120,158.75a23.85,23.85,0,0,1-7,17L88.68,200,56,167.32l13.65-13.66a8,8,0,0,0,2-3.34l37-116.68a8.13,8.13,0,0,1,.18-.53A4,4,0,0,1,120,34.75Zm23,17a23.85,23.85,0,0,1-7-17v-124a4,4,0,0,1,7.15-1.83,8.13,8.13,0,0,1,.18.53l37,116.68a8,8,0,0,0,2,3.34L200,167.32,167.32,200ZM191.32,224,158.63,191.32l12.69-12.69L204,211.32Z"/></svg>Espiritual</button>
     <button data-aba="jogos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Desafios</button>
     <button data-aba="leilao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5l6 6M12 6l6 6M13.2 4.8l-6.4 6.4M17.2 8.8l-6.4 6.4M9.5 13.5L3 20"/><path d="M14 21h7"/></svg>Leilão</button>
     <button data-aba="estudio" class="so-radio hidden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>Estúdio</button>
@@ -506,14 +506,16 @@ textarea:focus{border-color:var(--mostarda)}
 
 <script>
 const IMG_SETAS = new Image(); IMG_SETAS.src = "img/setas.png";
-window.setasProntas = () => Promise.all([IMG_SETAS, IMG_REC, IMG_REC_E].map(im => im.complete && im.naturalWidth ? Promise.resolve() : new Promise(r => { im.addEventListener("load", r); im.addEventListener("error", r); setTimeout(r, 3000); })));
+window.setasProntas = () => Promise.all([IMG_SETAS, IMG_REC, IMG_REC_E, IMG_REC1, IMG_REC1_E].map(im => im.complete && im.naturalWidth ? Promise.resolve() : new Promise(r => { im.addEventListener("load", r); im.addEventListener("error", r); setTimeout(r, 3000); })));
 /* desenha as setas reais da logo dentro de uma caixa quadrada (x0, y0, lado) */
 const IMG_REC = new Image(); IMG_REC.src = "img/reconectados-texto.png";
 const IMG_REC_E = new Image(); IMG_REC_E.src = "img/reconectados-texto-escuro.png";
+const IMG_REC1 = new Image(); IMG_REC1.src = "img/reconectado-texto.png";
+const IMG_REC1_E = new Image(); IMG_REC1_E.src = "img/reconectado-texto-escuro.png";
 const _pronta = im => im.complete && im.naturalWidth ? Promise.resolve() : new Promise(r => { im.addEventListener("load", r); im.addEventListener("error", r); setTimeout(r, 3000); });
 /* "RECONECTADOS" sempre com a tipografia da logo oficial (recortada do arquivo da logo) */
 window.REC = (escuro, cls = "rec") => `<img class="${cls}" src="img/reconectados-texto${escuro ? "-escuro" : ""}.png" alt="Reconectados">`;
-window.pintarRec = (x, x0, yMeio, alt, escuro = false, alinhar = "center", alfa = 1) => { const im = escuro ? IMG_REC_E : IMG_REC; if (!im.naturalWidth) return 0;
+window.pintarRec = (x, x0, yMeio, alt, escuro = false, alinhar = "center", alfa = 1, singular = false) => { const im = singular ? (escuro ? IMG_REC1_E : IMG_REC1) : (escuro ? IMG_REC_E : IMG_REC); if (!im.naturalWidth) return 0;
   const w = alt * im.naturalWidth / im.naturalHeight, px = alinhar === "center" ? x0 - w / 2 : alinhar === "right" ? x0 - w : x0;
   x.save(); x.globalAlpha *= alfa; x.drawImage(im, px, yMeio - alt / 2, w, alt); x.restore(); return w; };
 /* texto + marca + texto numa linha só, centralizado em cx (usa a fonte e a cor atuais do contexto) */
@@ -1401,5 +1403,28 @@ document.addEventListener("DOMContentLoaded", () => iniciar());
 <script src="retiro.js"></script>
 <script src="extras.js"></script>
 <script src="scrap.js"></script>
+<script>
+/* Toda palavra "Reconectado(s)" que aparece no app vira o letreiro da logo oficial (versão clara ou escura conforme a cor do texto) */
+(function(){
+  const RX = /reconectados?(?![a-zà-úç])/gi, TESTE = /reconectados?(?![a-zà-úç])/i;
+  const PULAR = "script,style,textarea,input,select,option,title,svg,canvas,.sem-marca";
+  function trocar(node){
+    const t = node.nodeValue; if (!t || !TESTE.test(t)) return;
+    const p = node.parentNode; if (!p || p.nodeType !== 1 || p.closest(PULAR)) return;
+    const m = (getComputedStyle(p).color.match(/[\d.]+/g) || [0, 0, 0]).map(Number);
+    const claro = (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]) / 255 > 0.55;
+    const frag = document.createDocumentFragment(); let ult = 0;
+    t.replace(RX, (w, off) => { frag.append(t.slice(ult, off)); const im = document.createElement("img"); im.className = "rec"; im.alt = w;
+      im.src = `img/reconectado${/s$/i.test(w) ? "s" : ""}-texto${claro ? "" : "-escuro"}.png`; frag.append(im); ult = off + w.length; return w; });
+    frag.append(t.slice(ult)); p.replaceChild(frag, node);
+  }
+  function varrer(raiz){ if (raiz.nodeType === 3) return trocar(raiz); if (raiz.nodeType !== 1 || raiz.closest && raiz.closest(PULAR)) return;
+    const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT); const l = []; while (w.nextNode()) l.push(w.currentNode); l.forEach(trocar); }
+  function iniciar(){ varrer(document.body);
+    new MutationObserver(ms => ms.forEach(m => { if (m.type === "characterData") trocar(m.target); else m.addedNodes.forEach(varrer); }))
+      .observe(document.body, { childList: true, subtree: true, characterData: true }); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar); else iniciar();
+})();
+</script>
 </body>
 </html>
