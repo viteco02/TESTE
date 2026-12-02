@@ -145,3 +145,5 @@ main{min-width:0;max-width:100%}
 .egrid.fit .nm small{overflow:hidden;text-overflow:ellipsis}
 .tabs{flex-wrap:wrap}
 .dica{font-size:11px;color:var(--mute);margin:-2px 0 8px;display:flex;align-items:center;gap:4px}
+
+.como{margin:-2px 0 12px}.como summary{cursor:pointer;font-size:13px;color:var(--gold);font-weight:600;list-style:none}.como summary::-webkit-details-marker{display:none}.como summary::before{content:"▸ "}.como[open] summary::before{content:"▾ "}

@@ -79,7 +79,9 @@ async function carregar(){
   if(["cp","ccg","esc","admin"].includes(perfilAtual())){const{data:rm}=await sb.from("remocoes").select("*").order("created_at",{ascending:false}).limit(200);S.remocoes=rm||[]}
  }finally{S.carregando=false}
 }
-const perfilAtual=()=>S.me&&S.me.status==="ativo"?S.me.perfil:null;
+const COMO_OPC=["admin","gm","cp","ccg","esc","he","ron","arm"];
+const comoLer=()=>{try{const v=localStorage.getItem("gmsl_como");return COMO_OPC.includes(v)?v:null}catch(e){return null}};
+const perfilAtual=()=>S.me&&S.me.status==="ativo"?(S.me.perfil==="admin"&&comoLer()?comoLer():S.me.perfil):null;
 const eGestor=()=>["cp","ccg","admin"].includes(perfilAtual());
 
 /* ---------- escala ---------- */
@@ -171,6 +173,7 @@ V.login=()=>`<main style="padding-bottom:30px">
  <form id="flogin"><div class="field"><label for="mat">Matrícula</label><input id="mat" inputmode="numeric" autocomplete="username" required placeholder="00000-0"></div>
  <div class="field"><label for="pw">Senha</label><input id="pw" type="password" autocomplete="current-password" required></div>
  <label class="row small" style="cursor:pointer;margin:-4px 0 14px;gap:10px"><input type="checkbox" id="lg-manter" ${(()=>{try{return localStorage.getItem("gmsl_manter")!=="0"}catch(e){return true}})()?"checked":""} style="width:22px;min-height:22px;box-shadow:none;accent-color:#e6c429;flex:none"><span><b style="color:#fff">Continuar conectado</b><span class="muted" style="display:block">Não pede a senha toda vez que abrir o app. Desmarque em celular compartilhado.</span></span></label>
+ <details class="como"><summary>Conta do Comando? Escolha o perfil de entrada</summary><div class="field" style="margin-top:8px"><select id="lg-como" aria-label="Entrar como">${COMO_OPC.map(k=>`<option value="${k}" ${(comoLer()||"admin")===k?"selected":""}>${PERFIL_NOME[k]}</option>`).join("")}</select></div><p class="muted" style="margin:0 0 12px;font-size:12px">Só vale para contas do Comando/Subcomando. As demais entram no perfil liberado pela Coordenação.</p></details>
  <div id="lerr"></div><button class="btn gold block">Entrar <span class="ms">login</span></button></form>
  <button class="link" style="display:block;margin:14px auto 0;font-size:13px" data-a="recIniciar">Esqueceu a senha?</button>
  <button class="cadcta" data-a="novoCad"><span class="ic"><span class="ms">person_add</span></span><span style="flex:1"><b style="color:#fff">Primeiro acesso? Solicite seu cadastro</b><div class="muted">Dados, foto 3x4 e selfie. A Coordenação valida e libera o acesso.</div></span><span class="ms">chevron_right</span></button>
@@ -318,6 +321,7 @@ V.perfil=()=>{const me=S.me,p=perfilAtual();
  <div class="lbl">Dados funcionais</div><div class="card low"><div class="kv"><div style="grid-column:1/-1"><span>Nome completo</span><b>${esc(me.nomeC)}</b></div><div><span>Patente</span><b>${esc(patTxt(me))}</b></div>${habTxt(me)?`<div><span>Habilitação</span><b>${habTxt(me)}</b></div>`:""}<div><span>Admissão</span><b>${d10(me.adm)}</b></div><div><span>Lotação</span><b>${esc(me.posto)}</b></div><div><span>Turno</span><b>${esc(me.turno||"—")}</b></div></div></div>
  <div class="lbl">Contato</div><div class="card low"><div class="kv"><div><span>Celular</span><b>${esc(me.tel||"—")}</b></div><div><span>E-mail</span><b style="overflow-wrap:anywhere">${esc(me.email||"—")}</b></div></div><button class="btn sm ghost" style="margin-top:12px" data-a="editContato"><span class="ms">edit</span>Editar contato</button></div>
  <p class="muted">Dados funcionais errados: procure a Coordenação.</p>
+ ${S.me.perfil==="admin"?`<div class="lbl">Acessar como</div><div class="card low"><p class="muted" style="margin:0 0 10px">Sua conta do Comando pode usar o app em qualquer perfil, sempre com o seu nome.</p><div class="chips">${COMO_OPC.map(k=>`<button class="tag ${p===k?"gold":""}" style="border:0;cursor:pointer;padding:8px 12px" data-a="usarComo" data-k="${k}">${PERFIL_NOME[k]}</button>`).join("")}</div></div>`:""}
  <button class="btn ghost block" data-a="trocarSenha"><span class="ms">key</span>Trocar senha</button>
  <button class="btn ghost block" style="margin-top:8px" data-a="sair"><span class="ms">logout</span>Sair</button>`)};
 V.breve=()=>shell(`<div style="text-align:center;padding-top:40px"><span class="ms" style="font-size:64px;color:var(--gold);width:auto;height:auto">construction</span><h2>Módulo na próxima versão</h2><p class="sub">As telas de ${PERFIL_NOME[perfilAtual()]} entram na segunda versão do piloto.</p></div>`);
@@ -547,6 +551,7 @@ const A={
  x:()=>{closeSheet();if(S.tela==="escnova")render()},
  atualizar:async()=>{await carregar().catch(()=>toast("Sem conexão."));route();render()},
  sair:async()=>{await sb.auth.signOut();location.reload()},
+ usarComo:async e=>{const k=e.dataset.k;if(!S.me||S.me.perfil!=="admin"||!COMO_OPC.includes(k))return;try{localStorage.setItem("gmsl_como",k)}catch(x){}S.tela="carregando";render();try{await carregar()}catch(x){}S.tela=HOME[k]||"inicio";if(window.X_BACK)S.xPilha=[];render();toast("Agora você está como "+PERFIL_NOME[k]+".")},
  irLogin:()=>{S.tela="login";render()},
  novoCad:()=>{S.cad=S.cad||cadNovo();S.tela="cadastro";render();scrollTo(0,0)},
  cadSair:()=>{S.tela="login";render()},
@@ -714,6 +719,7 @@ document.addEventListener("submit",async ev=>{ev.preventDefault();const f=ev.tar
  if(id==="flogin")return busy(btn,async()=>{const m=document.getElementById("mat").value.trim(),p=document.getElementById("pw").value;
   const{data,error}=await sb.auth.signInWithPassword({email:emailDe(m),password:p});if(error){errBox("lerr",[/invalid/i.test(error.message)?"Matrícula ou senha incorretas.":"Não foi possível entrar. Verifique a conexão."]);return}
   try{const k=document.getElementById("lg-manter"),manter=!k||k.checked;localStorage.setItem("gmsl_manter",manter?"1":"0");if(manter)localStorage.removeItem("gmsl_temp");else localStorage.setItem("gmsl_temp","1");sessionStorage.setItem("gmsl_viva","1")}catch(e){}
+  try{const c=document.getElementById("lg-como");if(c)localStorage.setItem("gmsl_como",c.value)}catch(e){}
   S.uid=data.user.id;S.tela="carregando";render();try{await carregar()}catch(e){toast("Erro ao carregar os dados.")}route();render()});
  if(id==="fmem"){const x=S.escEd,gid=document.getElementById("mm-id").value,m={funcao:document.getElementById("mm1").value,desde:document.getElementById("mm2").value,ate:document.getElementById("mm3").value};if(m.funcao||m.desde||m.ate)x.meta[gid]=m;else delete x.meta[gid];closeSheet();render();return}
  if(id==="fferiado")return busy(btn,async()=>{const d=document.getElementById("fe1").value,n=document.getElementById("fe2").value.trim();if(!d||!n)return toast("Informe data e nome.");const{error}=await sb.from("feriados").upsert({data:d,nome:n});if(error)return toast(esc(msgErro(error)));await carregar();render();toast("Feriado salvo.")});
