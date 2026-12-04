@@ -51,6 +51,28 @@ css.textContent = `
 html.noite .rd-st{background:#3D3028;color:#F3E9DC}html.noite .rd-st.no_ar{background:#2E7D4F;color:#fff}
 .rd-player{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;margin:10px 0}
 .rd-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.rd-capa{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;padding:0;border-radius:14px;overflow:hidden;background:#000;margin-top:10px;cursor:pointer}
+.rd-capa img{width:100%;height:100%;object-fit:cover;display:block;opacity:.88}
+.rd-capa i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:var(--mostarda);color:#2F1D14;font-style:normal;font-size:28px;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.45);padding-left:4px}
+.rd-capa em{position:absolute;left:8px;top:8px;font-style:normal;font-size:11px;font-weight:900;background:rgba(0,0,0,.6);color:#fff;padding:4px 8px;border-radius:20px}
+.rd-titmus{margin-top:8px}.rd-titmus b{display:block;font-size:15.5px}.rd-titmus small{color:var(--cinza)}
+.rd-tocando{outline:3px solid var(--mostarda);outline-offset:2px}
+.rd-colar{display:flex;gap:8px}.rd-colar input{flex:1;min-width:0}.rd-colar button{flex:none;margin:0;width:auto;padding:0 14px;border-radius:12px;border:2px solid var(--linha);background:var(--creme);font-weight:800;color:inherit;cursor:pointer}
+html.noite .rd-colar button{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.15)}
+.rd-prev{display:flex;gap:10px;align-items:center;margin-top:10px;padding:8px;border-radius:12px;background:rgba(245,194,63,.15)}
+.rd-prev img{width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;flex:none}.rd-prev b{display:block;font-size:14px}.rd-prev small{display:block;font-size:12.5px;margin-top:2px}
+.rd-prev.aviso{background:rgba(227,107,74,.16)}
+#rd-dock{position:fixed;left:8px;right:8px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:120;background:#2F1D14;color:#fff;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.5);padding:10px;display:grid;grid-template-columns:132px 1fr;gap:6px 10px;align-items:center;max-width:620px;margin:0 auto;border:1px solid rgba(245,194,63,.35)}
+#rd-dock .dk-vid{grid-row:1/3;position:relative;width:132px;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000}
+#rd-dock .dk-vid iframe,#rd-dock .dk-vid>div{position:absolute;inset:0;width:100%;height:100%;border:0}
+#rd-dock.grande{grid-template-columns:1fr}#rd-dock.grande .dk-vid{grid-row:auto;width:100%}
+#rd-dock .dk-info{min-width:0}#rd-dock small{font-size:10.5px;font-weight:900;letter-spacing:1px;color:var(--mostarda)}
+#rd-dock b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rd-dock span{display:block;font-size:12px;color:#D9CBBE;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rd-dock .dk-bts{display:flex;gap:6px}#rd-dock .dk-bts button{flex:1;height:40px;border:0;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-size:17px;font-weight:800;cursor:pointer}
+#rd-dock .dk-bts button.am{background:var(--mostarda);color:#2F1D14}
+#rd-dock .dk-erro{grid-column:1/-1;font-size:13px;background:rgba(227,107,74,.25);border-radius:10px;padding:8px}
+body.dk-on{padding-bottom:150px}
+#rd-dock .dk-erro button{margin-top:6px;width:100%;height:36px;border:0;border-radius:10px;background:var(--mostarda);color:#2F1D14;font-weight:800}
 `;
 document.head.appendChild(css);
 
@@ -929,6 +951,40 @@ function linkInfo(u){
 }
 window.linkInfo = linkInfo;
 function abrirLink(u){ try { window.open(u, "_blank"); } catch (e) { location.href = u; } }
+/* link colado: tira texto extra, mostra a capa e busca o nome da música */
+const limparLink = v => { const m = String(v || "").match(/https?:\/\/\S+/i); return m ? m[0].replace(/[).,;!?]+$/, "") : String(v || "").trim(); };
+async function ytDados(url){
+  const tenta = async u => { const r = await fetch(u); if (r.status === 401 || r.status === 403) return { bloqueado: true };
+    if (!r.ok) throw new Error(); const j = await r.json(); if (j.error) { if (/401|403|embed/i.test(j.error)) return { bloqueado: true }; throw new Error(); }
+    return { titulo: j.title, canal: j.author_name }; };
+  try { return await tenta("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent(url)); } catch (e) {}
+  try { return await tenta("https://noembed.com/embed?url=" + encodeURIComponent(url)); } catch (e) {}
+  return null;
+}
+window._ytDados = ytDados;
+function ligarLinkMusica(){
+  const inp = $("#rd-link"), prev = $("#rd-prev"), mus = $("#rd-mus"); let t = null, ultimo = "", autoNome = "";
+  const ver = async () => {
+    const v = limparLink(inp.value); if (v === ultimo) return; ultimo = v;
+    if (!v) { prev.innerHTML = ""; return; }
+    const li = linkInfo(v);
+    if (!li || li.tipo !== "YouTube") { prev.innerHTML = /^https?:/i.test(v) ? `<div class="rd-prev aviso"><div><b>Link do ${li ? li.tipo : "navegador"}</b><small>O estúdio vai precisar abrir em outro app. Para tocar direto no estúdio, mande um link do <b>YouTube</b>.</small></div></div>` : ""; return; }
+    prev.innerHTML = `<div class="rd-prev"><img src="${li.thumb}" alt=""><div><b>Link do YouTube ✓</b><small id="rd-pn">Buscando o nome da música…</small></div></div>`;
+    const d = await ytDados(v); if (limparLink(inp.value) !== v) return;
+    const pn = $("#rd-pn"); if (!pn) return;
+    if (d && d.bloqueado) { prev.firstElementChild.classList.add("aviso");
+      pn.innerHTML = "⚠️ O dono desse vídeo não deixa ele tocar fora do YouTube. Procure outra versão (com letra, ao vivo…) para tocar direto no estúdio."; return; }
+    if (d && d.titulo) { pn.innerHTML = `<b style="font-size:13.5px">${esc(d.titulo)}</b>${d.canal ? esc(d.canal) : ""} · pronto para tocar 🎧`;
+      if (!mus.value.trim() || mus.value === autoNome) { autoNome = d.titulo.slice(0, 120); mus.value = autoNome; } }
+    else pn.textContent = "Pronto para tocar no estúdio 🎧";
+  };
+  inp.addEventListener("input", () => { clearTimeout(t); t = setTimeout(ver, 350); });
+  inp.addEventListener("blur", () => { inp.value = limparLink(inp.value); ver(); });
+  $("#rd-cola").onclick = async () => {
+    try { const txt = await navigator.clipboard.readText(); if (!txt) throw new Error(); inp.value = limparLink(txt); ver(); }
+    catch (e) { inp.focus(); toast("Toque e segure no campo e escolha Colar."); }
+  };
+}
 window.radioCliente = async function(alvo){
   const el = typeof alvo === "string" ? $(alvo) : alvo;
   let modo = window._rdModo || "recado";
@@ -942,15 +998,18 @@ window.radioCliente = async function(alvo){
       <label>Seu recado</label><textarea id="rd-txt" rows="4" maxlength="400" placeholder="Escreve aqui o recado que vai ser lido na rádio…"></textarea>
       <label class="lembrar"><input type="checkbox" id="rd-anon"><span class="chave"></span>Enviar sem me identificar</label>
       <div id="t-erro" class="erro hidden"></div><button class="btn amarelo" id="rd-env">Mandar pra rádio</button>` : `
-      <label>Qual música?</label><input id="rd-mus" maxlength="120" placeholder="nome da música – artista">
-      <label>Link da música (YouTube, Spotify…)</label><input id="rd-link" inputmode="url" maxlength="500" placeholder="cole o link aqui: https://…">
-      <p style="font-size:12.5px;margin:6px 2px 0">Cole o link da versão que você quer ouvir. O radialista só toca no link e ela aparece.</p>
+      <label>Link da música no YouTube</label><div class="rd-colar"><input id="rd-link" inputmode="url" maxlength="500" placeholder="cole o link: https://youtu.be/…"><button type="button" id="rd-cola">📋 Colar</button></div>
+      <p style="font-size:12.5px;margin:6px 2px 0">No YouTube, toque em <b>Compartilhar › Copiar link</b> e cole aqui. A música chega no estúdio pronta: é só apertar play.</p>
+      <div id="rd-prev"></div>
+      <label>Qual música?</label><input id="rd-mus" maxlength="120" placeholder="nome da música – artista (preenche sozinho com o link)">
       <label>Dedicatória (opcional)</label><input id="rd-txt" maxlength="200" placeholder="ex.: pra galera do quarto 3!">
       <label>Para quem? (opcional)</label><input id="rd-para" maxlength="60" placeholder="ex.: Equipe Verde">
       <label class="lembrar"><input type="checkbox" id="rd-anon"><span class="chave"></span>Pedir sem me identificar</label>
       <div id="t-erro" class="erro hidden"></div><button class="btn amarelo" id="rd-env">Pedir música</button>`;
+    if (modo === "musica") ligarLinkMusica();
     $("#rd-env").onclick = async () => {
       const b = $("#rd-env"), e = $("#t-erro"); e.classList.add("hidden"); b.disabled = true;
+      if (modo === "musica") { const lk = $("#rd-link"); lk.value = limparLink(lk.value); }
       try {
         await rpc("radio_enviar", { p_token: sessao.token, p_tipo: modo, p_texto: $("#rd-txt").value, p_para: $("#rd-para").value,
           p_musica: modo === "musica" ? $("#rd-mus").value : null, p_link: modo === "musica" ? $("#rd-link").value : null, p_anonimo: $("#rd-anon").checked });
@@ -970,6 +1029,81 @@ window.radioCliente = async function(alvo){
   ligarSeg("rd-seg", k => { modo = window._rdModo = k; form(); });
   form(); meus();
 };
+
+/* ---------- Player do estúdio: toca o YouTube dentro do app, em fila ---------- */
+let ytApi = null;
+function carregarYT(){
+  if (window.YT && YT.Player) return Promise.resolve(YT);
+  if (ytApi) return ytApi;
+  ytApi = new Promise((res, rej) => {
+    const ant = window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady = () => { if (ant) ant(); res(YT); };
+    const sc = document.createElement("script"); sc.src = "https://www.youtube.com/iframe_api";
+    sc.onerror = () => { ytApi = null; rej(new Error("Sem internet para carregar o YouTube.")); }; document.head.appendChild(sc);
+  });
+  return ytApi;
+}
+const telaAcesa = on => { try { const C = window.Capacitor, A = C && C.isNativePlatform && C.isNativePlatform() && C.Plugins.AlertaOracao; if (A && A.telaAcesa) A.telaAcesa({ ligada: !!on }); } catch (e) {} };
+const Toca = { fila: [], atual: null, player: null, marcado: null, aoMudar: null };
+window._toca = Toca;
+function dockFechar(){ try { Toca.player && Toca.player.destroy(); } catch (e) {} Toca.player = null; Toca.atual = null; Toca.fila = [];
+  const d = $("#rd-dock"); if (d) d.remove(); document.body.classList.remove("dk-on"); telaAcesa(false); if (Toca.aoMudar) Toca.aoMudar(); }
+function dockMontar(){
+  let d = $("#rd-dock"); if (d) return d;
+  d = document.createElement("div"); d.id = "rd-dock";
+  d.innerHTML = `<div class="dk-vid"><div id="dk-yt"></div></div>
+    <div class="dk-info"><small>🎧 TOCANDO AGORA</small><b id="dk-tit"></b><span id="dk-sub"></span></div>
+    <div class="dk-bts"><button id="dk-pp" class="am" aria-label="Pausar">⏸</button><button id="dk-prox" aria-label="Próxima">⏭</button><button id="dk-tam" aria-label="Tela maior">⤢</button><button id="dk-x" aria-label="Parar">✕</button></div>`;
+  document.body.appendChild(d); document.body.classList.add("dk-on");
+  $("#dk-pp").onclick = () => { const p = Toca.player; if (!p || !p.getPlayerState) return; p.getPlayerState() === 1 ? p.pauseVideo() : p.playVideo(); };
+  $("#dk-prox").onclick = () => tocarProxima();
+  $("#dk-tam").onclick = () => d.classList.toggle("grande");
+  $("#dk-x").onclick = dockFechar;
+  return d;
+}
+function dockTexto(p){
+  $("#dk-tit").textContent = p.musica || "Pedido de música";
+  $("#dk-sub").textContent = (p.nome && !p.anonimo ? "pedido de " + p.nome : "pedido anônimo") + (p.para ? " · para " + p.para : "") + (Toca.fila.length ? ` · ${Toca.fila.length} na fila` : "");
+  const er = $("#rd-dock .dk-erro"); if (er) er.remove();
+}
+function dockErro(p){
+  const d = $("#rd-dock"); if (!d || d.querySelector(".dk-erro")) return;
+  const e = document.createElement("div"); e.className = "dk-erro";
+  e.innerHTML = `⚠️ Esse vídeo não deixa tocar fora do YouTube.<button type="button">Abrir no app do YouTube</button>`;
+  d.appendChild(e); e.querySelector("button").onclick = () => { abrirLink(p.link); marcarTocou(p); };
+}
+async function marcarTocou(p){
+  if (Toca.marcado === p.id) return; Toca.marcado = p.id;
+  try { await rpc("radio_situacao", { p_token: sessao.token, p_id: Number(p.id), p_status: "no_ar", p_motivo: null }); } catch (e) {}
+  if (Toca.aoMudar) Toca.aoMudar();
+}
+function tocarProxima(){
+  const p = Toca.fila.shift();
+  if (!p) { try { Toca.player && Toca.player.stopVideo(); } catch (e) {} toast("Fim da fila de músicas 🎧"); return dockFechar(); }
+  tocarPedido(p, Toca.fila);
+}
+async function tocarPedido(p, resto){
+  const li = linkInfo(p.link);
+  if (!li || li.tipo !== "YouTube") return false;
+  Toca.atual = p; Toca.fila = resto || []; Toca.marcado = null;
+  dockMontar(); dockTexto(p); telaAcesa(true); $("#dk-pp").textContent = "⏳";
+  if (Toca.aoMudar) Toca.aoMudar();
+  let Y; try { Y = await carregarYT(); } catch (e) { toast(e.message); dockErro(p); return true; }
+  if (Toca.atual !== p) return true;
+  if (Toca.player && Toca.player.loadVideoById) { Toca.player.loadVideoById(li.id); return true; }
+  Toca.player = new Y.Player("dk-yt", { videoId: li.id, host: "https://www.youtube.com",
+    playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1, origin: location.origin },
+    events: {
+      onReady: ev => { try { ev.target.playVideo(); } catch (e) {} },
+      onStateChange: ev => {
+        const pp = $("#dk-pp"); if (pp) pp.textContent = ev.data === 1 ? "⏸" : "▶";
+        if (ev.data === 1 && Toca.atual) marcarTocou(Toca.atual);   // começou a tocar: quem pediu é avisado
+        if (ev.data === 0) tocarProxima();                          // acabou: vai para a próxima sozinha
+      },
+      onError: () => { if (Toca.atual) dockErro(Toca.atual); }
+    } });
+  return true;
+}
+const ordemFila = l => l.slice().sort((a, b) => (["proxima", "vai_tocar", "novo"].indexOf(a.status) - ["proxima", "vai_tocar", "novo"].indexOf(b.status)) || (new Date(a.criado_em) - new Date(b.criado_em)));
 
 /* Estúdio: radialista (login Rádio) e gerente */
 let abaEst = "recados", _estTimer = null;
@@ -1008,12 +1142,14 @@ window.estudioRadio = async function(alvo){
   };
   const cartao = p => {
     const li = linkInfo(p.link), mus = p.tipo === "musica", ativo = ["novo", "vai_tocar", "proxima"].includes(p.status);
-    return `<div class="rd-item ${p.status === "proxima" ? "rd-proxima" : ""} ${mus ? "" : "rd-rec"}" data-id="${p.id}"><div class="rd-cab"><span>${mus ? "🎵 Música" : "📻 Recado"} · ${hora(p.criado_em)}</span><span class="rd-st ${p.status}">${stTxt(p)}</span></div>
+    return `<div class="rd-item ${p.status === "proxima" ? "rd-proxima" : ""} ${mus ? "" : "rd-rec"} ${Toca.atual && Toca.atual.id === p.id ? "rd-tocando" : ""}" data-id="${p.id}"><div class="rd-cab"><span>${mus ? "🎵 Música" : "📻 Recado"} · ${hora(p.criado_em)}</span><span class="rd-st ${p.status}">${stTxt(p)}</span></div>
       <div class="rd-quem">${p.nome ? esc(p.nome) + (p.grupo ? ` <span>· ${esc(p.grupo)}</span>` : "") + (p.anonimo ? ` <span class="etq">anônimo no ar</span>` : "") : "🙈 Anônimo"}</div>
       ${p.para ? `<div class="rd-linha">para: <b>${esc(p.para)}</b></div>` : ""}
       ${p.texto ? `<div class="rd-txt ${mus ? "" : "grande"}">${esc(p.texto)}</div>` : ""}
-      ${mus ? `<div class="rd-mus">${p.link ? `<button class="rd-play" data-play="${p.id}" aria-label="Tocar">▶</button>` : `<span style="font-size:26px">🎵</span>`}
-        <div style="min-width:0"><b>${esc(p.musica || "Música pelo link")}</b><small style="color:var(--cinza)">${li ? li.tipo : "sem link — procure pelo nome"}</small></div></div>` : ""}
+      ${mus && li && li.tipo === "YouTube" ? `<button class="rd-capa" data-play="${p.id}" aria-label="Tocar"><img src="${li.thumb}" alt="" loading="lazy"><em>YouTube</em><i>▶</i></button>
+        <div class="rd-titmus"><b>${esc(p.musica || "Música pelo link")}</b><small>${Toca.atual && Toca.atual.id === p.id ? "🎧 tocando agora" : "toque na capa para tocar aqui no estúdio"}</small></div>`
+      : mus ? `<div class="rd-mus">${p.link ? `<button class="rd-play" data-play="${p.id}" aria-label="Tocar">▶</button>` : `<span style="font-size:26px">🎵</span>`}
+        <div style="min-width:0"><b>${esc(p.musica || "Música pelo link")}</b><small style="color:var(--cinza)">${li ? li.tipo + " — abre em outro app" : "sem link — procure pelo nome"}</small></div></div>` : ""}
       ${ativo ? `<div class="rd-acoes rd-4">
           ${mus ? "" : `<button class="btn amarelo" data-ler="${p.id}">🎙️ Ler agora</button>`}
           ${p.status !== "proxima" ? `<button class="btn claro" data-st="proxima" data-i="${p.id}">${mus ? "É a próxima" : "É o próximo"}</button>` : ""}
@@ -1054,7 +1190,9 @@ window.estudioRadio = async function(alvo){
     let corpo = "";
     if (abaEst === "recados") corpo = (recados.length ? `<button class="btn amarelo rd-seq" id="est-seq">🎙️ Ler todos em sequência (${recados.length})</button>` : "")
       + (recados.length ? recados.map(cartao).join("") : `<div class="vazio">Nenhum recado esperando. Quando chegar, aparece aqui na hora. 📻</div>`);
-    if (abaEst === "musicas") corpo = musicas.length ? musicas.map(cartao).join("") : `<div class="vazio">Nenhum pedido de música na fila. 🎧</div>`;
+    const tocaveis = ordemFila(musicas.filter(p => { const li = linkInfo(p.link); return li && li.tipo === "YouTube"; }));
+    if (abaEst === "musicas") corpo = (tocaveis.length ? `<button class="btn amarelo rd-seq" id="est-tocar">▶ Tocar a fila toda (${tocaveis.length})</button><p style="font-size:12.5px;margin:-4px 4px 10px;color:var(--cinza)">Uma depois da outra, sozinha. Quem pediu é avisado quando a música começa.</p>` : "")
+      + (musicas.length ? musicas.map(cartao).join("") : `<div class="vazio">Nenhum pedido de música na fila. 🎧</div>`);
     if (abaEst === "avisos") corpo = (souGerente ? `<div class="bloco"><label>Novo aviso para a rádio ler</label><textarea id="av-txt" maxlength="600" placeholder="ex.: O almoço vai atrasar 15 minutos. Equipe Azul, encontro na quadra às 15h."></textarea><button class="btn amarelo" id="av-env">Mandar para o estúdio</button></div>` : "")
       + (avPend.length ? `<button class="btn amarelo rd-seq" id="av-seq">📢 Ler avisos em sequência (${avPend.length})</button>` : "")
       + (avisos.length ? avisos.map(a => `<div class="rd-item rd-rec ${a.lido ? "rd-lido" : ""}"><div class="rd-cab"><span>📢 Aviso · ${hora(a.criado_em)}${a.autor ? " · " + esc(a.autor.split(" ")[0]) : ""}</span><span class="rd-st ${a.lido ? "no_ar" : "novo"}">${a.lido ? "Lido" : "Para ler"}</span></div>
@@ -1070,7 +1208,9 @@ window.estudioRadio = async function(alvo){
     if (abaEst === "roteiro") roteiro().then(h => { const c = $("#rt-c"); if (c) c.innerHTML = h + `<button class="btn claro" id="rt-at">Atualizar roteiro</button>`; if ($("#rt-at")) $("#rt-at").onclick = () => desenhar(); });
     $$("#est-lista [data-st]").forEach(b => b.onclick = () => marcar(b.dataset.i, b.dataset.st));
     $$("#est-lista [data-nao]").forEach(b => b.onclick = () => naoVai(b.dataset.nao, (fila.itens.find(p => String(p.id) === b.dataset.nao) || {}).tipo !== "musica"));
-    $$("#est-lista [data-play]").forEach(b => b.onclick = () => { const p = fila.itens.find(i => String(i.id) === b.dataset.play); tocar(p); });
+    $$("#est-lista [data-play]").forEach(b => b.onclick = async () => { const p = fila.itens.find(i => String(i.id) === b.dataset.play);
+      const resto = tocaveis.filter(x => x.id !== p.id); if (!(await tocarPedido(p, resto))) tocar(p); });
+    if ($("#est-tocar")) $("#est-tocar").onclick = () => tocarPedido(tocaveis[0], tocaveis.slice(1));
     $$("#est-lista [data-ler]").forEach(b => b.onclick = () => { const k = recados.findIndex(p => String(p.id) === b.dataset.ler); lerNoAr(recados.slice(k)); });
     if ($("#est-seq")) $("#est-seq").onclick = () => lerNoAr(recados);
     const avL = avPend.map(a => Object.assign({ _aviso: true }, a));
@@ -1091,6 +1231,7 @@ window.estudioRadio = async function(alvo){
     $("#rd-abrir").onclick = () => abrirLink(p.link);
     $("#rd-tocou").onclick = () => { fecharModal(); marcar(p.id, "no_ar"); };
   };
+  Toca.aoMudar = () => { if (document.body.contains(el)) desenhar(true); };
   await desenhar();
   clearInterval(_estTimer); _estTimer = setInterval(() => { if (!document.hidden && $("#modal").classList.contains("hidden")) desenhar(true); }, 8000);
 };
