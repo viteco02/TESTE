@@ -515,6 +515,7 @@ const CARDS_R = [
   ["videos", SVG('<rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9.5l5 2.5-5 2.5z"/>'), "Vídeos para meditar", "Pastores e convidados"],
   ["gincana", IC.trofeu, "Gincana", "Provas e pontos das equipes"],
   ["jogos", SVG('<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="15.5" cy="11.5" r="1"/><circle cx="17.5" cy="13.8" r="1"/>'), "Jogos 1x1 e em grupo", "Forca e jogo da memória"],
+  ["roleta", SVG('<circle cx="12" cy="13" r="8"/><path d="M12 5v16M4 13h16M6.3 7.3l11.4 11.4M17.7 7.3L6.3 18.7"/><path d="M10 2h4l-2 3z"/>'), "Roleta Ágape", "Giro grátis a cada 8 h"],
   ["placar", IC.telao, "Placar no telão", "Com QR para ver por prova"],
   ["sorteio", SVG('<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 4"/><circle cx="12" cy="12" r="1.5"/>'), "Sorteio", "Roleta de nomes"],
   ["desafios", IC.alvo, "Desafios", "Criar e analisar"],
@@ -537,7 +538,7 @@ const CARDS_R = [
 ];
 const CATEGORIAS = [
   ["Programação", "Cronograma, check-in, cardápio, meditações e vídeos", ["programacao","cardapio","meditacoes","videos"]],
-  ["Gincana e jogos", "Pontos, jogos, telão, sorteio, desafios, quiz e enquetes", ["gincana","jogos","placar","sorteio","desafios","quiz","enquetes"]],
+  ["Gincana e jogos", "Pontos, jogos, roleta, telão, sorteio, desafios, quiz e enquetes", ["gincana","jogos","roleta","placar","sorteio","desafios","quiz","enquetes"]],
   ["Comunidade, rádio e leilão", "Mural, rádio, Reconeclicado, memórias e leilão", ["oracao","radio","concurso","memorias","leilao"]],
   ["Liberar para os clientes", "Ranking, retrospectiva e amigo de oração", ["ranking","retro","amigos"]],
   ["Pessoas e banco", "Cadastro, cartões, subgerente, regras, metas e backup", ["lote","cartoes","sub","regras","metas","backup"]]
@@ -570,7 +571,7 @@ window.abrirRetiro = function(sub){
   $("#r-voltar").onclick = () => abrirRetiro();
   window.scrollTo(0, 0);
   ({ programacao: gProgramacao, cardapio: gCardapio, desafios: gDesafios, meditacoes: gMeditacoes, quiz: gQuiz, enquetes: gEnquetes,
-     leilao: gLeilao, oracao: gOracao, placar: gPlacar, gincana: () => window.gGincana(), sorteio: () => window.gSorteio(), radio: () => window.estudioRadio("#r-c"), videos: () => window.gVideos("#r-c"), memorias: () => window.memorias("#r-c", true), concurso: () => window.gConcurso("#r-c"), jogos: () => window.gJogos("#r-c"), amigos: () => window.gAmigos("#r-c") })[subR]();
+     leilao: gLeilao, oracao: gOracao, placar: gPlacar, gincana: () => window.gGincana(), sorteio: () => window.gSorteio(), radio: () => window.estudioRadio("#r-c"), videos: () => window.gVideos("#r-c"), memorias: () => window.memorias("#r-c", true), concurso: () => window.gConcurso("#r-c"), jogos: () => window.gJogos("#r-c"), roleta: () => window.gRoleta("#r-c"), amigos: () => window.gAmigos("#r-c") })[subR]();
 };
 
 /* ---------- PRA MIM: o gerente também participa do retiro ---------- */
