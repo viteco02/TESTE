@@ -5,6 +5,9 @@ import S from './semana.json';
 const ATUAL = S.atual, ANT = S.anterior, META = S.meta, ENTROU = ATUAL - ANT, FALTA = Math.max(0, META - ATUAL), FRAC = ATUAL / META;
 const pctTxt = (v: number) => v.toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1});
 
+// semana de destaque: +2 s na cena "nesta semana" para o selo e a comparação
+const DESTAQUE = !!(S as any).destaque, X = DESTAQUE ? 2.0 : 0;
+export const DUR_AZUL = 32 + X;
 const FPS = 30, W = 1920, H = 1080, DUR = 32;
 // branco predominante, azul-marinho nos detalhes (dourado só como faísca)
 const C = {bg: '#FFFFFF', paper: '#F4F7FD', navy: '#0B2257', navy2: '#163A8C', line: '#C9D5EE', gold: '#F2B51C', mute: '#6B7A99'};
@@ -77,6 +80,30 @@ const Buddy: React.FC<{T: number; x: number; y: number; s?: number; mood: number
   </g>);
 };
 
+/* DESTAQUE da semana: selo dourado "MAIS QUE DOBROU!" + raios + confete */
+const Destaque: React.FC<{T: number}> = ({T}) => {
+  const t0 = 5.05; if (T < t0 - 0.05) return null;
+  const p = pa(T, t0, 0.55, eb), fl = Math.exp(-6 * Math.max(0, T - t0)), cx = 1360, cy = 330;
+  const dobrou = ATUAL >= 2 * ANT;
+  return (<>
+    <AbsoluteFill style={{background: `radial-gradient(circle at ${cx}px ${cy}px, rgba(242,181,28,${0.35 * fl}) 0%, transparent 45%)`}} />
+    <svg width={W} height={H} style={{position: 'absolute', inset: 0}}>
+      {Array.from({length: 18}).map((_, i) => { const a = (i / 18) * Math.PI * 2 + T * 0.25; const r0 = 150, r1 = 150 + 260 * pa(T, t0, 0.8);
+        return <line key={i} x1={cx + Math.cos(a) * r0} y1={cy + Math.sin(a) * r0} x2={cx + Math.cos(a) * r1} y2={cy + Math.sin(a) * r1} stroke={i % 2 ? '#fff' : C.gold} strokeWidth={i % 2 ? 3 : 6} strokeLinecap="round" opacity={0.55 * (1 - pa(T, t0 + 0.6, 1.0))} />; })}
+      {Array.from({length: 70}).map((_, i) => { const dt = T - t0 - rand(i) * 0.35; if (dt < 0) return null;
+        const a = -Math.PI / 2 + (rand(i * 3.1) - 0.5) * 2.6, v = 600 + 700 * rand(i * 5.7);
+        const x = cx + Math.cos(a) * v * dt, y = cy + Math.sin(a) * v * dt + 900 * dt * dt; if (y > H + 40) return null;
+        const sz = 8 + 12 * rand(i * 2.3); return <rect key={i} x={x} y={y} width={sz} height={sz * 0.55} rx={2} fill={[C.gold, '#fff', '#7FA8FF'][i % 3]} transform={`rotate(${dt * 720 * (rand(i) - 0.5)} ${x} ${y})`} opacity={1 - clamp((dt - 2.4) / 0.6)} />; })}
+    </svg>
+    <div style={{position: 'absolute', left: cx - 300, top: cy - 105, width: 600, textAlign: 'center', transform: `rotate(-6deg) scale(${lerp(2.2, 1, p)})`, opacity: clamp((T - t0) * 8)}}>
+      <div style={{display: 'inline-block', padding: '18px 38px 14px', background: C.gold, borderRadius: 18, boxShadow: '0 20px 60px rgba(0,0,0,0.45), 0 0 50px rgba(242,181,28,0.6)', border: '5px solid #fff'}}>
+        <div style={{fontFamily: SANS, fontWeight: 800, fontSize: 26, letterSpacing: 8, color: C.navy}}>ESTA SEMANA</div>
+        <div style={{fontFamily: SANS, fontStyle: 'italic', fontWeight: 900, fontSize: 82, letterSpacing: -2, color: C.navy, lineHeight: 1}}>{dobrou ? 'MAIS QUE DOBROU!' : 'GRANDE SALTO!'}</div>
+      </div>
+    </div>
+  </>);
+};
+
 /* cartão de vidro */
 const Glass: React.FC<{x: number; y: number; w: number; h: number; children?: React.ReactNode; style?: React.CSSProperties}> = ({x, y, w, h, children, style}) => (
   <div style={{position: 'absolute', left: x, top: y, width: w, height: h, borderRadius: 32, background: 'linear-gradient(160deg, rgba(127,168,255,0.22), rgba(255,255,255,0.05))', backdropFilter: 'blur(24px)',
@@ -86,7 +113,8 @@ const Glass: React.FC<{x: number; y: number; w: number; h: number; children?: Re
 
 export const FachadaAzul: React.FC = () => {
   loadFonts();
-  const f = useCurrentFrame(); const T = f / FPS;
+  const f = useCurrentFrame(); const TR = f / FPS;
+  const T = TR < 6.0 ? TR : Math.max(6.0, TR - X);   // linha do tempo original (cena 2 fica parada em 6.0 durante o destaque)
   const s1 = win(T, 0.1, 2.7, 0.3, 0.35);
   const bud = win(T, 2.7, 13.6, 0.5, 0.4);
   const budX = T < 6.4 ? 960 : lerp(960, 1450, pa(T, 6.3, 0.8, eio));
@@ -115,7 +143,7 @@ export const FachadaAzul: React.FC = () => {
       </AbsoluteFill>}
 
       {/* 2 · o lançamento: render em tela cheia */}
-      {T > 2.6 && T < 6.6 && (() => { const k = win(T, 2.65, 6.6, 0.05, 0.35); const z = lerp(1.18, 1.05, pa(T, 2.7, 4.0, eio));
+      {TR > 2.6 && TR < 6.6 + X && (() => { const T = TR; const k = win(T, 2.65, 6.6 + X, 0.05, 0.35); const z = lerp(1.18, 1.05, pa(T, 2.7, 4.0 + X, eio));
         return (<AbsoluteFill style={{opacity: k}}>
           <Img src={staticFile('images/fachada.jpg')} style={{position: 'absolute', width: W, height: H, objectFit: 'cover', transform: `scale(${z}) translateX(${(1 - pa(T, 2.7, 4.0, eio)) * 30}px)`}} />
           <AbsoluteFill style={{background: 'linear-gradient(90deg, rgba(6,26,58,0.97) 0%, rgba(6,26,58,0.9) 36%, rgba(6,26,58,0.2) 64%, transparent 78%)'}} />
@@ -125,7 +153,10 @@ export const FachadaAzul: React.FC = () => {
               return <div key={i} style={{overflow: 'hidden', marginTop: i ? 0 : 22}}><div style={{transform: `translateY(${(1 - p) * 110}%)`, fontFamily: big ? NUM : SANS, fontWeight: big ? 400 : 900, fontSize: big ? 150 : 84, lineHeight: big ? 1.05 : 1.02, letterSpacing: big ? 0 : -3, fontVariantNumeric: 'tabular-nums',
                 color: big ? C.gold : '#fff', textShadow: big ? '0 0 40px rgba(242,181,28,0.45)' : '0 0 30px rgba(127,168,255,0.5)'}}>{l}</div></div>; })}
             <div style={{width: 120 * pa(T, 4.2, 0.6, eio), height: 8, borderRadius: 4, background: C.gold, marginTop: 26}} />
+            {DESTAQUE && <div style={{marginTop: 26, opacity: pa(T, 5.75, 0.5), transform: `translateY(${(1 - pa(T, 5.75, 0.5)) * 18}px)`, fontFamily: SANS, fontWeight: 700, fontSize: 46, color: '#DCE7FF'}}>
+              de <span style={{fontFamily: NUM, fontWeight: 400, color: '#fff'}}>{brl(ANT)}</span> para <span style={{fontFamily: NUM, fontWeight: 400, color: C.gold}}>{brl(ATUAL)}</span> em uma semana</div>}
           </div>
+          {DESTAQUE && <Destaque T={T} />}
         </AbsoluteFill>); })()}
 
       {/* 3/4 · antes e depois: régua deslizante */}
@@ -185,6 +216,9 @@ export const FachadaAzul: React.FC = () => {
                 <text x={mx} y={my + 48} textAnchor="middle" fontFamily="Montserrat" fontWeight={800} fontSize={20} fill="#AFC3EA">semana passada</text>
                 <text x={mx} y={my + 74} textAnchor="middle" fontFamily="Anton" fontSize={26} fill="#fff">{brl(ANT)}</text></g>; })()}
             {grow > 0 && <circle cx={ex} cy={ey} r={13} fill="#fff" stroke="#7FA8FF" strokeWidth={5} style={{filter: "drop-shadow(0 0 12px #fff)"}} />}
+            {DESTAQUE && grow > 0.98 && (() => { const q = pa(T, 21.0, 0.5, eb); return <g opacity={clamp(q * 1.5)} transform={`translate(${ex - 150},${ey + 78}) scale(${lerp(0.6, 1, q)})`} style={{transformOrigin: `${ex}px ${ey}px`}}>
+              <rect x={-120} y={-34} width={270} height={60} rx={30} fill={C.gold} style={{filter: 'drop-shadow(0 0 18px rgba(242,181,28,0.7))'}} />
+              <text x={15} y={6} textAnchor="middle" fontFamily="Montserrat" fontWeight={800} fontSize={26} fill={C.navy}>+{brl(ENTROU, 0)} EM 7 DIAS</text></g>; })()}
             {grow > 0 && [0, 1].map((i) => { const r = ((T * 0.8 + i / 2) % 1); return <circle key={i} cx={ex} cy={ey} r={13 + r * 50} fill="none" stroke="#fff" strokeWidth={2} opacity={1 - r} />; })}
           </svg>
           <div style={{position: 'absolute', left: gx + 44, top: gy + 34}}>
@@ -238,7 +272,7 @@ export const FachadaAzul: React.FC = () => {
 
       {[2.7, 6.45, 13.6, 16.95, 23.5, 27.0].map((t) => <Swipe key={t} T={T} t={t} />)}
       <Grain f={f} />
-      <AbsoluteFill style={{background: '#030B22', opacity: pa(T, DUR - 0.6, 0.6)}} />
+      <AbsoluteFill style={{background: '#030B22', opacity: pa(TR, DUR + X - 0.6, 0.6)}} />
     </AbsoluteFill>
   );
 };
