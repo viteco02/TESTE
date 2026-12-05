@@ -379,7 +379,37 @@ html.noite .hub-i{background:rgba(255,255,255,.05);border-color:rgba(255,255,255
 .hub-cab small{display:block;font-size:11.5px;color:var(--cinza);font-weight:700;text-transform:uppercase;letter-spacing:.8px}.hub-cab b{display:block;font-size:19px;font-family:var(--fonte-apoio);font-weight:400}
 .hub-volta{width:40px;height:40px;border-radius:12px;border:1px solid var(--linha);background:var(--creme);font-size:26px;line-height:1;color:inherit;cursor:pointer;flex:none}
 html.noite .hub-volta{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
-.hub-cab .hub-ic{width:36px;height:36px;font-size:19px}
+.hub-cab .hub-ic{width:36px;height:36px;font-size:19px}.hub-ic.r-ic svg{width:20px;height:20px}
+
+.pg-tit{margin:8px 2px 12px}.pg-tit b{display:block;font-family:var(--fonte-apoio);font-weight:400;font-size:28px}.pg-tit small{display:block;color:var(--cinza);font-size:14px;margin-top:2px}
+.pg-passo{position:relative;display:block;margin-bottom:12px;padding:14px;border-radius:20px;background:var(--creme);border:1px solid var(--linha);box-shadow:var(--sombra)}
+html.noite .pg-passo{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.1)}
+.pg-n{position:absolute;left:14px;top:14px;width:30px;height:30px;border-radius:50%;background:var(--cafe);color:var(--mostarda);display:grid;place-items:center;font-family:var(--fonte-apoio);font-size:17px}
+.pg-corpo{flex:1;min-width:0}.pg-corpo h4{margin:0 0 12px;padding-left:40px;min-height:30px;display:flex;align-items:center;font-size:16.5px;font-weight:800}.pg-corpo>input,.pg-corpo select{margin-top:0}
+.pg-modo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pg-modo button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:12px;border-radius:16px;border:2px solid var(--linha);background:#fff;font:inherit;color:inherit;text-align:left;cursor:pointer}
+html.noite .pg-modo button{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12)}
+.pg-modo b{font-size:15.5px;font-weight:800}.pg-modo small{font-size:12px;color:var(--cinza)}
+.pg-ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:22px;font-weight:900;color:#fff}.pg-ic.mais{background:#2E7D4F}.pg-ic.menos{background:#C8402E}
+.pg-modo button[data-modo=enviar].on{border-color:#2E7D4F;background:rgba(46,125,79,.1)}.pg-modo button[data-modo=retirar].on{border-color:#C8402E;background:rgba(200,64,46,.1)}
+.pg-atalhos{margin-top:10px}.pg-atalhos>small{display:block;font-size:11.5px;font-weight:800;color:var(--cinza);text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px}
+.pg-atalhos .valores{margin:0 0 8px;display:flex;flex-wrap:wrap;gap:6px}.pg-atalhos .chip{width:auto;margin:0}.pg-atalhos select{margin:0}
+#g-contsel.tem{color:#2E7D4F;font-weight:800}
+.pg-pessoas{max-height:46vh;overflow:auto;margin-top:6px;border-radius:14px}
+.pg-pessoas .pessoa{gap:10px}.pg-pessoas .pessoa .ini{flex:none}.pg-sal{text-align:right;font-weight:800;font-size:14px}.pg-sal small{display:block;font-size:10.5px;color:var(--cinza);font-weight:700}
+.pg-pessoas .pessoa .ck{order:9;margin-left:4px}
+.pg-valor{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--linha);border-radius:16px;padding:4px 14px}
+html.noite .pg-valor{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12)}
+.pg-valor .ag{font-size:26px;font-weight:900}.pg-valor input{border:0!important;background:none!important;font-family:var(--fonte-apoio);font-size:40px;padding:6px 0;margin:0;box-shadow:none!important;width:100%;color:inherit}
+.pg-rap{margin-top:8px}.pg-rap .chip{min-width:52px;font-weight:800}
+#g-foto-box .foto-anexo{margin-top:10px}
+.pg-resumo{position:sticky;bottom:calc(74px + env(safe-area-inset-bottom));z-index:6;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px;margin-top:6px;border-radius:20px;background:var(--cafe);color:#fff;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.pg-res-t{flex:1;min-width:0}.pg-res-t small{display:block;font-size:12.5px;color:#E9DCCF}.pg-res-t b{display:block;font-family:var(--fonte-apoio);font-weight:400;font-size:24px;color:var(--mostarda)}
+.pg-resumo .btn{width:auto;margin:0;padding:12px 18px;opacity:.55}.pg-resumo.pronto .btn{opacity:1}.pg-resumo.ret.pronto .btn{background:#C8402E!important;color:#fff!important}
+.pg-resumo.ret .pg-res-t b{color:#FF9A8A}
+.pg-conf{border-radius:18px;padding:16px;text-align:center;background:rgba(46,125,79,.12);color:#2E7D4F}.pg-conf.ret{background:rgba(200,64,46,.12);color:#C8402E}
+.pg-conf small{display:block;font-weight:900;letter-spacing:1px;font-size:12px}.pg-conf b{display:block;font-family:var(--fonte-apoio);font-weight:400;font-size:42px;margin:2px 0}.pg-conf span{font-weight:700;color:var(--cafe)}
+html.noite .pg-conf span{color:#F3E9DC}
 </style>
 </head>
 <body>
@@ -467,34 +497,43 @@ html.noite .hub-volta{background:rgba(255,255,255,.06);border-color:rgba(255,255
     <button class="icone-btn" id="g-atualizar" aria-label="Atualizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div>
   </div></header>
 
-  <!-- aba enviar -->
+  <!-- aba enviar (Pagar) -->
   <div class="wrap" id="aba-enviar">
-    <div class="alterna" id="g-modo">
-      <button type="button" class="on" data-modo="enviar">+ Enviar Agapix</button>
-      <button type="button" data-modo="retirar">− Retirar Agapix</button>
-    </div>
-    <label for="g-valor">Valor (α$ — Agapix)</label>
-    <input id="g-valor" type="number" inputmode="numeric" min="1" step="1" placeholder="0">
-    <div class="valores" id="g-rapidos"></div>
-    <label for="g-desc" id="g-desc-rot">Motivo</label>
-    <input id="g-desc" maxlength="120" placeholder="ex.: Gincana da manhã, pontualidade…">
-    <div class="valores" id="g-motivos"></div>
-    <div id="g-foto-box" class="hidden">
-      <label>Foto (opcional)</label>
-      <label class="foto-anexo" id="g-foto-lbl"><input type="file" accept="image/*" id="g-foto" class="hidden"><span id="g-foto-txt">Anexar foto da justificativa</span></label>
-    </div>
-    <h2 style="margin-top:22px">Para quem?</h2>
-    <select id="g-checkin"><option value="">Selecionar quem fez check-in em…</option></select>
-    <input id="g-busca" placeholder="Buscar por nome, usuário ou nº da conta" style="margin-top:10px">
-    <div class="valores" id="g-grupos"></div>
-    <div class="barra-sel"><span id="g-contsel">Nenhuma pessoa escolhida</span>
-      <span><button class="link" id="g-todos" type="button">Todos</button><button class="link" id="g-limpar" type="button">Limpar</button></span></div>
-    <div class="lista" id="g-pessoas"></div>
-    <button class="btn amarelo" id="g-enviar" type="button" style="position:sticky;bottom:78px">Revisar e confirmar</button>
+    <div class="pg-tit"><b>Pagar Agapix</b><small>Siga os 4 passos. Nada sai da conta de ninguém antes de você confirmar.</small></div>
+
+    <div class="pg-passo"><span class="pg-n">1</span><div class="pg-corpo"><h4>O que você quer fazer?</h4>
+      <div class="pg-modo" id="g-modo">
+        <button type="button" class="on" data-modo="enviar"><span class="pg-ic mais">+</span><b>Dar Agapix</b><small>Prêmio, presença, gincana</small></button>
+        <button type="button" data-modo="retirar"><span class="pg-ic menos">−</span><b>Tirar Agapix</b><small>Leilão, lojinha, correção</small></button>
+      </div></div></div>
+
+    <div class="pg-passo"><span class="pg-n">2</span><div class="pg-corpo"><h4>Para quem?</h4>
+      <input id="g-busca" placeholder="🔍 Buscar por nome, usuário ou nº da conta">
+      <div class="pg-atalhos"><small>Escolher rápido</small>
+        <div class="valores" id="g-grupos"></div>
+        <select id="g-checkin"><option value="">✅ Quem fez check-in em…</option></select></div>
+      <div class="barra-sel"><span id="g-contsel">Nenhuma pessoa escolhida</span>
+        <span><button class="link" id="g-todos" type="button">Marcar todos</button><button class="link" id="g-limpar" type="button">Limpar</button></span></div>
+      <div class="lista pg-pessoas" id="g-pessoas"></div></div></div>
+
+    <div class="pg-passo"><span class="pg-n">3</span><div class="pg-corpo"><h4>Quanto para cada pessoa?</h4>
+      <div class="pg-valor"><span class="ag"><i>α</i>$</span><input id="g-valor" type="number" inputmode="numeric" min="1" step="1" placeholder="0" aria-label="Valor em Agapix"></div>
+      <div class="valores pg-rap" id="g-rapidos"></div></div></div>
+
+    <div class="pg-passo"><span class="pg-n">4</span><div class="pg-corpo"><h4 id="g-desc-rot">Motivo</h4>
+      <input id="g-desc" maxlength="120" placeholder="ex.: Gincana da manhã, pontualidade…">
+      <div class="valores" id="g-motivos"></div>
+      <div id="g-foto-box" class="hidden">
+        <label class="foto-anexo" id="g-foto-lbl"><input type="file" accept="image/*" id="g-foto" class="hidden"><span id="g-foto-txt">📷 Anexar foto da justificativa (opcional)</span></label>
+      </div></div></div>
+
+    <div class="pg-resumo" id="g-resumo"><div class="pg-res-t"><small id="g-res1">Escolha as pessoas e o valor</small><b id="g-res2">α$ 0</b></div>
+      <button class="btn amarelo" id="g-enviar" type="button">Revisar ›</button></div>
   </div>
 
   <!-- aba clientes -->
   <div class="wrap hidden" id="aba-clientes">
+    <div class="pg-tit"><b>Pessoas</b><small>Cadastre quem vai ao retiro e veja o saldo de cada um. Toque numa pessoa para ver detalhes, pagar ou trocar o PIN.</small></div>
     <div class="resumo">
       <div><small>Clientes</small><b id="g-qtd"><i class="roda escura"></i></b></div>
       <div><small>Em circulação</small><b><span class="ag"><i>α</i>$</span> <span id="g-total"><i class="roda escura"></i></span></b></div>
@@ -507,6 +546,7 @@ html.noite .hub-volta{background:rgba(255,255,255,.06);border-color:rgba(255,255
 
   <!-- aba controle (extrato + painel da economia) -->
   <div class="wrap hidden" id="aba-extrato">
+    <div class="pg-tit"><b>Histórico</b><small>Para onde foi cada Agapix: quanto entrou, quanto saiu e quem movimentou. Toque nos números para ver detalhes.</small></div>
     <div id="g-painel"><div class="vazio">Carregando painel…</div></div>
     <h2>Todas as movimentações</h2>
     <div class="lista" id="g-extrato"><div class="vazio">Carregando…</div></div>
@@ -520,6 +560,7 @@ html.noite .hub-volta{background:rgba(255,255,255,.06);border-color:rgba(255,255
 
   <!-- aba conta -->
   <div class="wrap hidden" id="aba-conta">
+    <div class="pg-tit"><b>Minha conta</b><small>Seu acesso, seu PIN e a aparência do app.</small></div>
     <div class="cartao-papel" style="margin-top:6px">
       <div style="font-size:13px;color:var(--marrom2);font-weight:700">CONECTADO COMO</div>
       <div style="font-size:20px;font-weight:800;margin-top:4px" id="g-eu">—</div>
@@ -1184,6 +1225,7 @@ $$("#g-modo button").forEach(b => b.addEventListener("click", () => {
   $("#g-desc-rot").textContent = ret ? "Justificativa (obrigatória)" : "Motivo";
   $("#g-desc").placeholder = ret ? "ex.: Arrematou a camiseta no leilão" : "ex.: Gincana da manhã, pontualidade…";
   $("#g-foto-box").classList.toggle("hidden", !ret);
+  $("#aba-enviar").classList.toggle("pg-ret", ret); motivosPag(); resumoPag();
 }));
 $("#g-foto").addEventListener("change", async e => {
   const f = e.target.files[0]; if (!f) return;
@@ -1195,7 +1237,7 @@ $("#g-foto").addEventListener("change", async e => {
     $("#g-foto-txt").textContent = "Foto anexada · toque para trocar";
   } catch (x) { toast("Não consegui abrir essa foto."); }
 });
-function limparFotoPag(){ fotoPag = null; $("#g-foto").value = ""; $("#g-foto-lbl").style.backgroundImage = ""; $("#g-foto-lbl").classList.remove("com-foto"); $("#g-foto-txt").textContent = "Anexar foto da justificativa"; }
+function limparFotoPag(){ fotoPag = null; $("#g-foto").value = ""; $("#g-foto-lbl").style.backgroundImage = ""; $("#g-foto-lbl").classList.remove("com-foto"); $("#g-foto-txt").textContent = "📷 Anexar foto da justificativa (opcional)"; }
 async function carregarAtividadesCheckin(){
   try {
     const l = await rpc("programacao", { p_token: sessao.token });
@@ -1224,19 +1266,26 @@ $("#g-checkin").addEventListener("change", e => {
 // valores rápidos
 [5,10,20,50,100].forEach(v => {
   const c = document.createElement("button"); c.type="button"; c.className = "chip"; c.textContent = v;
-  c.onclick = () => { $("#g-valor").value = v; $$("#g-rapidos .chip").forEach(x=>x.classList.toggle("on", x===c)); };
+  c.onclick = () => { $("#g-valor").value = v; $$("#g-rapidos .chip").forEach(x=>x.classList.toggle("on", x===c)); resumoPag(); };
   $("#g-rapidos").appendChild(c);
 });
-["Gincana","Pontualidade","Participação","Leilão"].forEach(m => {
-  const c = document.createElement("button"); c.type="button"; c.className="chip"; c.textContent=m;
-  c.onclick = () => { $("#g-desc").value = m; if (m === "Leilão") $$("#g-modo button")[1].click(); };
-  $("#g-motivos").appendChild(c);
-});
-$("#g-valor").addEventListener("input", () => $$("#g-rapidos .chip").forEach(x=>x.classList.toggle("on", x.textContent === $("#g-valor").value)));
+function motivosPag(){
+  const l = modo === "retirar" ? ["Leilão", "Lojinha", "Correção de valor", "Multa combinada"] : ["Gincana", "Pontualidade", "Participação", "Desafio cumprido", "Check-in"];
+  $("#g-motivos").innerHTML = ""; l.forEach(m => { const c = document.createElement("button"); c.type = "button"; c.className = "chip"; c.textContent = m;
+    c.onclick = () => { $("#g-desc").value = m; $$("#g-motivos .chip").forEach(x => x.classList.toggle("on", x === c)); }; $("#g-motivos").appendChild(c); });
+}
+motivosPag();
+function resumoPag(){
+  const n = selecionados.size, v = parseInt($("#g-valor").value, 10) || 0, ret = modo === "retirar";
+  $("#g-res1").textContent = !n ? "Escolha as pessoas (passo 2)" : !v ? `${n} ${n === 1 ? "pessoa" : "pessoas"} · falta o valor (passo 3)` : `${ret ? "Tirar" : "Dar"} α$ ${v} × ${n} ${n === 1 ? "pessoa" : "pessoas"}`;
+  $("#g-res2").textContent = (ret ? "− " : "+ ") + "α$ " + (v * n);
+  $("#g-resumo").classList.toggle("pronto", !!(n && v)); $("#g-resumo").classList.toggle("ret", ret);
+}
+$("#g-valor").addEventListener("input", () => { $$("#g-rapidos .chip").forEach(x=>x.classList.toggle("on", x.textContent === $("#g-valor").value)); resumoPag(); });
 
 function desenharGrupos(){
   const grupos = [...new Set(clientesAtivos().map(c => c.grupo).filter(Boolean))].sort();
-  $("#g-grupos").innerHTML = grupos.map(g => `<button type="button" class="chip ${grupoFiltro===g?"on":""}" data-g="${esc(g)}">${esc(g)}</button>`).join("");
+  $("#g-grupos").innerHTML = grupos.map(g => `<button type="button" class="chip ${grupoFiltro===g?"on":""}" data-g="${esc(g)}">👥 ${esc(g)}</button>`).join("");
   $$("#g-grupos .chip").forEach(b => b.onclick = () => { grupoFiltro = grupoFiltro === b.dataset.g ? null : b.dataset.g; desenharGrupos(); desenharPessoas(); });
 }
 function visiveis(){
@@ -1246,10 +1295,10 @@ function desenharPessoas(){
   const lista = visiveis();
   $("#g-pessoas").innerHTML = lista.length ? lista.map(c => `
     <div class="pessoa ${selecionados.has(c.id)?"sel":""}" data-id="${c.id}">
-      <div class="ck"></div><div class="ini">${esc(iniciais(c.nome))}</div>
+      <div class="ini">${esc(iniciais(c.nome))}</div>
       <div class="meio" style="flex:1;min-width:0"><div class="t1" style="font-weight:700">${esc(c.nome)}</div>
       <div class="t2" style="font-size:12.5px;color:var(--cinza)">nº ${String(c.numero).padStart(4,"0")}${c.grupo?" · "+esc(c.grupo):""}</div></div>
-      <div style="font-weight:800">${fmt(c.saldo)}</div></div>`).join("")
+      <div class="pg-sal"><small>saldo</small>${fmt(c.saldo)}</div><div class="ck"></div></div>`).join("")
     : `<div class="vazio">${clientesAtivos().length ? "Ninguém encontrado." : "Nenhum cliente ainda. Cadastre na aba Pessoas."}</div>`;
   $$("#g-pessoas .pessoa").forEach(p => p.onclick = () => {
     const id = p.dataset.id; selecionados.has(id) ? selecionados.delete(id) : selecionados.add(id);
@@ -1259,7 +1308,8 @@ function desenharPessoas(){
 }
 function contarSel(){
   const n = selecionados.size;
-  $("#g-contsel").textContent = n === 0 ? "Nenhuma pessoa escolhida" : n === 1 ? "1 pessoa escolhida" : `${n} pessoas escolhidas`;
+  $("#g-contsel").textContent = n === 0 ? "Nenhuma pessoa escolhida" : n === 1 ? "✓ 1 pessoa escolhida" : `✓ ${n} pessoas escolhidas`;
+  $("#g-contsel").classList.toggle("tem", n > 0); if ($("#g-resumo")) resumoPag();
 }
 $("#g-busca").addEventListener("input", desenharPessoas);
 $("#g-todos").addEventListener("click", () => { visiveis().forEach(c => selecionados.add(c.id)); desenharPessoas(); });
@@ -1273,13 +1323,12 @@ $("#g-enviar").addEventListener("click", () => {
   const desc = $("#g-desc").value.trim();
   const ret = modo === "retirar";
   if (ret && !desc) { $("#g-desc").focus(); return toast("Escreva a justificativa da retirada."); }
-  abrirModal(`<h3>${ret ? "Retirar" : "Enviar"} ${ag(valor)}</h3>
-    <p>${ret ? "De" : "Para"} <b>${pessoas.length}</b> ${pessoas.length===1?"pessoa":"pessoas"} · total ${ag(valor*pessoas.length)}</p>
-    ${desc ? `<p>${ret ? "Justificativa" : "Motivo"}: <b>${esc(desc)}</b></p>` : ""}
+  abrirModal(`<div class="pg-conf ${ret ? "ret" : ""}"><small>${ret ? "Você vai TIRAR" : "Você vai DAR"}</small><b>${ag(valor)}</b><span>${ret ? "de" : "para"} ${pessoas.length} ${pessoas.length===1?"pessoa":"pessoas"} · total ${ag(valor*pessoas.length)}</span></div>
+    ${desc ? `<p style="margin:10px 2px 0">${ret ? "Justificativa" : "Motivo"}: <b>${esc(desc)}</b></p>` : `<p style="margin:10px 2px 0;color:var(--cinza)">Sem motivo informado.</p>`}
     ${ret && fotoPag ? `<img src="${fotoPag}" alt="Foto da justificativa" style="width:100%;max-height:180px;object-fit:cover;border-radius:12px;margin-top:6px">` : ""}
     <div class="lista" style="margin:12px 0;max-height:34vh;overflow:auto">${pessoas.map(p => `<div class="item" style="padding:9px 12px"><div class="meio"><div class="t1">${esc(p.nome)}</div></div><div class="val">${fmt(p.saldo)} → ${fmt(p.saldo + (ret?-valor:valor))}</div></div>`).join("")}</div>
     <div id="m-erro" class="erro hidden"></div>
-    <button class="btn ${ret?"":"amarelo"}" id="m-ok">Confirmar</button>
+    <button class="btn ${ret?"":"amarelo"}" id="m-ok">${ret ? "Confirmar retirada" : "Confirmar pagamento"}</button>
     <button class="btn claro" onclick="fecharModal()">Cancelar</button>`);
   $("#m-ok").onclick = async () => {
     const b = $("#m-ok"); b.disabled = true; b.textContent = "Processando…";
@@ -1291,7 +1340,7 @@ $("#g-enviar").addEventListener("click", () => {
       catch (e) { if (!e.offline) throw e; filaPagamentos.adicionar(args, `${ret ? "Retirar" : "Pagar"} ${agTxt(valor)} · ${pessoas.length} pessoa(s)`); r = { pessoas: pessoas.length, pendente: true }; }
       if (r.pendente) { fecharModal(); toast("Sem internet: o pagamento ficou na fila e vai sozinho quando o sinal voltar."); }
       else depoisDoPagamento(r, ret, valor, desc);
-      selecionados.clear(); $("#g-valor").value = ""; $("#g-desc").value = ""; $$("#g-rapidos .chip").forEach(x=>x.classList.remove("on")); limparFotoPag();
+      selecionados.clear(); $("#g-valor").value = ""; $("#g-desc").value = ""; $$("#g-rapidos .chip,#g-motivos .chip").forEach(x=>x.classList.remove("on")); limparFotoPag(); resumoPag();
       carregarGerente();
     } catch (e) { $("#m-erro").textContent = e.message; $("#m-erro").classList.remove("hidden"); b.disabled = false; b.textContent = "Confirmar"; }
   };
@@ -1402,7 +1451,7 @@ function desenharPainel(e){
   const kpi = (rot, v, sub, cor) => `<div class="kpi"><small>${rot}</small><b style="${cor ? "color:" + cor : ""}">${v}</b>${sub ? `<span>${sub}</span>` : ""}</div>`;
   const orig = Object.entries(e.por_origem || {}).sort((a, b) => b[1] - a[1]), maxO = Math.max(1, ...orig.map(o => o[1]));
   const dia = d => { const [y, m, dd] = d.split("-").map(Number); return new Date(y, m - 1, dd).toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" }).replace(".", ""); };
-  $("#g-painel").innerHTML = `<h2 style="margin-top:6px">Histórico e economia</h2>
+  $("#g-painel").innerHTML = `<h2 style="margin-top:6px">Resumo da economia</h2>
     <div class="kpis">
       ${kpi("Em circulação", agTxt(e.circulacao), `${e.com_saldo} de ${e.clientes} clientes com saldo`)}
       ${kpi("Injetado no total", "+ " + agTxt(e.injetado), "tudo que entrou na economia", "var(--verde)")}

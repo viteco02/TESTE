@@ -625,7 +625,7 @@ window.abrirRetiro = function(sub){
       const lig = k === "ranking" ? cfgCache && cfgCache.ranking_publico : k === "retro" ? cfgCache && cfgCache.retrospectiva_liberada : null;
       const s = lig === null ? s0 : (lig ? '<span class="etq ve">● LIGADO</span>' : '<span class="etq">○ DESLIGADO</span>');
       return `<button class="card-r" data-r="${k}">${ic}<b>${t}</b><small>${s}</small>${k === "desafios" ? '<span class="badge hidden" id="r-pend"></span>' : ""}</button>`; };
-    el.innerHTML = `<h2 style="margin-top:6px">Gerenciar o retiro</h2>` + CATEGORIAS.map(([t, d, itens], i) => `
+    el.innerHTML = `<div class="pg-tit"><b>Retiro</b><small>Tudo o que você controla no retiro, separado por assunto. Toque num assunto para ver as opções.</small></div>` + CATEGORIAS.map(([t, d, itens], i) => `
       <div class="categoria ${i === catAberta ? "aberta" : ""}" data-cat="${i}">
         <button class="cat-topo" type="button"><span><b>${t}</b><small>${d}</small></span><i class="cat-seta">${SETA_VOLTAR}</i></button>
         <div class="cat-corpo"><div class="cards-retiro">${itens.map(card).join("")}</div></div></div>`).join("");
@@ -637,7 +637,7 @@ window.abrirRetiro = function(sub){
     return;
   }
   const t = CARDS_R.find(c => c[0] === subR);
-  el.innerHTML = `<button class="voltar" id="r-voltar">${SETA_VOLTAR}<span>Voltar</span></button><h2 style="margin-top:4px">${t[2]}</h2><div id="r-c"><div class="vazio">Carregando…</div></div>`;
+  el.innerHTML = `<div class="hub-cab"><button class="hub-volta" id="r-voltar" type="button" aria-label="Voltar">‹</button><span class="hub-ic r-ic">${t[1]}</span><div><small>Retiro</small><b>${t[2]}</b></div></div><div id="r-c"><div class="vazio">Carregando…</div></div>`;
   $("#r-voltar").onclick = () => abrirRetiro();
   window.scrollTo(0, 0);
   ({ programacao: gProgramacao, cardapio: gCardapio, desafios: gDesafios, meditacoes: gMeditacoes, quiz: gQuiz, enquetes: gEnquetes,
@@ -656,13 +656,13 @@ const CARDS_EU = [
 window.abrirPraMim = function(sub){
   const el = $("#aba-eu"); if (!el) return;
   if (!sub) {
-    el.innerHTML = `<h2 style="margin-top:6px">Pra mim</h2><p style="margin:0 2px 12px;color:var(--marrom)">Você também está no retiro, ${esc((sessao.nome || "").split(" ")[0])}! Participe junto com a galera.</p>
+    el.innerHTML = `<div class="pg-tit"><b>Pra mim</b><small>Você também está no retiro, ${esc((sessao.nome || "").split(" ")[0])}! Aqui você participa junto com a galera.</small></div>
       <div class="cards-retiro">${CARDS_EU.map(([k, ic, t, s]) => `<button class="card-r" data-eu="${k}">${ic}<b>${t}</b><small>${s}</small></button>`).join("")}</div>`;
     $$("#aba-eu [data-eu]").forEach(b => b.onclick = () => abrirPraMim(b.dataset.eu));
     return;
   }
   const t = CARDS_EU.find(c => c[0] === sub);
-  el.innerHTML = `<button class="voltar" id="eu-voltar">${SETA_VOLTAR}<span>Voltar</span></button><div id="eu-c"><div class="vazio">Carregando…</div></div>`;
+  el.innerHTML = `<div class="hub-cab"><button class="hub-volta" id="eu-voltar" type="button" aria-label="Voltar">‹</button><span class="hub-ic r-ic">${t[1]}</span><div><small>Pra mim</small><b>${t[2]}</b></div></div><div id="eu-c"><div class="vazio">Carregando…</div></div>`;
   $("#eu-voltar").onclick = () => abrirPraMim();
   window.scrollTo(0, 0);
   const c = $("#eu-c");
