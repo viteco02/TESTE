@@ -245,6 +245,17 @@ textarea:focus{border-color:var(--mostarda)}
 .estrelas{display:flex;gap:6px;margin-top:10px}
 .estrelas button{flex:1;border:2px solid var(--linha);background:#fff;border-radius:12px;padding:10px 0;font-size:22px;cursor:pointer;color:#C9B9A6}
 .estrelas button.on{border-color:var(--mostarda);background:#FFF6DF;color:#C9951C}
+.gm-hero{margin:6px 0 4px;padding:18px;border-radius:20px;background:linear-gradient(135deg,#4A3024,#7A5641);color:#fff}
+.gm-hero b{display:block;font-size:26px;font-weight:900;color:var(--mostarda)}.gm-hero small{display:block;font-size:14px;color:#F1E5D6;margin-top:4px;line-height:1.4}
+.gm-card{display:flex;gap:12px;width:100%;text-align:left;margin-top:10px;padding:14px;border-radius:18px;border:1px solid var(--linha);background:var(--creme);color:var(--cafe);box-shadow:var(--sombra);font:inherit;cursor:pointer}
+.gm-card.dest{border:2px solid var(--mostarda)}
+.gm-card.breve{opacity:.78}
+.gm-ic{flex:none;width:52px;height:52px;border-radius:16px;background:rgba(245,194,63,.22);display:grid;place-items:center;font-size:28px}
+.gm-tx{min-width:0;flex:1}.gm-tx b{display:block;font-size:16.5px;font-weight:900}.gm-tx small{display:block;font-size:13.5px;color:var(--cinza);margin-top:3px;line-height:1.35}
+.gm-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.gm-tags i{font-style:normal;font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:20px;background:#EADCC6;color:#5B4636}
+.gm-tags i.ok{background:var(--mostarda);color:#2F1D14}
+html.noite .gm-card{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1);color:#F3E9DC}html.noite .gm-tags i:not(.ok){background:#3D3028;color:#F3E9DC}
+.gm-voltar{display:block;margin:8px 2px 4px;font-weight:800;font-size:15px}
 .item-leilao{background:var(--creme);border:1px solid var(--linha);border-radius:18px;overflow:hidden;box-shadow:var(--sombra);margin-top:14px}
 .item-leilao .foto{aspect-ratio:4/3;background:#E7DDD0 center/cover no-repeat;display:grid;place-items:center;color:#A99786}
 .item-leilao .foto svg{width:48px;height:48px}
@@ -412,13 +423,13 @@ textarea:focus{border-color:var(--mostarda)}
   <div class="wrap hidden" id="aba-c-estudio"></div>
   <div class="wrap hidden" id="aba-c-fe"></div>
   <div class="wrap hidden" id="aba-c-jogos"></div>
-  <div class="wrap hidden" id="aba-c-leilao"></div>
+  <div class="wrap hidden" id="aba-c-games"></div>
   <nav class="abas" id="abas-c"><div class="in">
     <button class="ativa" data-aba="banco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20h18"/></svg>Banco</button>
     <button data-aba="agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M7.5 14h3M13.5 14h3M7.5 17.5h3"/></svg>Retiro</button>
     <button data-aba="fe"><svg viewBox="0 0 256 256" fill="currentColor" stroke="none"><path d="M235.32,180l-36.24-36.25L162.62,28.7A20,20,0,0,0,128,26.66,20,20,0,0,0,93.38,28.7L56.92,143.79,20.68,180a16,16,0,0,0,0,22.62l32.69,32.69a16,16,0,0,0,22.63,0L124.28,187a40.68,40.68,0,0,0,3.72-4.29,40.68,40.68,0,0,0,3.72,4.29L180,235.32a16,16,0,0,0,22.63,0l32.69-32.69A16,16,0,0,0,235.32,180ZM64.68,224,32,191.32l12.69-12.69,32.69,32.69ZM120,158.75a23.85,23.85,0,0,1-7,17L88.68,200,56,167.32l13.65-13.66a8,8,0,0,0,2-3.34l37-116.68a8.13,8.13,0,0,1,.18-.53A4,4,0,0,1,120,34.75Zm23,17a23.85,23.85,0,0,1-7-17v-124a4,4,0,0,1,7.15-1.83,8.13,8.13,0,0,1,.18.53l37,116.68a8,8,0,0,0,2,3.34L200,167.32,167.32,200ZM191.32,224,158.63,191.32l12.69-12.69L204,211.32Z"/></svg>Espiritual</button>
     <button data-aba="jogos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Desafios</button>
-    <button data-aba="leilao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5l6 6M12 6l6 6M13.2 4.8l-6.4 6.4M17.2 8.8l-6.4 6.4M9.5 13.5L3 20"/><path d="M14 21h7"/></svg>Leilão</button>
+    <button data-aba="games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 7h11a4.5 4.5 0 0 1 4.4 5.5l-1 4.4a2.6 2.6 0 0 1-4.5 1.1L14.6 16H9.4l-1.8 2a2.6 2.6 0 0 1-4.5-1.1l-1-4.4A4.5 4.5 0 0 1 6.5 7z"/><path d="M7.5 10.5v3M6 12h3"/><circle cx="15.5" cy="11" r=".6" fill="currentColor"/><circle cx="17.5" cy="13" r=".6" fill="currentColor"/></svg>Games</button>
     <button data-aba="estudio" class="so-radio hidden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>Estúdio</button>
   </div></nav>
 </section>
@@ -642,7 +653,7 @@ async function sair(silencioso){
   sessao = null; guardarSessao(null); pararTempoReal(); saldoCarregando();
   clearInterval(iniciar._timer); clearInterval(iniciar._tn);
   fecharModal(); mostrar("login");
-  ["c-agenda","c-estudio","c-fe","c-jogos","c-leilao","retiro","eu"].forEach(x => { const e = $("#aba-" + x); if (e) e.innerHTML = ""; });
+  ["c-agenda","c-estudio","c-fe","c-jogos","c-games","retiro","eu"].forEach(x => { const e = $("#aba-" + x); if (e) e.innerHTML = ""; });
   if (tk && !silencioso) { try { await rpc("sair", { p_token: tk }); } catch(e){} }
 }
 

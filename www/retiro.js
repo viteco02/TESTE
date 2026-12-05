@@ -48,7 +48,7 @@ $$("#abas-c button").forEach(b => b.addEventListener("click", () => trocarAbaC(b
 function trocarAbaC(a){
   abaC = a;
   $$("#abas-c button").forEach(b => b.classList.toggle("ativa", b.dataset.aba === a));
-  ["banco","agenda","fe","jogos","leilao","estudio"].forEach(x => { const e = $("#aba-c-"+x); if (e) e.classList.toggle("hidden", x !== a); });
+  ["banco","agenda","fe","jogos","games","estudio"].forEach(x => { const e = $("#aba-c-"+x); if (e) e.classList.toggle("hidden", x !== a); });
   window.scrollTo(0, 0); carregarAbaC();
 }
 window.carregarAbaC = function(silencioso){
@@ -58,7 +58,7 @@ window.carregarAbaC = function(silencioso){
   else if (abaC === "estudio" && !silencioso) window.estudioRadio("#aba-c-estudio");
   else if (abaC === "fe") carregarFe(silencioso);
   else if (abaC === "jogos") carregarJogos(silencioso);
-  else if (abaC === "leilao" && !silencioso) carregarLeilao();
+  else if (abaC === "games" && !silencioso) carregarGames();
 };
 // atualização automática da aba aberta (o saldo já se atualiza sozinho)
 setInterval(() => {
@@ -143,7 +143,7 @@ async function gCardapio(){
 async function carregarAgenda(silencioso){
   const raiz = $("#aba-c-agenda");
   if (!$("#ag-seg")) {
-    raiz.innerHTML = seg("ag-seg", [["programacao","Cronograma"],["cardapio","Cardápio"],["concurso","Reconeclicado"],["radio","Rádio"],["scrap","Scrapbook"],["memorias","Memórias"]], subAg) + `<div id="ag-c"></div>`;
+    raiz.innerHTML = seg("ag-seg", [["programacao","Cronograma"],["cardapio","Cardápio"],["concurso","Reconeclicado"],["radio","Rádio"],["scrap","Scrapbook"],["memorias","Memórias"],["leilao","Leilão"]], subAg) + `<div id="ag-c"></div>`;
     ligarSeg("ag-seg", k => { subAg = k; $$("#ag-seg button").forEach(b => b.classList.toggle("on", b.dataset.k === k)); $("#ag-c").innerHTML = ""; carregarAgenda(); });
   }
   if (subAg === "radio") { if (!silencioso) window.radioCliente("#ag-c"); return; }
@@ -151,6 +151,7 @@ async function carregarAgenda(silencioso){
   if (subAg === "memorias") { if (!silencioso) window.memorias("#ag-c", false); return; }
   if (subAg === "concurso") { if (!silencioso) window.reconeclicado("#ag-c"); return; }
   if (subAg === "cardapio") { if (!silencioso) verCardapio($("#ag-c")); return; }
+  if (subAg === "leilao") { if (!silencioso) carregarLeilao($("#ag-c")); return; }
   try { cacheAgenda = await rpc("programacao", { p_token: sessao.token }); desenharAgenda(); }
   catch (e) { if (!cacheAgenda.length) $("#ag-c").innerHTML = vazio(esc(e.message)); }
 }
@@ -352,12 +353,50 @@ function feDiario(){
   });
 }
 
+/* ---------- GAMES: vitrine de todos os jogos ---------- */
+const GAMES = [
+  { id: "forca", nome: "Forca", ic: "🪢", jog: "2 a 6", fmt: "1x1 ou galera", tx: "Adivinhe a palavra do retiro antes do boneco ficar completo.", ok: true },
+  { id: "memoria", nome: "Jogo da Memória", ic: "🃏", jog: "2 a 4", fmt: "1x1 ou galera", tx: "Ache os pares antes dos outros. Vez de quem acerta!", ok: true },
+  { id: "desconectados", nome: "Os Desconectados", ic: "📵", jog: "5 a 10", fmt: "galera", tx: "Tem infiltrado no retiro! Faça as tarefas, descubra quem derruba o sinal e vote.", destaque: true },
+  { id: "infiltrado", nome: "Quem é o Infiltrado?", ic: "🕵️", jog: "4 a 10", fmt: "galera em roda", tx: "Todos sabem a palavra, menos um. Deem dicas cara a cara e votem." },
+  { id: "meiapista", nome: "Meia Pista", ic: "🧩", jog: "2", fmt: "dupla", tx: "Cada celular mostra metade da pista. Só resolve quem conversa!" },
+  { id: "mimica", nome: "Mímica Bíblica", ic: "🎭", jog: "4+", fmt: "equipes", tx: "O celular mostra a palavra só pra quem vai fazer a mímica. 60 segundos!" },
+  { id: "bomba", nome: "Bomba-relógio", ic: "💣", jog: "3+", fmt: "galera, 1 celular", tx: "Responda o tema e passe o celular. Não deixe a bomba explodir na sua mão!" },
+  { id: "desenha", nome: "Desenha e Adivinha", ic: "🎨", jog: "3 a 8", fmt: "galera", tx: "Um desenha um personagem ou cena bíblica, a galera adivinha." },
+  { id: "stop", nome: "Stop Bíblico", ic: "✋", jog: "2 a 8", fmt: "galera", tx: "Sorteou a letra: personagem, livro, cidade… Quem gritar STOP primeiro?" },
+  { id: "quemsou", nome: "Quem Sou Eu?", ic: "❓", jog: "3+", fmt: "galera", tx: "Descubra o personagem bíblico que está na sua testa pelas dicas da galera." },
+  { id: "tabuleiro", nome: "Reconectado — o tabuleiro", ic: "🎲", jog: "6 a 8", fmt: "galera", tx: "Ande pelo retiro, junte as 4 conexões e chegue primeiro à Fogueira." },
+  { id: "sinal", nome: "Sinal Perdido", ic: "📡", jog: "individual", fmt: "contra o tempo", tx: "Siga as pistas para reconectar a antena. Cada um recebe pistas diferentes!" }
+];
+let gameAberto = null;
+function carregarGames(){
+  const el = $("#aba-c-games");
+  if (gameAberto) {
+    el.innerHTML = `<button class="link gm-voltar" id="gm-voltar">← Todos os games</button><div id="gm-c"></div>`;
+    $("#gm-voltar").onclick = () => { gameAberto = null; carregarGames(); };
+    window.jogosSala("#gm-c"); return;
+  }
+  const card = g => `<button class="gm-card ${g.ok ? "" : "breve"} ${g.destaque ? "dest" : ""}" data-g="${g.id}">
+      <span class="gm-ic">${g.ic}</span><span class="gm-tx"><b>${esc(g.nome)}</b><small>${esc(g.tx)}</small>
+      <span class="gm-tags"><i>👥 ${g.jog}</i><i>${esc(g.fmt)}</i>${g.ok ? `<i class="ok">jogar agora</i>` : `<i>em breve</i>`}</span></span></button>`;
+  el.innerHTML = `<div class="gm-hero"><b>Games</b><small>Chame a galera, jogue junto e ganhe Agapix. Quem termina primeiro pontua mais!</small></div>
+    <h2>Jogue agora</h2>${GAMES.filter(g => g.ok).map(card).join("")}
+    <h2>Chegando em breve</h2>${GAMES.filter(g => !g.ok).map(card).join("")}`;
+  el.querySelectorAll(".gm-card").forEach(b => b.onclick = () => {
+    const g = GAMES.find(x => x.id === b.dataset.g);
+    if (!g.ok) return toast(`${g.nome} está chegando em breve! 🎮`);
+    gameAberto = g.id; carregarGames();
+  });
+}
+window.carregarGames = carregarGames;
+
 /* ---------- Jogos: placar, quiz, enquetes ---------- */
 function carregarJogos(silencioso){
   const el = $("#aba-c-jogos");
   if (!silencioso || !$("#jg-seg")) {
-    const abas = [["desafios","Desafios"],["gincana","Gincana"],["jogos","🎮 Jogos"],["placar","Equipes α$"]].concat(minhaConta && minhaConta.ranking_publico ? [["ranking","Ranking"]] : [], [["quiz","Quiz"],["enquetes","Enquetes"],["medalhas","Medalhas"]]);
+    const abas = [["desafios","Desafios"],["gincana","Gincana"],["placar","Equipes α$"]].concat(minhaConta && minhaConta.ranking_publico ? [["ranking","Ranking"]] : [], [["quiz","Quiz"],["enquetes","Enquetes"],["medalhas","Medalhas"]]);
     if (subJogos === "ranking" && !(minhaConta && minhaConta.ranking_publico)) subJogos = "placar";
+    if (subJogos === "jogos") subJogos = "desafios";
     el.innerHTML = (minhaConta && minhaConta.retrospectiva ? `<button class="btn amarelo" id="jg-retro" style="margin:6px 0 4px">✨ Ver minha retrospectiva do retiro</button>` : "")
       + seg("jg-seg", abas, subJogos) + `<div id="jg-c"></div>`;
     if ($("#jg-retro")) $("#jg-retro").onclick = () => abrirRetrospectiva();
@@ -449,8 +488,8 @@ async function jgEnquetes(){
 }
 
 /* ---------- Leilão (catálogo) ---------- */
-async function carregarLeilao(){
-  const el = $("#aba-c-leilao");
+async function carregarLeilao(alvo){
+  const el = alvo || $("#ag-c");
   try {
     const l = await rpc("leilao", { p_token: sessao.token });
     el.innerHTML = `<div class="bloco" style="background:var(--cafe);color:#fff;border:0;margin-top:6px">
