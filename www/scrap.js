@@ -160,7 +160,7 @@ function marca(x, cx, cy, { alt = 60, larg = 0, escuro = false, alinhar = "cente
 }
 function escrever(x, txt, cx, cy, { tam = 70, fonte = "Marker", cor = COR.cafe, rot = 0, alinhar = "center", contorno = null, largura = 0, sombraOn = false, brilhoCor = null, espaco = 0 } = {}){
   x.save(); x.translate(cx, cy); x.rotate(rot * RAD); x.textAlign = alinhar; x.textBaseline = "middle";
-  x.font = fonte === "Mont" ? `900 ${tam}px Montserrat, sans-serif` : fonte === "MontB" ? `700 ${tam}px Montserrat, sans-serif` : fonte === "Serif" ? `800 ${tam}px Georgia, "Times New Roman", serif`
+  x.font = fonte === "Mont" ? `400 ${tam * 1.08}px "Fjalla One", "Museo Sans", Montserrat, sans-serif` : fonte === "MontB" ? `700 ${tam}px 'Museo Sans', Montserrat, sans-serif` : fonte === "Serif" ? `800 ${tam}px Georgia, "Times New Roman", serif`
     : fonte === "Caveat" ? `700 ${tam}px Caveat, sans-serif` : `${tam}px ${fonte}, sans-serif`;
   if (espaco) try { x.letterSpacing = espaco + "px"; } catch (e) {}
   const linhas = String(txt).split("\n");
@@ -204,7 +204,7 @@ function moeda(x, cx, cy, r, rot = 0){
   sombra(x, 8, 4, .3); x.fillStyle = g; x.beginPath(); x.arc(0, 0, r, 0, 6.28); x.fill(); semSombra(x);
   x.strokeStyle = "#A8650C"; x.lineWidth = r * 0.08; x.beginPath(); x.arc(0, 0, r * 0.8, 0, 6.28); x.stroke();
   x.fillStyle = "#94570A"; x.textAlign = "center"; x.textBaseline = "middle"; x.font = `800 ${r}px AlfaGrega, serif`; x.fillText("α", -r * 0.18, -r * 0.02);
-  x.font = `900 ${r * 0.8}px Montserrat, sans-serif`; x.fillText("$", r * 0.32, r * 0.04);
+  x.font = `900 ${r * 0.8}px 'Museo Sans', Montserrat, sans-serif`; x.fillText("$", r * 0.32, r * 0.04);
   x.restore();
 }
 function carimbo(x, cx, cy, r, linhas, cor = COR.ver, rot = -12){
@@ -212,8 +212,8 @@ function carimbo(x, cx, cy, r, linhas, cor = COR.ver, rot = -12){
   x.strokeStyle = cor; x.lineWidth = 5; x.beginPath(); x.arc(0, 0, r, 0, 6.28); x.stroke();
   x.lineWidth = 2; x.beginPath(); x.arc(0, 0, r - 10, 0, 6.28); x.stroke();
   x.fillStyle = cor; x.textAlign = "center"; x.textBaseline = "middle";
-  linhas.forEach((l, i) => { x.font = `900 ${i === 1 ? r * 0.42 : r * 0.2}px Montserrat, sans-serif`; x.fillText(l, 0, (i - 1) * r * 0.42); });
-  x.font = `800 ${r * 0.13}px Montserrat, sans-serif`; const t = "★ RETIRO ESPIRITUAL ★ FEVEREIRO 2027 ";
+  linhas.forEach((l, i) => { x.font = `900 ${i === 1 ? r * 0.42 : r * 0.2}px 'Museo Sans', Montserrat, sans-serif`; x.fillText(l, 0, (i - 1) * r * 0.42); });
+  x.font = `800 ${r * 0.13}px 'Museo Sans', Montserrat, sans-serif`; const t = "★ RETIRO ESPIRITUAL ★ FEVEREIRO 2027 ";
   for (let i = 0; i < t.length; i++) { x.save(); x.rotate(i / t.length * 6.28); x.fillText(t[i], 0, -r + r * 0.2 + 2); x.restore(); }
   x.globalCompositeOperation = "destination-out"; const rr = rnd(5);
   for (let i = 0; i < 160; i++) { x.beginPath(); x.arc((rr() - .5) * r * 2, (rr() - .5) * r * 2, rr() * 3, 0, 6.28); x.fill(); }
@@ -222,8 +222,8 @@ function carimbo(x, cx, cy, r, linhas, cor = COR.ver, rot = -12){
 function carimboRet(x, cx, cy, l1, l2, cor = COR.ver, rot = -8, w = 420){
   x.save(); x.translate(cx, cy); x.rotate(rot * RAD); x.globalAlpha = .85; x.strokeStyle = cor; x.lineWidth = 6;
   x.strokeRect(-w / 2, -60, w, 120); x.lineWidth = 2; x.strokeRect(-w / 2 + 10, -50, w - 20, 100);
-  x.fillStyle = cor; x.textAlign = "center"; x.textBaseline = "middle"; x.font = "900 44px Montserrat, sans-serif"; x.fillText(l1, 0, -12, w - 40);
-  x.font = "800 22px Montserrat, sans-serif"; x.fillText(l2, 0, 30, w - 40);
+  x.fillStyle = cor; x.textAlign = "center"; x.textBaseline = "middle"; x.font = "900 44px 'Museo Sans', Montserrat, sans-serif"; x.fillText(l1, 0, -12, w - 40);
+  x.font = "800 22px 'Museo Sans', Montserrat, sans-serif"; x.fillText(l2, 0, 30, w - 40);
   x.globalCompositeOperation = "destination-out"; const rr = rnd(8); for (let i = 0; i < 120; i++) { x.beginPath(); x.arc((rr() - .5) * w, (rr() - .5) * 120, rr() * 3, 0, 6.28); x.fill(); }
   x.restore();
 }
@@ -282,7 +282,7 @@ function desenharFoto(x, s, foto, i){
     x.strokeStyle = "rgba(90,60,40,.45)"; x.lineWidth = 4; x.setLineDash([16, 12]); x.stroke(p); x.setLineDash([]);
     x.fillStyle = "rgba(70,45,30,.75)"; x.textAlign = "center"; x.textBaseline = "middle";
     const t = Math.max(28, Math.min(54, Math.min(s.w, s.h) * 0.09));
-    x.font = `900 ${t * 1.5}px Montserrat, sans-serif`; x.fillText("+", 0, -t * 0.9);
+    x.font = `900 ${t * 1.5}px 'Museo Sans', Montserrat, sans-serif`; x.fillText("+", 0, -t * 0.9);
     x.font = `700 ${t}px Caveat, sans-serif`; x.fillText(s.rotulo || "toque pra pôr a foto", 0, t * 0.5);
   }
   x.restore();
@@ -385,13 +385,13 @@ const MOLDURAS = [
       x.fillStyle = "#F7F1DD"; x.fillRect(-nw / 2, -nh / 2, nw, nh); semSombra(x);
       x.strokeStyle = "#5E8C64"; x.lineWidth = 10; x.strokeRect(-nw / 2 + 30, -nh / 2 + 30, nw - 60, nh - 60); x.lineWidth = 3; x.strokeRect(-nw / 2 + 50, -nh / 2 + 50, nw - 100, nh - 100);
       x.globalAlpha = .22; x.lineWidth = 1.5; for (let i = 0; i < 40; i++) { x.beginPath(); x.ellipse(0, 0, 140 + i * 9, 90 + i * 6, i * 0.08, 0, 6.28); x.stroke(); } x.globalAlpha = 1;
-      x.fillStyle = "#2F5E3A"; x.font = "900 64px Montserrat, sans-serif"; x.textAlign = "left"; x.fillText("100", -nw / 2 + 70, -nh / 2 + 140); x.textAlign = "right"; x.fillText("100", nw / 2 - 70, nh / 2 - 80);
-      x.textAlign = "center"; x.font = "800 30px Montserrat, sans-serif"; linhaRec(x, "BANCO ÁGAPE ·", "2027", 0, -nh / 2 + 72, 24, true); x.restore();
+      x.fillStyle = "#2F5E3A"; x.font = "900 64px 'Museo Sans', Montserrat, sans-serif"; x.textAlign = "left"; x.fillText("100", -nw / 2 + 70, -nh / 2 + 140); x.textAlign = "right"; x.fillText("100", nw / 2 - 70, nh / 2 - 80);
+      x.textAlign = "center"; x.font = "800 30px 'Museo Sans', Montserrat, sans-serif"; linhaRec(x, "BANCO ÁGAPE ·", "2027", 0, -nh / 2 + 72, 24, true); x.restore();
       moldura(x, s, "#5E8C64", 12); desenharFoto(x, s, f[0], 0);
       const tx = G.vert ? 540 : G.tit.x + 10, ty = G.vert ? G.tit.y - 30 : G.tit.y + 300;
       escrever(x, "fiquei rico(a) de", tx - 20, ty - 70, { tam: 60, fonte: "Caveat", cor: COR.cafe, rot: -3 });
       x.save(); x.translate(tx, ty + 20); x.rotate(-3 * RAD); x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = COR.verde;
-      x.font = "900 92px Montserrat, sans-serif"; x.fillText("AGAPIX", 40, 0); x.font = "800 100px AlfaGrega, serif"; x.fillText("α", -200, -4); x.restore();
+      x.font = "900 92px 'Museo Sans', Montserrat, sans-serif"; x.fillText("AGAPIX", 40, 0); x.font = "800 100px AlfaGrega, serif"; x.fillText("α", -200, -4); x.restore();
       moeda(x, G.tl[0], G.tl[1], 70, -12); moeda(x, G.tl[0] + 90, G.tl[1] - 60, 44, 20); if (G.vert) { moeda(x, G.br[0], G.br[1] - 60, 80, 8); moeda(x, G.br[0] + 40, G.br[1] - 170, 46, -14); } else { moeda(x, G.br[0] + 20, G.br[1] + 40, 80, 8); moeda(x, G.br[0] - 100, G.br[1] + 80, 46, -14); } moeda(x, G.bl[0], G.bl[1], 54, 10) } },
   { id: "chorei", nome: "Chorei (de alegria)", n: 1,
     slots: G => [fotoG(G, -40, -80, -20, { rot: 3 })],
@@ -419,8 +419,8 @@ const MOLDURAS = [
       const cx0 = G.vert ? 240 : G.tit.x, cy0 = G.vert ? G.topo.y + 110 : G.topo.y + 120;
       const cal = rasgado(cx0, cy0, 320, 340, -6, 103, "b", 10); pintarForma(x, cal, "#fff");
       x.save(); x.translate(cx0, cy0); x.rotate(-6 * RAD); x.fillStyle = COR.ver; x.fillRect(-160, -170, 320, 92);
-      x.fillStyle = "#fff"; x.textAlign = "center"; x.font = "900 52px Montserrat, sans-serif"; x.fillText("FEV", 0, -105);
-      x.fillStyle = COR.cafe; x.font = "900 145px Montserrat, sans-serif"; x.fillText(String(diaRetiro()).padStart(2, "0"), 0, 68);
+      x.fillStyle = "#fff"; x.textAlign = "center"; x.font = "900 52px 'Museo Sans', Montserrat, sans-serif"; x.fillText("FEV", 0, -105);
+      x.fillStyle = COR.cafe; x.font = "900 145px 'Museo Sans', Montserrat, sans-serif"; x.fillText(String(diaRetiro()).padStart(2, "0"), 0, 68);
       x.font = "700 34px Caveat, sans-serif"; x.fillText("2027", 0, 130); x.restore();
       const s = this.slots(G)[0]; moldura(x, s, "#fff", 24); desenharFoto(x, s, f[0], 0);
       if (G.vert) escrever(x, "mais um dia\nno retiro", 730, G.topo.y + 100, { tam: 70, fonte: "Marker", cor: COR.vinho, rot: 3 });
@@ -598,7 +598,7 @@ const MOLDURAS = [
       escrever(x, "a noite toda", G.sub.x, G.sub.y + (G.vert ? 20 : 80), { tam: 56, fonte: "Caveat", cor: "#FFD6EC", brilhoCor: "#FF4FA3" });
       x.save(); x.shadowColor = "#4FD8FF"; x.shadowBlur = 30; setas(x, G.tl[0] + 10, G.tl[1], 120, "#9DEBFF", 2.2); x.restore();
       x.save(); x.shadowColor = "#FF4FA3"; x.shadowBlur = 30; coracao(x, G.tr[0], G.tr[1], 80, "rgba(0,0,0,0)", 10, "#FF9ACB"); x.restore();
-      { x.save(); x.shadowColor = "#4FD8FF"; x.shadowBlur = 18; x.fillStyle = "#9DEBFF"; x.font = "900 32px Montserrat, sans-serif"; linhaRec(x, "", "2027", G.vert ? 540 : G.tit.x, G.ass[1], 36, false); x.restore(); } } },
+      { x.save(); x.shadowColor = "#4FD8FF"; x.shadowBlur = 18; x.fillStyle = "#9DEBFF"; x.font = "900 32px 'Museo Sans', Montserrat, sans-serif"; linhaRec(x, "", "2027", G.vert ? 540 : G.tit.x, G.ass[1], 36, false); x.restore(); } } },
   { id: "postit", nome: "Mural de recados", n: 1,
     slots: G => [fotoG(G, -160, -260, G.vert ? -40 : -40, { rot: -3 })],
     desenhar(x, f, G){ x.fillStyle = "#B88A5A"; x.fillRect(0, 0, CW, CH); const r = rnd(181);
@@ -666,7 +666,7 @@ const MOLDURAS = [
       x.fillStyle = "#5E3E2E"; x.beginPath(); x.arc(90, hTop - 72, 44, 0, 6.28); x.fill(); setas(x, 90, hTop - 72, 64);
       escrever(x, "Galera do retiro 🙏", 158, hTop - 92, { tam: 40, fonte: "MontB", cor: "#fff", alinhar: "left" });
       escrever(x, "online · 214 participantes", 158, hTop - 46, { tam: 26, fonte: "MontB", cor: "#C8B49C", alinhar: "left" });
-      const bolha = (txt, lx, ly, eu, w) => { x.font = "700 34px Montserrat, sans-serif"; const tw = Math.min(w || 640, x.measureText(txt).width + 56), bx = eu ? lx - tw : lx;
+      const bolha = (txt, lx, ly, eu, w) => { x.font = "700 34px 'Museo Sans', Montserrat, sans-serif"; const tw = Math.min(w || 640, x.measureText(txt).width + 56), bx = eu ? lx - tw : lx;
         x.save(); sombra(x, 8, 3, .18); x.fillStyle = eu ? "#FFE7A3" : "#FFFDF8"; x.beginPath(); x.roundRect(bx, ly - 38, tw, 76, 24); x.fill(); semSombra(x); x.restore();
         escrever(x, txt, bx + 28, ly, { tam: 34, fonte: "MontB", cor: COR.cafe, alinhar: "left", largura: tw - 56 }); };
       const sx = s.cx - s.w / 2, sy = s.cy - s.h / 2;
@@ -862,7 +862,7 @@ const MOLDURAS = [
 
 /* ---------------- editor ---------------- */
 let atual = 0, fotos = [], slotSel = 0, formato = "post";
-async function fontesProntas(){ try { await setasProntas(); } catch (e) {} try { await Promise.all(["400 40px Marker", "700 40px Caveat", "900 40px Montserrat", "700 40px Montserrat", "800 40px AlfaGrega"].map(f => document.fonts.load(f, "Aáα$"))); } catch (e) {} }
+async function fontesProntas(){ try { await setasProntas(); } catch (e) {} try { await Promise.all(["400 40px Marker", "700 40px Caveat", "400 40px 'Fjalla One'", "900 40px 'Museo Sans', Montserrat", "700 40px 'Museo Sans', Montserrat", "800 40px AlfaGrega"].map(f => document.fonts.load(f, "Aáα$"))); } catch (e) {} }
 function pintar(c, i, comFotos, fmt){
   usarFormato(fmt); const x = c.getContext("2d"); x.save(); x.scale(c.width / CW, c.height / CH);
   const m = MOLDURAS[i], G = geo(); m.desenhar.call(m, x, comFotos ? fotos : [], G); x.restore();
@@ -1493,17 +1493,17 @@ function molduraRec(x, logo){
   x.fillStyle = g; x.fillRect(0, 0, CW9, 300);
   if (logo) { const lw = 360, lh = lw * logo.height / logo.width; x.drawImage(logo, M, 34, lw, lh); }
   x.textBaseline = "alphabetic";
-  x.fillStyle = "#F3E9DC"; x.font = "800 30px Montserrat"; espacado(x, "RETIRO ESPIRITUAL 2027", CW9 - M, 92, 7, "right");
-  x.fillStyle = COR.most; x.font = "700 24px Montserrat"; espacado(x, "5 A 10 DE FEVEREIRO", CW9 - M, 134, 4, "right");
+  x.fillStyle = "#F3E9DC"; x.font = "800 30px 'Museo Sans', Montserrat"; espacado(x, "RETIRO ESPIRITUAL 2027", CW9 - M, 92, 7, "right");
+  x.fillStyle = COR.most; x.font = "700 24px 'Museo Sans', Montserrat"; espacado(x, "5 A 10 DE FEVEREIRO", CW9 - M, 134, 4, "right");
   // faixa de baixo
   g = x.createLinearGradient(0, CH9 - 330, 0, CH9);
   g.addColorStop(0, "rgba(28,15,10,0)"); g.addColorStop(.45, "rgba(28,15,10,.62)"); g.addColorStop(1, "rgba(28,15,10,.94)");
   x.fillStyle = g; x.fillRect(0, CH9 - 330, CW9, 330);
   x.textAlign = "left";
   x.fillStyle = "#fff"; x.font = "700 50px Caveat"; x.fillText("a foto mais criativa do retiro", M, CH9 - 150);
-  x.fillStyle = COR.most; x.font = "900 88px Montserrat";
+  x.fillStyle = COR.most; x.font = "900 88px 'Museo Sans', Montserrat";
   x.save(); x.shadowColor = "rgba(0,0,0,.35)"; x.shadowBlur = 14; x.fillText("#RECONECLICADO", M - 4, CH9 - 62); x.restore();
-  x.fillStyle = "#F3E9DC"; x.font = "700 24px Montserrat"; espacado(x, "MINISTÉRIO JOVEM ÁGAPE", CW9 - M, CH9 - 70, 4, "right");
+  x.fillStyle = "#F3E9DC"; x.font = "700 24px 'Museo Sans', Montserrat"; espacado(x, "MINISTÉRIO JOVEM ÁGAPE", CW9 - M, CH9 - 70, 4, "right");
   x.fillStyle = COR.most; x.fillRect(CW9 - M - 120, CH9 - 112, 120, 5);
   x.textAlign = "center";
 }

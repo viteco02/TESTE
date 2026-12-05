@@ -187,7 +187,7 @@ function desenharMapa(v, agora){
   for (const s of MAPA.salas) {
     ctx.fillStyle = "#EFE4D2"; ctx.fillRect(s.x, s.y, s.w, s.h); ctx.fillStyle = s.cor + "66"; ctx.fillRect(s.x, s.y, s.w, s.h);
     ctx.strokeStyle = "#4A3024"; ctx.lineWidth = 6; ctx.strokeRect(s.x, s.y, s.w, s.h);
-    ctx.fillStyle = "#4A3024"; ctx.font = "800 22px Montserrat, sans-serif"; ctx.fillText(s.nome, s.x + 14, s.y + 30);
+    ctx.fillStyle = "#4A3024"; ctx.font = "800 22px 'Museo Sans', Montserrat, sans-serif"; ctx.fillText(s.nome, s.x + 14, s.y + 30);
     moveis(ctx, s, agora);
   }
   ctx.fillStyle = "#CDB89A"; for (const r of MAPA.corredores) ctx.fillRect(r.x + 3, r.y + 3, r.w - 6, r.h - 6); // abre as portas
@@ -224,7 +224,7 @@ function boneco(ctx, x, y, cor, nome, alfa, agora, caido, dir = 1, marcado){
   ctx.fillStyle = "#2F1D14"; ctx.fillRect(3, -17, 3, 4);                                             // olho
   ctx.strokeStyle = cor; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, -16, 15, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke(); // fone
   ctx.restore();
-  if (nome) { ctx.save(); ctx.globalAlpha = alfa; ctx.font = "800 15px Montserrat, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = marcado ? "#FF6B6B" : "#fff"; ctx.strokeStyle = "rgba(0,0,0,.6)"; ctx.lineWidth = 3; ctx.strokeText(nome, x, y - 36); ctx.fillText(nome, x, y - 36); ctx.restore(); }
+  if (nome) { ctx.save(); ctx.globalAlpha = alfa; ctx.font = "800 15px 'Museo Sans', Montserrat, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = marcado ? "#FF6B6B" : "#fff"; ctx.strokeStyle = "rgba(0,0,0,.6)"; ctx.lineWidth = 3; ctx.strokeText(nome, x, y - 36); ctx.fillText(nome, x, y - 36); ctx.restore(); }
 }
 function roundRect(ctx, x, y, w, h, r){ ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 function moveis(ctx, s, agora){

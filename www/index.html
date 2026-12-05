@@ -18,11 +18,18 @@
 @font-face{font-family:Montserrat;font-weight:700;font-display:swap;src:url(fonts/montserrat-latin-700-normal.woff2) format("woff2")}
 @font-face{font-family:Montserrat;font-weight:800;font-display:swap;src:url(fonts/montserrat-latin-800-normal.woff2) format("woff2")}
 @font-face{font-family:Montserrat;font-weight:900;font-display:swap;src:url(fonts/montserrat-latin-900-normal.woff2) format("woff2")}
+/* A font by Jos Buivenga (exljbris) -> www.exljbris.com */
+@font-face{font-family:"Museo Sans";font-weight:100 350;font-display:swap;src:local("Museo Sans 300"),local("MuseoSans-300"),url(fonts/museosans-300.woff2) format("woff2")}
+@font-face{font-family:"Museo Sans";font-weight:400 600;font-display:swap;src:local("Museo Sans 500"),local("MuseoSans-500"),url(fonts/museosans-500.woff2) format("woff2")}
+@font-face{font-family:"Museo Sans";font-weight:650 750;font-display:swap;src:local("Museo Sans 700"),local("MuseoSans-700"),url(fonts/museosans-700.woff2) format("woff2")}
+@font-face{font-family:"Museo Sans";font-weight:800 900;font-display:swap;src:local("Museo Sans 900"),local("MuseoSans-900"),url(fonts/museosans-900.woff2) format("woff2")}
+@font-face{font-family:"Fjalla One";font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;src:url(fonts/fjalla-one-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Fjalla One";font-weight:400;font-display:swap;unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;src:url(fonts/fjalla-one-latin-ext-400-normal.woff2) format("woff2")}
 @font-face{font-family:AlfaGrega;font-weight:400 900;font-display:swap;unicode-range:U+0370-03FF;src:url(fonts/noto-serif-greek-800-normal.woff2) format("woff2")}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
 body{
-  font-family:Montserrat,AlfaGrega,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-weight:600;
+  font-family:var(--fonte);font-weight:600;
   color:var(--cafe);background:var(--papel);
   background-image:radial-gradient(rgba(74,48,36,.06) 1px,transparent 1px);
   background-size:14px 14px;
@@ -356,6 +363,11 @@ html.noite .gm-card{background:rgba(255,255,255,.05);border-color:rgba(255,255,2
 .scanner .msg{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#fff;font-weight:700;font-size:14px}
 .ou{display:flex;align-items:center;gap:10px;color:var(--cinza);font-weight:700;font-size:13px;margin:16px 0 2px}
 .ou:before,.ou:after{content:"";flex:1;height:1px;background:var(--linha)}
+
+:root{--fonte:"Museo Sans",Montserrat,AlfaGrega,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--fonte-apoio:"Fjalla One","Museo Sans",Montserrat,AlfaGrega,sans-serif}
+button,input,select,textarea{font-family:inherit}
+h1,h2,.saldo,.marca b,.marca-login b,.gm-hero b,.gx-hero b,.gx-cod b,.x1-cont b,.x1-vs,.x1-p span,.st-letra b,.mm-eq span,.mm-palavra b,.mm-big,.qs-eu b,.inf-seg b,.rl-topo b,.rl-premio>b,.gx-fim h3,.gx-trofeu+h3,.tb-dado,.sn-fim,.dc-intro b,.dc-reu h3,.bb-tema,.bb-bum,.mp-topo,.sn-etapa,.ds-mask,.gx-ptxt.mono,.dt-dial,.rl-stats b,.dc-papel,.gx-ganhou b,.cd-cab b,.md-hero b{font-family:var(--fonte-apoio);font-weight:400!important;letter-spacing:.3px}
+.saldo{letter-spacing:0}h2{letter-spacing:1.2px}
 </style>
 </head>
 <body>
@@ -891,8 +903,8 @@ async function desenharComprovante(t){
   const d = dadosComprovante(t), W = 720, H = 1230, c = document.createElement("canvas"); c.width = W; c.height = H;
   const x = c.getContext("2d");
   try { await setasProntas(); } catch (e) {}
-  try { await Promise.all(["900 40px Montserrat","700 24px Montserrat","800 40px AlfaGrega"].map(f => document.fonts.load(f, "α$"))); } catch (e) {}
-  const F = (peso, tam) => `${peso} ${tam}px Montserrat, AlfaGrega, sans-serif`;
+  try { await Promise.all(["400 40px 'Fjalla One'", "900 40px 'Museo Sans', Montserrat","700 24px 'Museo Sans', Montserrat","800 40px AlfaGrega"].map(f => document.fonts.load(f, "α$"))); } catch (e) {}
+  const F = (peso, tam) => `${peso} ${tam}px 'Museo Sans', Montserrat, AlfaGrega, sans-serif`;
   x.fillStyle = "#FBF6EE"; x.fillRect(0, 0, W, H);
   x.fillStyle = "#4A3024"; x.fillRect(0, 0, W, 190);
   x.fillStyle = "#F5C23F"; x.fillRect(0, 186, W, 6);

@@ -24,7 +24,7 @@ function rodaSvg(segs, tam = 300){
     const rot = s.rotulo;
     const fs = Math.min(17, Math.max(9, 100 / (rot.length * 0.62)));
     return `<path d="M${cx},${cy} L${x1.toFixed(2)},${y1.toFixed(2)} A${R},${R} 0 ${a > 180 ? 1 : 0} 1 ${x2.toFixed(2)},${y2.toFixed(2)} Z" fill="${s.cor}" stroke="#3A251B" stroke-width="2"/>
-      <g transform="rotate(${meio} ${cx} ${cy})"><text x="${cx}" y="${cy - R + 18}" fill="${corTxt}" font-family="Montserrat, sans-serif" font-weight="900" font-size="${fs}"
+      <g transform="rotate(${meio} ${cx} ${cy})"><text x="${cx}" y="${cy - R + 18}" fill="${corTxt}" font-family="'Museo Sans', Montserrat, sans-serif" font-weight="900" font-size="${fs}"
         text-anchor="start" dominant-baseline="middle" transform="rotate(90 ${cx} ${cy - R + 18})">${esc(rot)}</text></g>`;
   }).join("");
   const pinos = segs.map((_, i) => { const [x, y] = pt(i * a, R + 6); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="#FFE7A3"/>`; }).join("");

@@ -274,8 +274,8 @@ async function compartilharImagem(url, nome){
   try { const a = document.createElement("a"); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); toast("Imagem baixada"); } catch (e) { toast("Toque e segure na imagem para salvar."); }
 }
 window.compartilharImagem = compartilharImagem;
-async function fontes(){ try { await setasProntas(); } catch (e) {} try { await Promise.all(["900 40px Montserrat","700 24px Montserrat","800 40px AlfaGrega"].map(f => document.fonts.load(f, "α$"))); } catch (e) {} }
-const F = (p, t) => `${p} ${t}px Montserrat, AlfaGrega, sans-serif`;
+async function fontes(){ try { await setasProntas(); } catch (e) {} try { await Promise.all(["400 40px 'Fjalla One'", "900 40px 'Museo Sans', Montserrat","700 24px 'Museo Sans', Montserrat","800 40px AlfaGrega"].map(f => document.fonts.load(f, "α$"))); } catch (e) {} }
+const F = (p, t) => `${p} ${t}px 'Museo Sans', Montserrat, AlfaGrega, sans-serif`;
 function cabecalho(x, W, sub){
   x.fillStyle = "#4A3024"; x.fillRect(0, 0, W, 170); x.fillStyle = "#F5C23F"; x.fillRect(0, 166, W, 6);
   pintarSetas(x, 50, 44, 24 * 3.4);
