@@ -21,6 +21,15 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 @CapacitorPlugin(name = "AlertaOracao")
 public class AlertaPlugin extends Plugin {
     @PluginMethod public void tocar(PluginCall call) { Alarme.tocar(getContext(), call.getString("titulo"), call.getString("corpo")); call.resolve(); }
+    /** Games: bloqueia print e gravação de tela durante as partidas. */
+    @PluginMethod public void protegerTela(PluginCall call) {
+        final boolean liga = Boolean.TRUE.equals(call.getBoolean("ligado", false));
+        getActivity().runOnUiThread(() -> {
+            if (liga) getActivity().getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+            else getActivity().getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+        });
+        call.resolve();
+    }
     /** Estúdio da rádio: mantém a tela acesa enquanto a música toca. */
     @PluginMethod public void telaAcesa(PluginCall call) {
         final boolean liga = Boolean.TRUE.equals(call.getBoolean("ligada", false));

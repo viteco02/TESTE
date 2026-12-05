@@ -58,7 +58,7 @@ window.carregarAbaC = function(silencioso){
   else if (abaC === "estudio" && !silencioso) window.estudioRadio("#aba-c-estudio");
   else if (abaC === "fe") carregarFe(silencioso);
   else if (abaC === "jogos") carregarJogos(silencioso);
-  else if (abaC === "games" && !silencioso) carregarGames();
+  else if (abaC === "games" && !silencioso) { gamesEl = null; carregarGames($("#aba-c-games")); }
 };
 // atualização automática da aba aberta (o saldo já se atualiza sozinho)
 setInterval(() => {
@@ -355,39 +355,39 @@ function feDiario(){
 
 /* ---------- GAMES: vitrine de todos os jogos ---------- */
 const GAMES = [
-  { id: "forca", nome: "Forca", ic: "🪢", jog: "2 a 6", fmt: "1x1 ou galera", tx: "Adivinhe a palavra do retiro antes do boneco ficar completo.", ok: true },
-  { id: "memoria", nome: "Jogo da Memória", ic: "🃏", jog: "2 a 4", fmt: "1x1 ou galera", tx: "Ache os pares antes dos outros. Vez de quem acerta!", ok: true },
-  { id: "desconectados", nome: "Os Desconectados", ic: "📵", jog: "5 a 10", fmt: "galera", tx: "Tem infiltrado no retiro! Faça as tarefas, descubra quem derruba o sinal e vote.", destaque: true },
-  { id: "infiltrado", nome: "Quem é o Infiltrado?", ic: "🕵️", jog: "4 a 10", fmt: "galera em roda", tx: "Todos sabem a palavra, menos um. Deem dicas cara a cara e votem." },
-  { id: "meiapista", nome: "Meia Pista", ic: "🧩", jog: "2", fmt: "dupla", tx: "Cada celular mostra metade da pista. Só resolve quem conversa!" },
-  { id: "mimica", nome: "Mímica Bíblica", ic: "🎭", jog: "4+", fmt: "equipes", tx: "O celular mostra a palavra só pra quem vai fazer a mímica. 60 segundos!" },
-  { id: "bomba", nome: "Bomba-relógio", ic: "💣", jog: "3+", fmt: "galera, 1 celular", tx: "Responda o tema e passe o celular. Não deixe a bomba explodir na sua mão!" },
-  { id: "desenha", nome: "Desenha e Adivinha", ic: "🎨", jog: "3 a 8", fmt: "galera", tx: "Um desenha um personagem ou cena bíblica, a galera adivinha." },
-  { id: "stop", nome: "Stop Bíblico", ic: "✋", jog: "2 a 8", fmt: "galera", tx: "Sorteou a letra: personagem, livro, cidade… Quem gritar STOP primeiro?" },
-  { id: "quemsou", nome: "Quem Sou Eu?", ic: "❓", jog: "3+", fmt: "galera", tx: "Descubra o personagem bíblico que está na sua testa pelas dicas da galera." },
-  { id: "tabuleiro", nome: "Reconectado — o tabuleiro", ic: "🎲", jog: "6 a 8", fmt: "galera", tx: "Ande pelo retiro, junte as 4 conexões e chegue primeiro à Fogueira." },
-  { id: "sinal", nome: "Sinal Perdido", ic: "📡", jog: "individual", fmt: "contra o tempo", tx: "Siga as pistas para reconectar a antena. Cada um recebe pistas diferentes!" }
+  { id: "forca", nome: "Forca", ic: "🪢", jog: "2 a 6", fmt: "1x1 ou galera", tx: "Adivinhe a palavra do retiro antes do boneco ficar completo.", ok: true, antigo: true },
+  { id: "memoria", nome: "Jogo da Memória", ic: "🃏", jog: "2 a 4", fmt: "1x1 ou galera", tx: "Ache os pares antes dos outros. Vez de quem acerta!", ok: true, antigo: true },
+  { id: "x1", nome: "X1", ic: "⚔️", jog: "2", fmt: "1 contra 1", tx: "Duelo de perguntas nos dois celulares. Escolham as categorias: quem responder certo primeiro pontua!", destaque: true, ok: true },
+  { id: "desconectados", nome: "Os Desconectados", ic: "📵", jog: "5 a 10", fmt: "galera", tx: "Tem infiltrado no retiro! Faça as tarefas, descubra quem derruba o sinal e vote.", destaque: true, ok: true },
+  { id: "infiltrado", nome: "Quem é o Infiltrado?", ic: "🕵️", jog: "4 a 10", fmt: "galera em roda", tx: "Todos sabem a palavra, menos um. Deem dicas cara a cara e votem.", ok: true },
+  { id: "meiapista", nome: "Meia Pista", ic: "🧩", jog: "2", fmt: "dupla", tx: "Cada celular mostra metade da pista. Só resolve quem conversa!", ok: true },
+  { id: "mimica", nome: "Mímica Bíblica", ic: "🎭", jog: "4+", fmt: "equipes", tx: "O celular mostra a palavra só pra quem vai fazer a mímica. 60 segundos!", ok: true },
+  { id: "bomba", nome: "Bomba-relógio", ic: "💣", jog: "3+", fmt: "galera, 1 celular", tx: "Responda o tema e passe o celular. Não deixe a bomba explodir na sua mão!", ok: true },
+  { id: "desenha", nome: "Desenha e Adivinha", ic: "🎨", jog: "3 a 8", fmt: "galera", tx: "Um desenha um personagem ou cena bíblica, a galera adivinha.", ok: true },
+  { id: "stop", nome: "Stop Bíblico", ic: "✋", jog: "2 a 8", fmt: "galera", tx: "Sorteou a letra: personagem, livro, cidade… Quem gritar STOP primeiro?", ok: true },
+  { id: "quemsou", nome: "Quem Sou Eu?", ic: "❓", jog: "3+", fmt: "galera", tx: "Descubra o personagem bíblico que está na sua testa pelas dicas da galera.", ok: true },
+  { id: "tabuleiro", nome: "Reconectado — o tabuleiro", ic: "🎲", jog: "6 a 8", fmt: "galera", tx: "Ande pelo retiro, junte as 4 conexões e chegue primeiro à Fogueira.", ok: true },
+  { id: "sinal", nome: "Sinal Perdido", ic: "📡", jog: "individual", fmt: "contra o tempo", tx: "Siga as pistas para reconectar a antena. Cada um recebe pistas diferentes!", ok: true }
 ];
-let gameAberto = null;
-function carregarGames(){
-  const el = $("#aba-c-games");
+let gameAberto = null, gamesEl = null;
+function carregarGames(alvo){
+  const el = alvo || gamesEl || $("#aba-c-games"); gamesEl = alvo || (gamesEl && document.body.contains(gamesEl) ? gamesEl : $("#aba-c-games"));
   if (gameAberto) {
     el.innerHTML = `<button class="link gm-voltar" id="gm-voltar">← Todos os games</button><div id="gm-c"></div>`;
-    $("#gm-voltar").onclick = () => { gameAberto = null; carregarGames(); };
-    window.jogosSala("#gm-c"); return;
+    $("#gm-voltar").onclick = () => window.voltarGames();
+    const g = GAMES.find(x => x.id === gameAberto);
+    if (g && g.antigo) window.jogosSala("#gm-c"); else window.abrirGame(gameAberto, $("#gm-c")); return;
   }
-  const card = g => `<button class="gm-card ${g.ok ? "" : "breve"} ${g.destaque ? "dest" : ""}" data-g="${g.id}">
+  const card = g => `<button class="gm-card ${g.destaque ? "dest" : ""}" data-g="${g.id}">
       <span class="gm-ic">${g.ic}</span><span class="gm-tx"><b>${esc(g.nome)}</b><small>${esc(g.tx)}</small>
-      <span class="gm-tags"><i>👥 ${g.jog}</i><i>${esc(g.fmt)}</i>${g.ok ? `<i class="ok">jogar agora</i>` : `<i>em breve</i>`}</span></span></button>`;
-  el.innerHTML = `<div class="gm-hero"><b>Games</b><small>Chame a galera, jogue junto e ganhe Agapix. Quem termina primeiro pontua mais!</small></div>
-    <h2>Jogue agora</h2>${GAMES.filter(g => g.ok).map(card).join("")}
-    <h2>Chegando em breve</h2>${GAMES.filter(g => !g.ok).map(card).join("")}`;
-  el.querySelectorAll(".gm-card").forEach(b => b.onclick = () => {
-    const g = GAMES.find(x => x.id === b.dataset.g);
-    if (!g.ok) return toast(`${g.nome} está chegando em breve! 🎮`);
-    gameAberto = g.id; carregarGames();
-  });
+      <span class="gm-tags"><i>👥 ${g.jog}</i><i>${esc(g.fmt)}</i><i class="ok">jogar</i></span></span></button>`;
+  el.innerHTML = `<div class="gm-hero"><b>Games</b><small>Chame a galera, jogue junto e ganhe Agapix. Quem termina primeiro pontua mais! 🔒 Print bloqueado durante as partidas.</small></div>
+    <h2>Destaques</h2>${GAMES.filter(g => g.destaque).map(card).join("")}
+    <h2>Para a galera</h2>${GAMES.filter(g => !g.destaque && !["meiapista","sinal"].includes(g.id)).map(card).join("")}
+    <h2>Em dupla ou contra o tempo</h2>${GAMES.filter(g => ["meiapista","sinal"].includes(g.id)).map(card).join("")}`;
+  el.querySelectorAll(".gm-card").forEach(b => b.onclick = () => { gameAberto = b.dataset.g; carregarGames(el); });
 }
+window.voltarGames = () => { gameAberto = null; if (window.gFechar) window.gFechar(); carregarGames(); };
 window.carregarGames = carregarGames;
 
 /* ---------- Jogos: placar, quiz, enquetes ---------- */
@@ -553,7 +553,8 @@ const CARDS_R = [
   ["meditacoes", IC.livro, "Meditações", "Texto do dia"],
   ["videos", SVG('<rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9.5l5 2.5-5 2.5z"/>'), "Vídeos para meditar", "Pastores e convidados"],
   ["gincana", IC.trofeu, "Gincana", "Provas e pontos das equipes"],
-  ["jogos", SVG('<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="15.5" cy="11.5" r="1"/><circle cx="17.5" cy="13.8" r="1"/>'), "Jogos 1x1 e em grupo", "Forca e jogo da memória"],
+  ["jogos", SVG('<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="15.5" cy="11.5" r="1"/><circle cx="17.5" cy="13.8" r="1"/>'), "Forca e memória", "Prêmio e limite dos jogos antigos"],
+  ["games", SVG('<path d="M6.5 7h11a4.5 4.5 0 0 1 4.4 5.5l-1 4.4a2.6 2.6 0 0 1-4.5 1.1L14.6 16H9.4l-1.8 2a2.6 2.6 0 0 1-4.5-1.1l-1-4.4A4.5 4.5 0 0 1 6.5 7z"/><path d="M7.5 10.5v3M6 12h3"/>'), "Games", "X1, Desconectados, tabuleiro… prêmios e perguntas"],
   ["roleta", SVG('<circle cx="12" cy="13" r="8"/><path d="M12 5v16M4 13h16M6.3 7.3l11.4 11.4M17.7 7.3L6.3 18.7"/><path d="M10 2h4l-2 3z"/>'), "Roleta Ágape", "Giro grátis a cada 8 h"],
   ["placar", IC.telao, "Placar no telão", "Com QR para ver por prova"],
   ["sorteio", SVG('<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 4"/><circle cx="12" cy="12" r="1.5"/>'), "Sorteio", "Roleta de nomes"],
@@ -577,7 +578,7 @@ const CARDS_R = [
 ];
 const CATEGORIAS = [
   ["Programação", "Cronograma, check-in, cardápio, meditações e vídeos", ["programacao","cardapio","meditacoes","videos"]],
-  ["Gincana e jogos", "Pontos, jogos, roleta, telão, sorteio, desafios, quiz e enquetes", ["gincana","jogos","roleta","placar","sorteio","desafios","quiz","enquetes"]],
+  ["Gincana e jogos", "Pontos, jogos, roleta, telão, sorteio, desafios, quiz e enquetes", ["gincana","games","jogos","roleta","placar","sorteio","desafios","quiz","enquetes"]],
   ["Comunidade, rádio e leilão", "Mural, rádio, Reconeclicado, memórias e leilão", ["oracao","radio","concurso","memorias","leilao"]],
   ["Liberar para os clientes", "Ranking, retrospectiva e amigo de oração", ["ranking","retro","amigos"]],
   ["Pessoas e banco", "Cadastro, cartões, subgerente, regras, metas e backup", ["lote","cartoes","sub","regras","metas","backup"]]
@@ -610,7 +611,7 @@ window.abrirRetiro = function(sub){
   $("#r-voltar").onclick = () => abrirRetiro();
   window.scrollTo(0, 0);
   ({ programacao: gProgramacao, cardapio: gCardapio, desafios: gDesafios, meditacoes: gMeditacoes, quiz: gQuiz, enquetes: gEnquetes,
-     leilao: gLeilao, oracao: gOracao, placar: gPlacar, gincana: () => window.gGincana(), sorteio: () => window.gSorteio(), radio: () => window.estudioRadio("#r-c"), videos: () => window.gVideos("#r-c"), memorias: () => window.memorias("#r-c", true), concurso: () => window.gConcurso("#r-c"), jogos: () => window.gJogos("#r-c"), roleta: () => window.gRoleta("#r-c"), amigos: () => window.gAmigos("#r-c") })[subR]();
+     leilao: gLeilao, oracao: gOracao, placar: gPlacar, gincana: () => window.gGincana(), sorteio: () => window.gSorteio(), radio: () => window.estudioRadio("#r-c"), videos: () => window.gVideos("#r-c"), memorias: () => window.memorias("#r-c", true), concurso: () => window.gConcurso("#r-c"), jogos: () => window.gJogos("#r-c"), games: () => window.gGamesPainel("#r-c"), roleta: () => window.gRoleta("#r-c"), amigos: () => window.gAmigos("#r-c") })[subR]();
 };
 
 /* ---------- PRA MIM: o gerente também participa do retiro ---------- */
@@ -620,7 +621,7 @@ const CARDS_EU = [
   ["meditacao", IC.livro, "Meditação do dia", "Texto e vídeos para meditar"],
   ["radio", SVG('<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M7 8l10-5"/><circle cx="15" cy="14" r="3"/><path d="M6 12h4M6 16h4"/>'), "Rádio", "Mandar recado ou pedir música"],
   ["scrap", SVG('<rect x="4" y="3" width="16" height="18" rx="2"/><rect x="7" y="6" width="10" height="8" rx="1"/><path d="M7 17h6"/>'), "Scrapbook", "Molduras do retiro para postar"],
-  ["jogos", SVG('<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="15.5" cy="11.5" r="1"/><circle cx="17.5" cy="13.8" r="1"/>'), "Jogos", "Forca e memória com a galera"]
+  ["jogos", SVG('<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="15.5" cy="11.5" r="1"/><circle cx="17.5" cy="13.8" r="1"/>'), "Games", "Todos os jogos com a galera"]
 ];
 window.abrirPraMim = function(sub){
   const el = $("#aba-eu"); if (!el) return;
@@ -635,7 +636,7 @@ window.abrirPraMim = function(sub){
   $("#eu-voltar").onclick = () => abrirPraMim();
   window.scrollTo(0, 0);
   const c = $("#eu-c");
-  ({ amigo: () => window.amigoOracao(c), concurso: () => window.reconeclicado(c), meditacao: () => feMeditacao(c), radio: () => window.radioCliente(c), scrap: () => window.scrapbook(c), jogos: () => window.jogosSala(c) })[sub]();
+  ({ amigo: () => window.amigoOracao(c), concurso: () => window.reconeclicado(c), meditacao: () => feMeditacao(c), radio: () => window.radioCliente(c), scrap: () => window.scrapbook(c), jogos: () => { gameAberto = null; carregarGames(c); } })[sub]();
 };
 window.alternarLiberacao = function(item){
   const lig = item === "ranking" ? cfgCache && cfgCache.ranking_publico : cfgCache && cfgCache.retrospectiva_liberada;
