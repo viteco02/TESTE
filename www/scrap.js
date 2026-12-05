@@ -1,5 +1,5 @@
 /* =====================================================================
-   Banco Ágape — MEU SCRAPBOOK DO RETIRO (molduras papercraft) e RÁDIO
+   AgaBank — MEU SCRAPBOOK DO RETIRO (molduras papercraft) e RÁDIO
    ===================================================================== */
 {
 const W = 1080, H = 1350;
@@ -386,7 +386,7 @@ const MOLDURAS = [
       x.strokeStyle = "#5E8C64"; x.lineWidth = 10; x.strokeRect(-nw / 2 + 30, -nh / 2 + 30, nw - 60, nh - 60); x.lineWidth = 3; x.strokeRect(-nw / 2 + 50, -nh / 2 + 50, nw - 100, nh - 100);
       x.globalAlpha = .22; x.lineWidth = 1.5; for (let i = 0; i < 40; i++) { x.beginPath(); x.ellipse(0, 0, 140 + i * 9, 90 + i * 6, i * 0.08, 0, 6.28); x.stroke(); } x.globalAlpha = 1;
       x.fillStyle = "#2F5E3A"; x.font = "900 64px 'Museo Sans', Montserrat, sans-serif"; x.textAlign = "left"; x.fillText("100", -nw / 2 + 70, -nh / 2 + 140); x.textAlign = "right"; x.fillText("100", nw / 2 - 70, nh / 2 - 80);
-      x.textAlign = "center"; x.font = "800 30px 'Museo Sans', Montserrat, sans-serif"; linhaRec(x, "BANCO ÁGAPE ·", "2027", 0, -nh / 2 + 72, 24, true); x.restore();
+      x.textAlign = "center"; x.font = "800 30px 'Museo Sans', Montserrat, sans-serif"; linhaRec(x, "AGABANK ·", "2027", 0, -nh / 2 + 72, 24, true); x.restore();
       moldura(x, s, "#5E8C64", 12); desenharFoto(x, s, f[0], 0);
       const tx = G.vert ? 540 : G.tit.x + 10, ty = G.vert ? G.tit.y - 30 : G.tit.y + 300;
       escrever(x, "fiquei rico(a) de", tx - 20, ty - 70, { tam: 60, fonte: "Caveat", cor: COR.cafe, rot: -3 });
@@ -521,7 +521,7 @@ const MOLDURAS = [
       escrever(x, h1, CW / 2, (G.vert ? 330 : 300) + st, { tam: G.vert ? 64 : 58, fonte: "Mont", cor: "#1E1A17", largura: CW - 80 });
       x.save(); x.strokeStyle = "#1E1A17"; x.lineWidth = 3; x.strokeRect(s.cx - s.w / 2 - 8, s.cy - s.h / 2 - 8, s.w + 16, s.h + 16); x.restore();
       desenharFoto(x, s, f[0], 0);
-      const linhas = ["Testemunhas afirmam que a pessoa", "foi vista louvando, orando e rindo", "como nunca. Fontes do Banco Ágape", "confirmam: saldo de alegria lotado."];
+      const linhas = ["Testemunhas afirmam que a pessoa", "foi vista louvando, orando e rindo", "como nunca. Fontes do AgaBank", "confirmam: saldo de alegria lotado."];
       const ly = s.cy + s.h / 2 + 50, colW = G.vert ? (CW - 120) / 2 : 560, cols = G.vert ? [60, CW / 2 + 10] : [1300];
       if (G.vert) cols.forEach((cx, k) => linhas.forEach((l, i) => escrever(x, (k ? linhas[(i + 2) % 4] : l), cx, ly + i * 36, { tam: 26, fonte: "Serif", cor: "#2A2420", alinhar: "left", largura: colW })));
       else { linhas.concat(linhas).forEach((l, i) => escrever(x, l, 1300, 420 + i * 40, { tam: 26, fonte: "Serif", cor: "#2A2420", alinhar: "left", largura: 560 })); escrever(x, "“Melhor fim de semana\nda minha vida”", 1580, 800, { tam: 40, fonte: "Serif", cor: COR.ver }); }
@@ -544,7 +544,7 @@ const MOLDURAS = [
       if (v) escrever(x, "rolo de memórias", 540, CH - 90, { tam: 66, fonte: "Marker", cor: COR.cafe, rot: -2 });
       else escrever(x, "rolo de memórias", 1650, 1010, { tam: 50, fonte: "Marker", cor: COR.cafe, rot: -2 });
       fita(x, G.tr[0] - 40, G.tr[1] - 30, 220, 32, "rgba(245,194,63,.85)", "listras") } },
-  { id: "recibo", nome: "Comprovante do Banco Ágape", n: 1,
+  { id: "recibo", nome: "Comprovante do AgaBank", n: 1,
     slots: G => G.vert ? [{ cx: 540, cy: FMT === "story" ? 560 : 470, w: 600, h: FMT === "story" ? 600 : 460, filtro: "grayscale(1) contrast(1.2) brightness(1.05)", tom: false }]
       : [{ cx: 640, cy: 540, w: 560, h: 720, filtro: "grayscale(1) contrast(1.2) brightness(1.05)", tom: false }],
     desenhar(x, f, G){ gradiente(x, ["#F5C23F", "#EE7A2C"], !G.vert); const s = this.slots(G)[0], v = G.vert;
@@ -558,7 +558,7 @@ const MOLDURAS = [
       desenharFoto(x, s, f[0], 0);
       const L = v ? 540 - rw / 2 + 60 : 960, R = v ? 540 + rw / 2 - 60 : 960 + 560, top = v ? s.cy + s.h / 2 + 50 : 140;
       const tx = (t, y, o) => escrever(x, t, o && o.c ? (L + R) / 2 : L, y, Object.assign({ tam: 30, fonte: "MontB", cor: "#2A2420", alinhar: o && o.c ? "center" : "left", largura: R - L }, o || {}));
-      tx("BANCO ÁGAPE", top, { c: 1, tam: 44, fonte: "Mont" }); tx("COMPROVANTE DE MOMENTO", top + 50, { c: 1, tam: 26 });
+      tx("AGABANK", top, { c: 1, tam: 44, fonte: "Mont" }); tx("COMPROVANTE DE MOMENTO", top + 50, { c: 1, tam: 26 });
       const itens = [["Abraços recebidos", "∞"], ["Louvor", "100%"], ["Novos amigos", "+ muitos"], ["Agapix ganhos", "α$ ✓"], ["Saudade", "garantida"]];
       x.save(); x.strokeStyle = "#2A2420"; x.setLineDash([6, 6]); x.lineWidth = 2; x.beginPath(); x.moveTo(L, top + 85); x.lineTo(R, top + 85); x.stroke(); x.restore();
       itens.forEach(([a, b], i) => { tx(a, top + 130 + i * 48); escrever(x, b, R, top + 130 + i * 48, { tam: 30, fonte: "MontB", cor: "#2A2420", alinhar: "right" }); });
@@ -637,7 +637,7 @@ const MOLDURAS = [
       escrever(x, "EM CARTAZ", CW / 2, base - 120, { tam: 30, fonte: "MontB", cor: COR.most, espaco: 10 });
       marca(x, CW / 2, base - 20, { alt: v ? 140 : 160, larg: CW - 140, sombraOn: true });
       escrever(x, "UMA HISTÓRIA REAL DE FÉ, AMIZADE E MUITO AGAPIX", CW / 2, base + 70, { tam: 26, fonte: "MontB", cor: "#E6D6C2", largura: CW - 120 });
-      escrever(x, "DIREÇÃO DE ARTE MINISTÉRIO JOVEM ÁGAPE · TRILHA SONORA O LOUVOR DA GALERA · PRODUÇÃO BANCO ÁGAPE · ELENCO TODOS OS ACAMPANTES", CW / 2, base + 125, { tam: 16, fonte: "MontB", cor: "#9C8F82", largura: CW - 120 });
+      escrever(x, "DIREÇÃO DE ARTE MINISTÉRIO JOVEM ÁGAPE · TRILHA SONORA O LOUVOR DA GALERA · PRODUÇÃO AGABANK · ELENCO TODOS OS ACAMPANTES", CW / 2, base + 125, { tam: 16, fonte: "MontB", cor: "#9C8F82", largura: CW - 120 });
       escrever(x, "5 A 10 DE FEVEREIRO · SÓ NOS RETIROS", CW / 2, base + 175, { tam: 32, fonte: "Mont", cor: COR.most, largura: CW - 120 }) } },
   { id: "vinil", nome: "Capa de disco (vinil)", n: 1,
     slots: G => { const d = G.vert ? 760 : 820; return [{ cx: G.vert ? 470 : 720, cy: G.vert ? G.foto.cy - 40 : 520, w: d, h: d }]; },
@@ -1254,7 +1254,7 @@ function subirArquivo(url, file, progresso){
 }
 const fmtTam = b => b > 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB";
 /* ---------- Google Drive do gerente: cópia automática das memórias ---------- */
-const codigoApps = segredo => `// Banco Ágape → Google Drive (cole tudo isto no Apps Script)
+const codigoApps = segredo => `// AgaBank → Google Drive (cole tudo isto no Apps Script)
 const SEGREDO = "${segredo}";
 const PASTA_PRINCIPAL = "Reconectados 2027 — acervo do retiro";
 

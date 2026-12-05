@@ -1,6 +1,6 @@
 {
   "appId": "br.com.casadoja.bancoagape",
-  "appName": "Banco Ágape",
+  "appName": "AgaBank",
   "webDir": "www",
   "android": {
     "backgroundColor": "#4A3024"

@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/icone-192.png">
 <link rel="apple-touch-icon" href="img/icone-192.png">
-<title>Banco Ágape</title>
+<title>AgaBank</title>
 <style>
 :root{
   --cafe:#4A3024; --cafe2:#3A251B; --marrom:#5E3E2E; --marrom2:#7A5641; --mostarda:#F5C23F; --mostarda2:#FFD05C;
@@ -368,13 +368,25 @@ html.noite .gm-card{background:rgba(255,255,255,.05);border-color:rgba(255,255,2
 button,input,select,textarea{font-family:inherit}
 h1,h2,.saldo,.marca b,.marca-login b,.gm-hero b,.gx-hero b,.gx-cod b,.x1-cont b,.x1-vs,.x1-p span,.st-letra b,.mm-eq span,.mm-palavra b,.mm-big,.qs-eu b,.inf-seg b,.rl-topo b,.rl-premio>b,.gx-fim h3,.gx-trofeu+h3,.tb-dado,.sn-fim,.dc-intro b,.dc-reu h3,.bb-tema,.bb-bum,.mp-topo,.sn-etapa,.ds-mask,.gx-ptxt.mono,.dt-dial,.rl-stats b,.dc-papel,.gx-ganhou b,.cd-cab b,.md-hero b{font-family:var(--fonte-apoio);font-weight:400!important;letter-spacing:.3px}
 .saldo{letter-spacing:0}h2{letter-spacing:1.2px}
+
+.hub{margin-top:4px}.hub-tit{margin:6px 2px 12px}.hub-tit b{display:block;font-family:var(--fonte-apoio);font-weight:400;font-size:26px;letter-spacing:.3px}.hub-tit small{display:block;color:var(--cinza);font-size:14px;margin-top:2px}
+.hub-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hub-i{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px 12px;border-radius:18px;border:1px solid var(--linha);background:var(--creme);color:var(--cafe);box-shadow:var(--sombra);font:inherit;cursor:pointer;min-height:118px}
+.hub-i:active{transform:scale(.97)}.hub-i b{font-size:15.5px;font-weight:800;line-height:1.2}.hub-i small{font-size:12.5px;color:var(--cinza);line-height:1.3}
+.hub-ic{width:42px;height:42px;border-radius:13px;background:rgba(245,194,63,.25);display:grid;place-items:center;font-size:22px;flex:none}
+html.noite .hub-i{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1);color:#F3E9DC}
+.hub-cab{display:flex;align-items:center;gap:10px;margin:4px 0 10px;padding:6px 0}
+.hub-cab small{display:block;font-size:11.5px;color:var(--cinza);font-weight:700;text-transform:uppercase;letter-spacing:.8px}.hub-cab b{display:block;font-size:19px;font-family:var(--fonte-apoio);font-weight:400}
+.hub-volta{width:40px;height:40px;border-radius:12px;border:1px solid var(--linha);background:var(--creme);font-size:26px;line-height:1;color:inherit;cursor:pointer;flex:none}
+html.noite .hub-volta{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
+.hub-cab .hub-ic{width:36px;height:36px;font-size:19px}
 </style>
 </head>
 <body>
 <div id="abertura" aria-hidden="true">
   <div class="ab-centro">
     <img class="ab-setas" src="img/setas.png" alt="">
-    <div class="ab-nome">BANCO ÁGAPE</div>
+    <div class="ab-nome">AGABANK</div>
     <div class="ab-sub">O banco oficial do Retiro Espiritual 2027</div>
     <div class="ab-pilhas"><i class="moeda-cai" style="--x:-64px;--y:0px;--d:1.35s;--r:-25deg;z-index:1"></i><i class="moeda-cai" style="--x:0px;--y:0px;--d:1.46s;--r:18deg;z-index:1"></i><i class="moeda-cai" style="--x:64px;--y:0px;--d:1.57s;--r:-12deg;z-index:1"></i><i class="moeda-cai" style="--x:-64px;--y:-9px;--d:1.68s;--r:30deg;z-index:2"></i><i class="moeda-cai" style="--x:0px;--y:-9px;--d:1.79s;--r:-20deg;z-index:2"></i><i class="moeda-cai" style="--x:64px;--y:-9px;--d:1.90s;--r:14deg;z-index:2"></i><i class="moeda-cai" style="--x:-64px;--y:-18px;--d:2.01s;--r:-28deg;z-index:3"></i><i class="moeda-cai" style="--x:0px;--y:-18px;--d:2.12s;--r:22deg;z-index:3"></i><i class="moeda-cai" style="--x:64px;--y:-18px;--d:2.23s;--r:-16deg;z-index:3"></i><i class="moeda-cai" style="--x:0px;--y:-27px;--d:2.34s;--r:10deg;z-index:4"></i></div>
   </div>
@@ -383,7 +395,7 @@ h1,h2,.saldo,.marca b,.marca-login b,.gm-hero b,.gx-hero b,.gx-cod b,.x1-cont b,
 <!-- LOGIN -->
 <section id="tela-login">
   <div class="login-topo">
-    <div class="marca-login"><div class="selo"><img src="img/setas.png" alt="" class="setas-img"></div><div><b>Banco Ágape</b><small>O banco oficial do Retiro Espiritual 2027</small></div></div>
+    <div class="marca-login"><div class="selo"><img src="img/setas.png" alt="" class="setas-img"></div><div><b>AgaBank</b><small>O banco oficial do Retiro Espiritual 2027</small></div></div>
     <img class="logo-tema" src="img/reconectados.png" alt="Reconectados" width="692" height="336">
   </div>
   <form id="form-login" class="cartao-papel" autocomplete="off">
@@ -400,7 +412,7 @@ h1,h2,.saldo,.marca b,.marca-login b,.gm-hero b,.gx-hero b,.gx-cod b,.x1-cont b,
     <label class="lembrar"><input type="checkbox" id="l-lembrar" checked><span class="chave"></span>Continuar conectado</label>
     <div id="l-erro" class="erro hidden"></div>
     <button class="btn amarelo" id="l-btn" type="submit">Entrar como cliente</button>
-    <p class="ajuda-login">Esqueceu o PIN? Procure o gerente do Banco Ágape.</p>
+    <p class="ajuda-login">Esqueceu o PIN? Procure o gerente do AgaBank.</p>
   </form>
 </section>
 
@@ -408,7 +420,7 @@ h1,h2,.saldo,.marca b,.marca-login b,.gm-hero b,.gx-hero b,.gx-cod b,.x1-cont b,
 <section id="tela-cliente" class="hidden">
   <header class="topo"><div class="in">
     <div class="marca"><div class="selo"><img src="img/setas.png" alt="" class="setas-img"></div>
-      <div><b>Banco Ágape</b><small class="sub-rec"><img class="rec" src="img/reconectados-texto.png" alt="Reconectados"> 2027</small></div></div>
+      <div><b>AgaBank</b><small class="sub-rec"><img class="rec" src="img/reconectados-texto.png" alt="Reconectados"> 2027</small></div></div>
     <div class="acoes"><button class="icone-btn" id="c-sino" aria-label="Notificações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="badge hidden"></span></button>
     <button class="icone-btn" id="c-menu" aria-label="Opções"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button></div>
   </div></header>
@@ -437,10 +449,10 @@ h1,h2,.saldo,.marca b,.marca-login b,.gm-hero b,.gx-hero b,.gx-cod b,.x1-cont b,
   <div class="wrap hidden" id="aba-c-jogos"></div>
   <div class="wrap hidden" id="aba-c-games"></div>
   <nav class="abas" id="abas-c"><div class="in">
-    <button class="ativa" data-aba="banco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20h18"/></svg>Banco</button>
+    <button class="ativa" data-aba="banco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20h18"/></svg>Início</button>
     <button data-aba="agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M7.5 14h3M13.5 14h3M7.5 17.5h3"/></svg>Retiro</button>
     <button data-aba="fe"><svg viewBox="0 0 256 256" fill="currentColor" stroke="none"><path d="M235.32,180l-36.24-36.25L162.62,28.7A20,20,0,0,0,128,26.66,20,20,0,0,0,93.38,28.7L56.92,143.79,20.68,180a16,16,0,0,0,0,22.62l32.69,32.69a16,16,0,0,0,22.63,0L124.28,187a40.68,40.68,0,0,0,3.72-4.29,40.68,40.68,0,0,0,3.72,4.29L180,235.32a16,16,0,0,0,22.63,0l32.69-32.69A16,16,0,0,0,235.32,180ZM64.68,224,32,191.32l12.69-12.69,32.69,32.69ZM120,158.75a23.85,23.85,0,0,1-7,17L88.68,200,56,167.32l13.65-13.66a8,8,0,0,0,2-3.34l37-116.68a8.13,8.13,0,0,1,.18-.53A4,4,0,0,1,120,34.75Zm23,17a23.85,23.85,0,0,1-7-17v-124a4,4,0,0,1,7.15-1.83,8.13,8.13,0,0,1,.18.53l37,116.68a8,8,0,0,0,2,3.34L200,167.32,167.32,200ZM191.32,224,158.63,191.32l12.69-12.69L204,211.32Z"/></svg>Espiritual</button>
-    <button data-aba="jogos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Desafios</button>
+    <button data-aba="jogos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Gincana</button>
     <button data-aba="games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 7h11a4.5 4.5 0 0 1 4.4 5.5l-1 4.4a2.6 2.6 0 0 1-4.5 1.1L14.6 16H9.4l-1.8 2a2.6 2.6 0 0 1-4.5-1.1l-1-4.4A4.5 4.5 0 0 1 6.5 7z"/><path d="M7.5 10.5v3M6 12h3"/><circle cx="15.5" cy="11" r=".6" fill="currentColor"/><circle cx="17.5" cy="13" r=".6" fill="currentColor"/></svg>Games</button>
     <button data-aba="estudio" class="so-radio hidden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>Estúdio</button>
   </div></nav>
@@ -450,7 +462,7 @@ h1,h2,.saldo,.marca b,.marca-login b,.gm-hero b,.gx-hero b,.gx-cod b,.x1-cont b,
 <section id="tela-gerente" class="hidden">
   <header class="topo"><div class="in">
     <div class="marca"><div class="selo"><img src="img/setas.png" alt="" class="setas-img"></div>
-      <div><b>Banco Ágape</b><small>Painel do gerente</small></div></div>
+      <div><b>AgaBank</b><small>Painel do gerente</small></div></div>
     <div class="acoes"><button class="icone-btn" id="g-sino" aria-label="Notificações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="badge hidden"></span></button>
     <button class="icone-btn" id="g-atualizar" aria-label="Atualizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div>
   </div></header>
@@ -514,15 +526,15 @@ h1,h2,.saldo,.marca b,.marca-login b,.gm-hero b,.gx-hero b,.gx-cod b,.x1-cont b,
       <button class="btn claro" id="g-pin" type="button">Trocar meu PIN</button>
       <button class="btn" id="g-sair" type="button">Sair</button>
     </div>
-    <p style="color:var(--cinza);font-size:13px;text-align:center;margin-top:18px">Banco Ágape · Retiro Espiritual <img class="rec" src="img/reconectados-texto-escuro.png" alt="Reconectados"> 2027</p>
+    <p style="color:var(--cinza);font-size:13px;text-align:center;margin-top:18px">AgaBank · Retiro Espiritual <img class="rec" src="img/reconectados-texto-escuro.png" alt="Reconectados"> 2027</p>
   </div>
 
   <nav class="abas" id="abas-g"><div class="in">
-    <button class="ativa" data-aba="enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 10v4M18 10v4"/></svg>Pagamentos</button>
-    <button data-aba="clientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.8 3 2.6 3.5 5.2"/></svg>Clientes</button>
+    <button class="ativa" data-aba="enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 10v4M18 10v4"/></svg>Pagar</button>
+    <button data-aba="clientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.8 3 2.6 3.5 5.2"/></svg>Pessoas</button>
     <button data-aba="retiro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M5 20V10l7-6 7 6v10"/><path d="M10 20v-5h4v5"/></svg>Retiro</button>
     <button data-aba="eu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg>Pra mim</button>
-    <button data-aba="extrato"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h8"/></svg>Controle</button>
+    <button data-aba="extrato"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h8"/></svg>Histórico</button>
     <button data-aba="conta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Conta</button>
   </div></nav>
 </section>
@@ -834,7 +846,7 @@ async function ativarPush(){
     let st = await P.checkPermissions();
     if (st.receive === "prompt" || st.receive === "prompt-with-rationale") st = await P.requestPermissions();
     if (st.receive !== "granted") return;
-    await P.createChannel({ id: "banco-agape", name: "Banco Ágape", description: "Agapix recebidos, avisos e segurança", importance: 4, visibility: 1, vibration: true, sound: "agapix.wav" });
+    await P.createChannel({ id: "banco-agape", name: "AgaBank", description: "Agapix recebidos, avisos e segurança", importance: 4, visibility: 1, vibration: true, sound: "agapix.wav" });
     if (!ativarPush._ouvindo) {
       ativarPush._ouvindo = true;
       P.addListener("registration", t => { if (sessao) rpc("registrar_dispositivo", { p_token: sessao.token, p_fcm: t.value }).catch(()=>{}); });
@@ -896,8 +908,8 @@ function dadosComprovante(t){
   const eu = `${minhaConta?.nome || sessao.nome} · conta ${String(minhaConta?.numero || "").padStart(4, "0")}`;
   if (/^Enviado para /.test(desc)) return { tipo: "Transferência enviada", de: eu, para: desc.replace(/^Enviado para /, ""), msg };
   if (/^Recebido de /.test(desc)) return { tipo: "Transferência recebida", de: desc.replace(/^Recebido de /, ""), para: eu, msg };
-  if (t.valor > 0) return { tipo: "Crédito de Agapix", de: "Banco Ágape", para: eu, msg: desc };
-  return { tipo: "Débito de Agapix", de: eu, para: "Banco Ágape", msg: desc };
+  if (t.valor > 0) return { tipo: "Crédito de Agapix", de: "AgaBank", para: eu, msg: desc };
+  return { tipo: "Débito de Agapix", de: eu, para: "AgaBank", msg: desc };
 }
 async function desenharComprovante(t){
   const d = dadosComprovante(t), W = 720, H = 1230, c = document.createElement("canvas"); c.width = W; c.height = H;
@@ -910,7 +922,7 @@ async function desenharComprovante(t){
   x.fillStyle = "#F5C23F"; x.fillRect(0, 186, W, 6);
   // setas da marca
   pintarSetas(x, 56, 52, 24 * 3.4);
-  x.fillStyle = "#FFFFFF"; x.font = F(900, 40); x.fillText("BANCO ÁGAPE", 160, 96);
+  x.fillStyle = "#FFFFFF"; x.font = F(900, 40); x.fillText("AGABANK", 160, 96);
   x.fillStyle = "#E9DCCF"; x.font = F(600, 21); x.fillText("O banco oficial do Retiro Espiritual 2027", 160, 132);
   x.fillStyle = "#7A5641"; x.font = F(800, 22); x.fillText("COMPROVANTE", 56, 250);
   x.fillStyle = "#4A3024"; x.font = F(900, 34); x.fillText(d.tipo, 56, 296);
@@ -954,7 +966,7 @@ async function abrirComprovante(t, titulo){
     const nome = `comprovante-agape-${t.id}.png`;
     try {
       const arq = new File([await (await fetch(url)).blob()], nome, { type: "image/png" });
-      if (navigator.canShare && navigator.canShare({ files: [arq] })) { await navigator.share({ files: [arq], title: "Comprovante Banco Ágape" }); return; }
+      if (navigator.canShare && navigator.canShare({ files: [arq] })) { await navigator.share({ files: [arq], title: "Comprovante AgaBank" }); return; }
     } catch (e) { if (e && e.name === "AbortError") return; }
     try { const a = document.createElement("a"); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); toast("Comprovante baixado"); }
     catch (e) { toast("Toque e segure na imagem para salvar."); }
@@ -963,7 +975,7 @@ async function abrirComprovante(t, titulo){
     try {
       const nome = `comprovante-agape-${t.id}.png`;
       const r = await Capacitor.Plugins.Filesystem.writeFile({ path: nome, data: url.split(",")[1], directory: "CACHE" });
-      await Capacitor.Plugins.Share.share({ title: "Comprovante Banco Ágape", files: [r.uri], dialogTitle: "Compartilhar comprovante" });
+      await Capacitor.Plugins.Share.share({ title: "Comprovante AgaBank", files: [r.uri], dialogTitle: "Compartilhar comprovante" });
     } catch (e) { if (!/cancel/i.test(String(e && e.message))) toast("Não consegui compartilhar."); }
   };
 }
@@ -1053,7 +1065,7 @@ async function abrirScanner(titulo = "Escanear QR Code", texto = "Aponte a câme
     const k = Math.min(1, 1200 / Math.max(img.width, img.height)); c.width = img.width * k; c.height = img.height * k;
     const x = c.getContext("2d"); x.drawImage(img, 0, 0, c.width, c.height);
     const cod = decodificar(x.getImageData(0, 0, c.width, c.height), c.width, c.height);
-    cod ? (pararCamera(), tratarQR(cod)) : mostrarErro("Não encontrei um QR Code do Banco Ágape nessa foto.");
+    cod ? (pararCamera(), tratarQR(cod)) : mostrarErro("Não encontrei um QR Code do AgaBank nessa foto.");
   };
   // no app: pede a permissão da câmera ao Android antes de abrir
   const AN = window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && Capacitor.Plugins.AlertaOracao;
@@ -1238,7 +1250,7 @@ function desenharPessoas(){
       <div class="meio" style="flex:1;min-width:0"><div class="t1" style="font-weight:700">${esc(c.nome)}</div>
       <div class="t2" style="font-size:12.5px;color:var(--cinza)">nº ${String(c.numero).padStart(4,"0")}${c.grupo?" · "+esc(c.grupo):""}</div></div>
       <div style="font-weight:800">${fmt(c.saldo)}</div></div>`).join("")
-    : `<div class="vazio">${clientesAtivos().length ? "Ninguém encontrado." : "Nenhum cliente ainda. Cadastre na aba Clientes."}</div>`;
+    : `<div class="vazio">${clientesAtivos().length ? "Ninguém encontrado." : "Nenhum cliente ainda. Cadastre na aba Pessoas."}</div>`;
   $$("#g-pessoas .pessoa").forEach(p => p.onclick = () => {
     const id = p.dataset.id; selecionados.has(id) ? selecionados.delete(id) : selecionados.add(id);
     p.classList.toggle("sel"); contarSel();
@@ -1390,7 +1402,7 @@ function desenharPainel(e){
   const kpi = (rot, v, sub, cor) => `<div class="kpi"><small>${rot}</small><b style="${cor ? "color:" + cor : ""}">${v}</b>${sub ? `<span>${sub}</span>` : ""}</div>`;
   const orig = Object.entries(e.por_origem || {}).sort((a, b) => b[1] - a[1]), maxO = Math.max(1, ...orig.map(o => o[1]));
   const dia = d => { const [y, m, dd] = d.split("-").map(Number); return new Date(y, m - 1, dd).toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" }).replace(".", ""); };
-  $("#g-painel").innerHTML = `<h2 style="margin-top:6px">Controle da economia</h2>
+  $("#g-painel").innerHTML = `<h2 style="margin-top:6px">Histórico e economia</h2>
     <div class="kpis">
       ${kpi("Em circulação", agTxt(e.circulacao), `${e.com_saldo} de ${e.clientes} clientes com saldo`)}
       ${kpi("Injetado no total", "+ " + agTxt(e.injetado), "tudo que entrou na economia", "var(--verde)")}

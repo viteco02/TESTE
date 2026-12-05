@@ -1,4 +1,4 @@
-// Banco Ágape — servidor dos Games: valida a sessão, roda o motor do jogo, salva o estado e paga os prêmios
+// AgaBank — servidor dos Games: valida a sessão, roda o motor do jogo, salva o estado e paga os prêmios
 import { createClient } from "npm:@supabase/supabase-js@2";
 import * as M from "./motor.js";
 import * as D from "./dados.js";

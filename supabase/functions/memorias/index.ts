@@ -1,4 +1,4 @@
-// Banco Ágape — acervo de memórias (fotos e vídeos do retiro)
+// AgaBank — acervo de memórias (fotos e vídeos do retiro)
 // enviar: valida a sessão e devolve um link de upload assinado (o arquivo vai direto do celular para o Storage)
 // listar: devolve as memórias com links temporários para ver/baixar
 import { createClient } from "npm:@supabase/supabase-js@2";

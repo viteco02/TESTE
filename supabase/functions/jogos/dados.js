@@ -1,4 +1,4 @@
-// Banco Ágape — conteúdo dos games (perguntas, palavras, personagens, mapa)
+// AgaBank — conteúdo dos games (perguntas, palavras, personagens, mapa)
 // Versículos citados na Almeida Revista e Corrigida (ARC).
 
 export const CATEGORIAS = {

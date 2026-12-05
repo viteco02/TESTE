@@ -1,4 +1,4 @@
-// Banco Ágape — envia a notificação push (Firebase Cloud Messaging) de uma linha de public.notificacoes.
+// AgaBank — envia a notificação push (Firebase Cloud Messaging) de uma linha de public.notificacoes.
 // É chamada pelo gatilho do banco logo depois que a notificação é criada.
 // Enquanto o segredo FIREBASE_SERVICE_ACCOUNT não existir, ela não faz nada (push desligado).
 import { createClient } from "npm:@supabase/supabase-js@2";

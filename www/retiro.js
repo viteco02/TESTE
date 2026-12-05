@@ -1,5 +1,5 @@
 /* =====================================================================
-   Banco Ágape — módulo do RETIRO
+   AgaBank — módulo do RETIRO
    Agenda + check-in, meditação, desafios, oração, diário, placar,
    quiz, enquetes, medalhas e catálogo do leilão (cliente e gerente)
    ===================================================================== */
@@ -33,6 +33,41 @@ const diaNome = k => { const [y,m,d] = k.split("-").map(Number); const x = new D
   const hoje = diaChave(Date.now()); if (k === hoje) return "Hoje";
   return x.toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" }).replace(".", ""); };
 const erroModal = e => abrirModal(`<h3>Ops!</h3><p>${esc(e.message || e)}</p><button class="btn claro" onclick="fecharModal()">Fechar</button>`);
+/* ---------- menus em cartões: cada item com ícone e "para que serve" ---------- */
+const MENUS = {
+  agenda: { titulo: "Retiro", sub: "Tudo do retiro num lugar só.", cont: "ag-c", itens: [
+    ["programacao", "📅", "Cronograma", "O que acontece hoje e a que horas"], ["cardapio", "🍽️", "Cardápio", "As refeições de cada dia"],
+    ["radio", "📻", "Rádio", "Peça uma música ou mande um recado"], ["concurso", "📸", "Reconeclicado", "Concurso de fotos do retiro"],
+    ["scrap", "📒", "Scrapbook", "Sua foto numa moldura especial"], ["memorias", "🎞️", "Memórias", "Fotos e vídeos da galera"],
+    ["leilao", "🔨", "Leilão", "Veja os itens e dê lances com Agapix"]] },
+  fe: { titulo: "Espiritual", sub: "Seu tempo com Deus durante o retiro.", cont: "fe-c", itens: [
+    ["meditacao", "📖", "Meditação do dia", "A leitura e a reflexão de hoje"], ["oracao", "🙏", "Pedidos de oração", "Peça oração e ore pelos outros"],
+    ["amigo", "💛", "Amigo de oração", "A pessoa que você cuida em oração"], ["diario", "📓", "Meu diário", "Suas anotações (só você vê)"]] },
+  jogos: { titulo: "Gincana", sub: "Desafios, pontos e a disputa entre as equipes.", cont: "jg-c", itens: [
+    ["desafios", "🎯", "Desafios", "Missões que valem Agapix"], ["gincana", "🏁", "Provas da gincana", "As provas e quem está na frente"],
+    ["placar", "🏆", "Placar das equipes", "Quanto cada equipe já juntou"], ["ranking", "📊", "Ranking", "Quem mais pontuou no retiro"],
+    ["quiz", "❓", "Quiz", "Responda e ganhe pontos"], ["enquetes", "🗳️", "Enquetes", "Dê sua opinião"], ["medalhas", "🎖️", "Minhas medalhas", "Conquistas que você já ganhou"]] },
+};
+/** Mostra o menu de cartões (atual = null) ou o cabeçalho "‹ voltar" da seção aberta. Devolve true se a seção deve carregar. */
+function menu(raiz, chave, atual, escolher, voltar, filtro, topo = ""){
+  const M = MENUS[chave], itens = filtro ? M.itens.filter(filtro) : M.itens;
+  if (!atual) {
+    if (!raiz.querySelector(".hub")) {
+      raiz.innerHTML = topo + `<div class="hub"><div class="hub-tit"><b>${M.titulo}</b><small>${M.sub} Toque para abrir.</small></div>
+        <div class="hub-grid">${itens.map(([k, ic, n, d]) => `<button class="hub-i" data-k="${k}"><span class="hub-ic">${ic}</span><b>${n}</b><small>${d}</small></button>`).join("")}</div></div>`;
+      raiz.querySelectorAll(".hub-i").forEach(b => b.onclick = () => escolher(b.dataset.k));
+      const t = raiz.querySelector("#jg-retro"); if (t) t.onclick = () => abrirRetrospectiva();
+    }
+    return false;
+  }
+  const cab = raiz.querySelector(`#hub-cab-${chave}`);
+  if (!cab || cab.dataset.k !== atual) {
+    const it = M.itens.find(x => x[0] === atual) || ["", "", M.titulo];
+    raiz.innerHTML = `<div class="hub-cab" id="hub-cab-${chave}" data-k="${atual}"><button class="hub-volta" type="button" aria-label="Voltar">‹</button><span class="hub-ic">${it[1]}</span><div><small>${M.titulo}</small><b>${it[2]}</b></div></div><div id="${M.cont}"></div>`;
+    raiz.querySelector(".hub-volta").onclick = voltar;
+  }
+  return true;
+}
 const seg = (id, itens, ativo) => `<div class="seg" id="${id}">${itens.map(([k,t]) => `<button type="button" data-k="${k}" class="${k===ativo?"on":""}">${t}</button>`).join("")}</div>`;
 const ligarSeg = (id, fn) => { $$(`#${id} button`).forEach(b => b.onclick = () => { $$(`#${id} button`).forEach(o => o.classList.toggle("on", o === b)); try { b.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" }); } catch (e) {} fn(b.dataset.k); });
   const on = $(`#${id} button.on`); if (on) try { on.scrollIntoView({ block: "nearest", inline: "center" }); } catch (e) {} };
@@ -41,10 +76,10 @@ const vazio = t => `<div class="bloco" style="text-align:center;color:var(--cinz
 const val = id => { const e = $(id); return e ? e.value : ""; };
 
 /* ============================ CLIENTE ============================ */
-let subAg = "programacao";
-let abaC = "banco", subFe = "meditacao", subJogos = "desafios", agendaDia = null, cacheAgenda = [];
+let subAg = null;
+let abaC = "banco", subFe = null, subJogos = null, agendaDia = null, cacheAgenda = [];
 
-$$("#abas-c button").forEach(b => b.addEventListener("click", () => trocarAbaC(b.dataset.aba)));
+$$("#abas-c button").forEach(b => b.addEventListener("click", () => { if (b.dataset.aba === abaC) { if (abaC === "agenda") subAg = null; if (abaC === "fe") subFe = null; if (abaC === "jogos") subJogos = null; } trocarAbaC(b.dataset.aba); }));
 function trocarAbaC(a){
   abaC = a;
   $$("#abas-c button").forEach(b => b.classList.toggle("ativa", b.dataset.aba === a));
@@ -142,10 +177,9 @@ async function gCardapio(){
 }
 async function carregarAgenda(silencioso){
   const raiz = $("#aba-c-agenda");
-  if (!$("#ag-seg")) {
-    raiz.innerHTML = seg("ag-seg", [["programacao","Cronograma"],["cardapio","Cardápio"],["concurso","Reconeclicado"],["radio","Rádio"],["scrap","Scrapbook"],["memorias","Memórias"],["leilao","Leilão"]], subAg) + `<div id="ag-c"></div>`;
-    ligarSeg("ag-seg", k => { subAg = k; $$("#ag-seg button").forEach(b => b.classList.toggle("on", b.dataset.k === k)); $("#ag-c").innerHTML = ""; carregarAgenda(); });
-  }
+  const novo = !$(`#hub-cab-agenda[data-k="${subAg}"]`);
+  if (!menu(raiz, "agenda", subAg, k => { subAg = k; carregarAgenda(); window.scrollTo(0, 0); }, () => { subAg = null; carregarAgenda(); })) return;
+  if (silencioso && novo) silencioso = false;
   if (subAg === "radio") { if (!silencioso) window.radioCliente("#ag-c"); return; }
   if (subAg === "scrap") { if (!silencioso) window.scrapbook("#ag-c"); return; }
   if (subAg === "memorias") { if (!silencioso) window.memorias("#ag-c", false); return; }
@@ -203,11 +237,9 @@ window.fazerCheckin = async function(codigo){
 /* ---------- Espiritual ---------- */
 function carregarFe(silencioso){
   const el = $("#aba-c-fe");
-  if (!silencioso || !$("#fe-seg")) {
-    if (subFe === "desafios") subFe = "meditacao";
-    el.innerHTML = seg("fe-seg", [["meditacao","Meditação"],["oracao","Oração"],["amigo","🙏 Amigo"],["diario","Diário"]], subFe) + `<div id="fe-c"></div>`;
-    ligarSeg("fe-seg", k => { subFe = k; carregarFe(); });
-  }
+  if (subFe === "desafios") subFe = null;
+  const novo = !$(`#hub-cab-fe[data-k="${subFe}"]`);
+  if (!menu(el, "fe", subFe, k => { subFe = k; carregarFe(); window.scrollTo(0, 0); }, () => { subFe = null; carregarFe(); })) return;
   ({ meditacao: feMeditacao, oracao: feOracao, diario: feDiario, amigo: () => window.amigoOracao("#fe-c") })[subFe]();
 }
 async function feMeditacao(alvo){
@@ -393,16 +425,14 @@ window.carregarGames = carregarGames;
 /* ---------- Jogos: placar, quiz, enquetes ---------- */
 function carregarJogos(silencioso){
   const el = $("#aba-c-jogos");
-  if (!silencioso || !$("#jg-seg")) {
-    const abas = [["desafios","Desafios"],["gincana","Gincana"],["placar","Equipes α$"]].concat(minhaConta && minhaConta.ranking_publico ? [["ranking","Ranking"]] : [], [["quiz","Quiz"],["enquetes","Enquetes"],["medalhas","Medalhas"]]);
-    if (subJogos === "ranking" && !(minhaConta && minhaConta.ranking_publico)) subJogos = "placar";
-    if (subJogos === "jogos") subJogos = "desafios";
-    el.innerHTML = (minhaConta && minhaConta.retrospectiva ? `<button class="btn amarelo" id="jg-retro" style="margin:6px 0 4px">✨ Ver minha retrospectiva do retiro</button>` : "")
-      + seg("jg-seg", abas, subJogos) + `<div id="jg-c"></div>`;
-    if ($("#jg-retro")) $("#jg-retro").onclick = () => abrirRetrospectiva();
-    ligarSeg("jg-seg", k => { subJogos = k; carregarJogos(); });
-  }
-  if (silencioso && ["enquetes","desafios","jogos"].includes(subJogos)) return; // não atrapalha quem está respondendo
+  const rankOk = minhaConta && minhaConta.ranking_publico;
+  if (subJogos === "ranking" && !rankOk) subJogos = "placar";
+  if (subJogos === "jogos") subJogos = "desafios";
+  const novo = !$(`#hub-cab-jogos[data-k="${subJogos}"]`);
+  if (!menu(el, "jogos", subJogos, k => { subJogos = k; carregarJogos(); window.scrollTo(0, 0); }, () => { subJogos = null; carregarJogos(); }, x => x[0] !== "ranking" || rankOk,
+    minhaConta && minhaConta.retrospectiva ? `<button class="btn amarelo" id="jg-retro" style="margin:6px 0 4px">✨ Ver minha retrospectiva do retiro</button>` : "")) return;
+  if (silencioso && (!novo && ["enquetes","desafios","jogos"].includes(subJogos))) return;
+  if (silencioso && !novo && !["placar","ranking","gincana"].includes(subJogos)) return; // não atrapalha quem está respondendo
   ({ desafios: () => { $("#jg-c").innerHTML = '<div id="dz-c"></div>'; feDesafios(); }, gincana: () => window.jgGincana(), jogos: () => window.jogosSala("#jg-c"), placar: jgPlacar, ranking: jgRanking, quiz: jgQuiz, enquetes: jgEnquetes, medalhas: () => carregarConquistas("#jg-c") })[subJogos]();
 }
 const barrasPlacar = (eq, meu) => { const max = Math.max(1, ...eq.map(e => e.total));
@@ -530,9 +560,9 @@ window.irParaNotificacao = function(n){
     case "conquista": subJogos = "medalhas"; return trocarAbaC("jogos");
     case "amigo": subFe = "amigo"; return trocarAbaC("fe");
     case "jogo": subJogos = "jogos"; return trocarAbaC("jogos");
-    case "concurso": subAg = "concurso"; if ($("#ag-seg")) $("#ag-seg").remove(); return trocarAbaC("agenda");
-    case "radio": subAg = "radio"; if ($("#ag-seg")) $("#ag-seg").remove(); return trocarAbaC("agenda");
-    case "radio_novo": if (sessao.radio) return trocarAbaC("estudio"); subAg = "radio"; if ($("#ag-seg")) $("#ag-seg").remove(); return trocarAbaC("agenda");
+    case "concurso": subAg = "concurso"; return trocarAbaC("agenda");
+    case "radio": subAg = "radio"; return trocarAbaC("agenda");
+    case "radio_novo": if (sessao.radio) return trocarAbaC("estudio"); subAg = "radio"; return trocarAbaC("agenda");
     case "agenda": return trocarAbaC("agenda");
     case "desafio": subJogos = "desafios"; return trocarAbaC("jogos");
     case "oracao": subFe = "oracao"; return trocarAbaC("fe");
@@ -693,7 +723,7 @@ async function gProgramacao(){
     abrirTelao(`<span class="etq am" style="font-size:16px;padding:6px 14px">CHECK-IN · ${agTxt(a.checkin_valor)}</span>
       <h1 style="margin-top:14px">${esc(a.titulo)}</h1><p style="font-size:clamp(16px,2.2vw,24px);color:#E9DCCF;margin:0">${hm(a.inicio)}${a.local ? " · " + esc(a.local) : ""}</p>
       <div class="qr-caixa" style="margin:22px auto">${qrSvg("AGAPIX-CHECKIN:" + a.codigo)}</div>
-      <p style="font-size:clamp(15px,2vw,22px);color:#E9DCCF">Abra o Banco Ágape → Retiro → Cronograma → Escanear QR de check-in</p>`); });
+      <p style="font-size:clamp(15px,2vw,22px);color:#E9DCCF">Abra o AgaBank → Retiro → Cronograma → Escanear QR de check-in</p>`); });
   $$("#r-c [data-pr]").forEach(b => b.onclick = async () => { const a = l.find(x => x.id == b.dataset.pr);
     try { const r = await rpc("ger_presencas", { p_token: sessao.token, p_atividade: a.id });
       abrirModal(`<h3>${esc(a.titulo)}</h3><p><b>${r.presentes.length}</b> presentes · <b>${r.ausentes.length}</b> ainda não fizeram check-in</p>
@@ -715,7 +745,7 @@ function formAtividade(a){
     <div class="linha2"><div><label>Início</label><input id="fa-i" type="time" value="${ini.hora}"></div><div><label>Fim (opcional)</label><input id="fa-f" type="time" value="${fim ? fim.hora : ""}"></div></div>
     <div class="linha2"><div><label>Check-in vale (α$)</label><input id="fa-v" type="number" min="0" inputmode="numeric" value="${a ? a.checkin_valor : 0}"></div>
     <div><label>Tolerância (min)</label><input id="fa-tol" type="number" min="0" inputmode="numeric" value="${a ? a.tolerancia_min : 10}"></div></div>
-    <p style="font-size:12.5px">O check-in abre 15 min antes. Deixe o valor em 0 para pagar depois, em Pagamentos → "Selecionar quem fez check-in". Se colocar um valor, quem escanear até a tolerância ganha na hora.</p>
+    <p style="font-size:12.5px">O check-in abre 15 min antes. Deixe o valor em 0 para pagar depois, na aba Pagar → "Selecionar quem fez check-in". Se colocar um valor, quem escanear até a tolerância ganha na hora.</p>
     <label>Descrição (opcional)</label><input id="fa-ds" maxlength="200" value="${esc(a?.descricao||"")}">
     ${a ? '<button class="link" id="fa-del" style="margin-top:10px">Excluir atividade</button>' : ""}
     ${rodape("fa-ok", "Salvar")}`);

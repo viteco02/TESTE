@@ -1,5 +1,5 @@
 /* =====================================================================
-   Banco Ágape — EXTRAS
+   AgaBank — EXTRAS
    Cartão do cliente, cobrar por QR, som ao receber, tema da noite,
    tutorial, fila sem internet, recibo/desfazer pagamento, painel por hora,
    configurações, subgerente, cadastro em lote, cartões para imprimir,
@@ -157,7 +157,7 @@ window.abrirCartao = function(){
   abrirModal(`<h3 style="text-align:center">Meu cartão</h3>
     <div class="cartao-flip" id="cf"><div class="in">
       <div class="face frente">
-        <div class="cf-topo"><div class="cf-marca">${SETAS}BANCO ÁGAPE</div><div class="cf-moeda"><span class="ag"><i>α</i>$</span></div></div>
+        <div class="cf-topo"><div class="cf-marca">${SETAS}AGABANK</div><div class="cf-moeda"><span class="ag"><i>α</i>$</span></div></div>
         <div class="cf-chip"></div>
         <div class="cf-num">${numFmt}</div>
         <div class="cf-baixo"><div><small>CLIENTE</small><b>${esc(c.nome || sessao.nome)}</b></div><div style="text-align:right"><small>EQUIPE</small><b>${esc(c.grupo || "—")}</b></div></div>
@@ -198,10 +198,10 @@ $("#c-cobrar").addEventListener("click", abrirCobrar);
 
 /* ---------------- Tutorial de primeira vez ---------------- */
 const TUTO = [
-  ["Bem-vindo ao Banco Ágape!", "Aqui você guarda seus Agapix (α$), a moeda do retiro. Participe das atividades para ganhar.", '<rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20M6 15h4"/>'],
+  ["Bem-vindo ao AgaBank!", "Aqui você guarda seus Agapix (α$), a moeda do retiro. Participe das atividades para ganhar.", '<rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20M6 15h4"/>'],
   ["Receber e cobrar", "Toque em Meu cartão e vire para mostrar seu QR Code. Em Cobrar, você gera um QR já com o valor.", '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h7v-4"/>'],
   ["Transferir", "Em Transferir, escaneie o QR de outra pessoa ou digite o número da conta. Todo envio gera um comprovante.", '<path d="M4.5 10.5V9a3 3 0 0 1 3-3H19"/><path d="M15.5 2.5L19.5 6l-4 3.5"/><path d="M19.5 13.5V15a3 3 0 0 1-3 3H5"/><path d="M8.5 14.5L4.5 18l4 3.5"/>'],
-  ["Check-in e muito mais", "Em Retiro › Cronograma, escaneie o QR das atividades. Em Espiritual e Jogos tem desafios, quiz, enquetes e medalhas!", '<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M8 15l2.5 2.5L16 12"/>']
+  ["Check-in e muito mais", "Em Retiro › Cronograma, escaneie o QR das atividades. Na Gincana tem desafios, quiz, enquetes e medalhas, e na aba Games tem jogos para a galera!", '<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M8 15l2.5 2.5L16 12"/>']
 ];
 window.abrirTutorial = function(i = 0){
   const [t, d, ic] = TUTO[i], ult = i === TUTO.length - 1;
@@ -266,7 +266,7 @@ window.desfazerLote = function(lote){
 async function compartilharImagem(url, nome){
   if (nativo()) {
     try { const r = await Capacitor.Plugins.Filesystem.writeFile({ path: nome, data: url.split(",")[1], directory: "CACHE" });
-      await Capacitor.Plugins.Share.share({ title: "Banco Ágape", files: [r.uri] }); } catch (e) { if (!/cancel/i.test(String(e && e.message))) toast("Não consegui compartilhar."); }
+      await Capacitor.Plugins.Share.share({ title: "AgaBank", files: [r.uri] }); } catch (e) { if (!/cancel/i.test(String(e && e.message))) toast("Não consegui compartilhar."); }
     return;
   }
   try { const f = new File([await (await fetch(url)).blob()], nome, { type: "image/png" });
@@ -279,7 +279,7 @@ const F = (p, t) => `${p} ${t}px 'Museo Sans', Montserrat, AlfaGrega, sans-serif
 function cabecalho(x, W, sub){
   x.fillStyle = "#4A3024"; x.fillRect(0, 0, W, 170); x.fillStyle = "#F5C23F"; x.fillRect(0, 166, W, 6);
   pintarSetas(x, 50, 44, 24 * 3.4);
-  x.fillStyle = "#fff"; x.font = F(900, 38); x.fillText("BANCO ÁGAPE", 150, 88);
+  x.fillStyle = "#fff"; x.font = F(900, 38); x.fillText("AGABANK", 150, 88);
   x.fillStyle = "#E9DCCF"; x.font = F(600, 20); x.fillText(sub, 150, 122);
 }
 window.comprovanteLote = async function(lote){
@@ -289,7 +289,7 @@ window.comprovanteLote = async function(lote){
     const it = r.itens, info = r.info || {}, W = 720, H = 560 + it.length * 52, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
     x.fillStyle = "#FBF6EE"; x.fillRect(0, 0, W, H); cabecalho(x, W, "Comprovante de pagamento em lote");
     const v = it[0] ? it[0].valor : 0, total = it.reduce((s, i) => s + i.valor, 0);
-    x.fillStyle = "#7A5641"; x.font = F(800, 20); x.fillText(v > 0 ? "PAGAMENTO DO BANCO ÁGAPE" : "RETIRADA DO BANCO ÁGAPE", 50, 226);
+    x.fillStyle = "#7A5641"; x.font = F(800, 20); x.fillText(v > 0 ? "PAGAMENTO DO AGABANK" : "RETIRADA DO AGABANK", 50, 226);
     x.fillStyle = v > 0 ? "#3E7C4F" : "#4A3024"; x.font = F(900, 56); x.fillText(`${v > 0 ? "+" : "−"} α$ ${fmt(Math.abs(v))} cada`, 50, 296);
     x.fillStyle = "#4A3024"; x.font = F(700, 22);
     x.fillText(`${it.length} pessoa(s) · total α$ ${fmt(Math.abs(total))}`, 50, 338);
@@ -301,7 +301,7 @@ window.comprovanteLote = async function(lote){
       x.fillStyle = "#4A3024"; x.font = F(800, 22); x.fillText(i.nome.slice(0, 26), 56, y);
       x.fillStyle = "#8C7B6B"; x.font = F(600, 17); x.fillText(`conta ${pad4(i.numero)}${i.grupo ? " · " + i.grupo : ""}`.slice(0, 40), 56, y + 16);
       x.fillStyle = "#4A3024"; x.font = F(800, 22); x.textAlign = "right"; x.fillText(`saldo α$ ${fmt(i.saldo_apos)}`, W - 56, y + 6); x.textAlign = "left"; y += 52; });
-    x.fillStyle = "#8C7B6B"; x.font = F(600, 17); x.textAlign = "center"; x.fillText(`Lote ${String(lote).slice(0, 8).toUpperCase()} · Banco Ágape · Retiro Espiritual 2027`, W / 2, H - 40);
+    x.fillStyle = "#8C7B6B"; x.font = F(600, 17); x.textAlign = "center"; x.fillText(`Lote ${String(lote).slice(0, 8).toUpperCase()} · AgaBank · Retiro Espiritual 2027`, W / 2, H - 40);
     const url = c.toDataURL("image/png");
     abrirModal(`<h3>Comprovante do pagamento</h3><img class="comprovante-img" src="${url}" alt="Comprovante do lote">
       <button class="btn amarelo" id="cl-sh">Compartilhar</button><button class="btn claro" onclick="fecharModal()">Fechar</button>`);
@@ -471,7 +471,7 @@ async function cartoesImprimir(lista){
       const gr = x.createLinearGradient(X, Y, X + cw, Y + ch); gr.addColorStop(0, "#6B4732"); gr.addColorStop(.5, "#4A3024"); gr.addColorStop(1, "#2F1D14");
       x.fillStyle = gr; x.beginPath(); x.roundRect(X, Y, cw, ch, 22); x.fill();
       pintarSetas(x, X + 24, Y + 22, 24 * 1.6);
-      x.fillStyle = "#fff"; x.font = F(900, 24); x.fillText("BANCO ÁGAPE", X + 70, Y + 48);
+      x.fillStyle = "#fff"; x.font = F(900, 24); x.fillText("AGABANK", X + 70, Y + 48);
       x.fillStyle = "#F5C23F"; x.font = F(900, 26); x.textAlign = "right"; x.fillText("α$", X + cw - 24, Y + 48); x.textAlign = "left";
       x.fillStyle = "#fff"; x.font = F(900, 30); let nome = p.nome; while (x.measureText(nome).width > cw - 48 && nome.length > 4) nome = nome.slice(0, -1); x.fillText(nome, X + 24, Y + 118);
       x.fillStyle = "#E9DCCF"; x.font = F(600, 18); x.fillText(`${p.grupo || "sem equipe"}${p.numero ? " · conta " + pad4(p.numero) : ""}`, X + 24, Y + 146);
@@ -481,7 +481,7 @@ async function cartoesImprimir(lista){
       x.fillText(p.pin || "_ _ _ _", X + 150, Y + 258);
       x.fillStyle = "#E9DCCF"; x.font = F(600, 14); x.textAlign = "right"; x.fillText("Entre como Cliente", X + cw - 36, Y + 258); x.textAlign = "left";
     });
-    x.fillStyle = "#999"; x.font = F(600, 18); x.textAlign = "center"; x.fillText(`Banco Ágape · Retiro Espiritual 2027 · folha ${f + 1}`, W / 2, H - 22); x.textAlign = "left";
+    x.fillStyle = "#999"; x.font = F(600, 18); x.textAlign = "center"; x.fillText(`AgaBank · Retiro Espiritual 2027 · folha ${f + 1}`, W / 2, H - 22); x.textAlign = "left";
     folhas.push(c.toDataURL("image/png"));
   }
   abrirModal(`<h3>${folhas.length} folha(s) · ${pessoas.length} cartão(ões)</h3><p>Imprima em A4 e recorte na linha pontilhada${lista ? "" : ". Sem PIN: anote à mão ou troque o PIN de cada um na aba Clientes"}.</p>
@@ -515,7 +515,7 @@ async function baixarBackup(){
       [`agape-presencas_${tag}.csv`, csv(d.presencas, [["atividade","Atividade"],[l => dh(l.inicio),"Início"],["nome","Nome"],["grupo","Equipe"],[l => l.pontual ? "sim" : "não","Na hora"],[l => dh(l.criado_em),"Check-in"]])]
     ];
     const uris = []; for (const [n, t] of arqs) { const u = await salvarTexto(n, t); if (u) uris.push(u); }
-    if (uris.length) { try { await Capacitor.Plugins.Share.share({ title: "Backup Banco Ágape", files: uris }); } catch (e) {} }
+    if (uris.length) { try { await Capacitor.Plugins.Share.share({ title: "Backup AgaBank", files: uris }); } catch (e) {} }
     abrirModal(`<h3>Backup pronto ✔</h3><p>${d.contas.length} contas, ${d.movimentacoes.length} movimentações e ${d.presencas.length} presenças em 3 planilhas (.csv), que abrem no Excel e no Google Planilhas.</p>
       ${uris.length ? "" : "<p>Os arquivos foram baixados no aparelho.</p>"}<button class="btn amarelo" onclick="fecharModal()">Fechar</button>`);
   } catch (e) { abrirModal(`<h3>Backup</h3><p>${esc(e.message)}</p><button class="btn claro" onclick="fecharModal()">Fechar</button>`); }
@@ -553,12 +553,12 @@ window.portaoPermissoes = async function(){
   const passos = [
     ["notificacoes", "Notificações", "Para avisar quando você receber Agapix, novos desafios e avisos do retiro.", "Permitir", () => AN.pedirNotificacoes()],
     ["bateria", "Sem restrição de bateria", "Para o app continuar conectado com a tela desligada. Toque em Permitir na janela que abrir.", "Permitir", () => AN.pedirBateria()],
-    ["telaCheia", "Alerta em tela cheia", "Para o chamado de oração abrir na sua tela na hora, mesmo bloqueada. Ative o Banco Ágape na lista.", "Ativar", () => AN.abrirAjusteTelaCheia()],
+    ["telaCheia", "Alerta em tela cheia", "Para o chamado de oração abrir na sua tela na hora, mesmo bloqueada. Ative o AgaBank na lista.", "Ativar", () => AN.abrirAjusteTelaCheia()],
   ];
   const faltam = passos.filter(p => !st[p[0]]).length;
   el.innerHTML = `<div class="pt-in"><div class="pt-selo">${document.querySelector(".marca .selo") ? document.querySelector(".marca .selo").innerHTML : ""}</div>
     <h2>Falta pouco, ${esc((sessao.nome || "").split(" ")[0])}!</h2>
-    <p class="pt-sub">O Banco Ágape avisa na hora quando chega Agapix e quando é o <b>momento de oração</b> do retiro — mesmo com o celular bloqueado. Para isso, libere ${faltam === 1 ? "o item abaixo" : "os itens abaixo"}. Só leva um minuto.</p>
+    <p class="pt-sub">O AgaBank avisa na hora quando chega Agapix e quando é o <b>momento de oração</b> do retiro — mesmo com o celular bloqueado. Para isso, libere ${faltam === 1 ? "o item abaixo" : "os itens abaixo"}. Só leva um minuto.</p>
     ${passos.map((p, i) => `<div class="pt-passo ${st[p[0]] ? "ok" : ""}"><div class="pt-n">${st[p[0]] ? "✓" : i + 1}</div>
       <div class="pt-tx"><b>${p[1]}</b><small>${st[p[0]] ? "Pronto!" : p[2]}</small></div>
       ${st[p[0]] ? "" : `<button class="btn amarelo" data-pp="${i}">${p[3]}</button>`}</div>`).join("")}
@@ -568,7 +568,7 @@ window.portaoPermissoes = async function(){
   $("#pt-conf").onclick = () => portaoPermissoes().then(ok => { if (!ok) toast("Ainda falta liberar um item."); });
   $("#pt-sair").onclick = () => { const p = $("#portao"); if (p) p.remove(); clearInterval(_portaoTimer); sair(); };
   clearInterval(_portaoTimer);
-  _portaoTimer = setInterval(() => { if (!document.hidden && $("#portao")) portaoPermissoes().then(ok => { if (ok) toast("Tudo pronto! Bem-vindo ao Banco Ágape 🙌"); }); }, 1500);
+  _portaoTimer = setInterval(() => { if (!document.hidden && $("#portao")) portaoPermissoes().then(ok => { if (ok) toast("Tudo pronto! Bem-vindo ao AgaBank 🙌"); }); }, 1500);
   return false;
 };
 document.addEventListener("visibilitychange", () => { if (!document.hidden && $("#portao")) portaoPermissoes(); });
@@ -578,7 +578,7 @@ window.conferirTelaCheia = async function(){
     if (localStorage.getItem("agape_pref_alertas") === new Date().toDateString()) return;
     localStorage.setItem("agape_pref_alertas", new Date().toDateString());
     abrirModal(`<h3>🚨 Ative os alertas de oração</h3><p>Para o <b>chamado de oração</b> tocar e abrir na sua tela na hora, mesmo com o app fechado e o celular bloqueado:</p>
-      ${r.bateria ? "" : `<button class="btn amarelo" id="tc-bat">1. Deixar o Banco Ágape sem restrição de bateria</button>`}
+      ${r.bateria ? "" : `<button class="btn amarelo" id="tc-bat">1. Deixar o AgaBank sem restrição de bateria</button>`}
       ${r.telaCheia ? "" : `<button class="btn amarelo" id="tc-ok">${r.bateria ? "" : "2. "}Permitir abrir em tela cheia</button>`}
       <button class="btn claro" onclick="fecharModal()">Pronto</button>`);
     if ($("#tc-bat")) $("#tc-bat").onclick = () => { AN.pedirBateria(); $("#tc-bat").textContent = "✓ Bateria"; };
@@ -588,7 +588,7 @@ window.conferirTelaCheia = async function(){
 window.alertaOracao = function(n){
   if (!sessao || sessao.papel !== "cliente" || $("#alerta-oracao")) return;
   const el = document.createElement("div"); el.id = "alerta-oracao"; el.setAttribute("role", "alertdialog");
-  el.innerHTML = `<div class="ao-faixa">⚠ Alerta extremo · Banco Ágape</div>
+  el.innerHTML = `<div class="ao-faixa">⚠ Alerta extremo · AgaBank</div>
     <div class="ao-ic">🚨</div><div class="ao-sub" style="margin-top:14px">Retiro ${REC()} 2027</div>
     <h1>Momento de<br>oração</h1>
     <div class="ao-msg">${esc(n.corpo || "Pare o que está fazendo e dirija-se agora ao local de oração.")}</div>
@@ -646,7 +646,7 @@ window.abrirRetrospectiva = async function(){
     const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#5E3E2E"); g.addColorStop(.55, "#4A3024"); g.addColorStop(1, "#2A1810"); x.fillStyle = g; x.fillRect(0, 0, W, H);
     for (let i = 0; i < 26; i++) { const cx = (i * 211) % W, cy = 260 + ((i * 397) % 1500), rr = 10 + (i % 5) * 6; x.fillStyle = "rgba(245,194,63,.07)"; x.beginPath(); x.arc(cx, cy, rr, 0, 7); x.fill(); }
     pintarSetas(x, 80, 100, 24 * 4);
-    x.fillStyle = "#fff"; x.font = F(900, 44); x.fillText("BANCO ÁGAPE", 200, 160);
+    x.fillStyle = "#fff"; x.font = F(900, 44); x.fillText("AGABANK", 200, 160);
     x.fillStyle = "#F5C23F"; x.font = F(800, 30); linhaRec(x, "RETROSPECTIVA ·", "2027", 80, 290, 30, false, "left");
     x.fillStyle = "#fff"; x.font = F(900, 76); let nome = r.nome; while (x.measureText(nome).width > W - 160) nome = nome.slice(0, -1); x.fillText(nome, 80, 400);
     x.fillStyle = "#E9DCCF"; x.font = F(600, 34); x.fillText(r.grupo ? `${r.grupo} · ${r.posicao_equipe || "–"}º lugar entre as equipes` : "Retiro Espiritual 2027", 80, 456);
@@ -809,7 +809,7 @@ async function placarPublico(){
   let el = $("#placar-publico");
   if (!el) { el = document.createElement("div"); el.id = "placar-publico"; document.body.appendChild(el); }
   try { const g = await rpc("placar_gincana", {});
-    el.innerHTML = `<header class="topo"><div class="in"><div class="marca"><div class="selo">${document.querySelector(".marca .selo").innerHTML}</div><div><b>Banco Ágape</b><small>Placar da gincana</small></div></div>
+    el.innerHTML = `<header class="topo"><div class="in"><div class="marca"><div class="selo">${document.querySelector(".marca .selo").innerHTML}</div><div><b>AgaBank</b><small>Placar da gincana</small></div></div>
       <button class="icone-btn" id="pp-x" aria-label="Fechar">✕</button></div></header>
       <div class="wrap"><div class="bloco"><h4>Classificação</h4>${g.equipes.length ? barrasGincana(g.equipes) : "<p>Sem pontos ainda.</p>"}</div>
       <div class="bloco"><h4>Pontos por prova</h4>${tabelaGincana(g)}</div>
@@ -902,7 +902,7 @@ function somCofre(){ try { audioCofre.currentTime = 0; audioCofre.play().catch((
 function avisoPix(titulo, texto){
   const n = document.createElement("div"); n.className = "aviso-pix";
   n.innerHTML = `<div class="ap-ic">${document.querySelector(".marca .selo").innerHTML}</div>
-    <div class="ap-tx"><div class="ap-topo"><b>Banco Ágape</b><span>agora</span></div>
+    <div class="ap-tx"><div class="ap-topo"><b>AgaBank</b><span>agora</span></div>
     <div class="ap-t">${titulo}</div><div class="ap-d">${texto}</div></div>`;
   document.body.appendChild(n); requestAnimationFrame(() => n.classList.add("on"));
   const sai = () => { n.classList.remove("on"); setTimeout(() => n.remove(), 500); };

@@ -1,4 +1,4 @@
-// Banco Ágape — motor dos games (roda no servidor; o celular só recebe a "visão" de cada jogador)
+// AgaBank — motor dos games (roda no servidor; o celular só recebe a "visão" de cada jogador)
 import * as D from "./dados.js";
 
 /* ---------------- utilidades ---------------- */
