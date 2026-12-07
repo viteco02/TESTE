@@ -10,6 +10,7 @@ Instruções que o Claude deve seguir em qualquer projeto desta máquina.
 
 ## Entregas
 - Arquivos finais vão para o repositório GitHub `viteco02/TESTE` (fazer pull/rebase antes de push).
+- Todo corte de pregação finalizado (versão para postar) vai também para a pasta `TODOS OS CORTES/` do repositório, com o nome `CORTE NN - TEMA.mp4`.
 - Sempre entregar o link direto (raw.githubusercontent.com) e uma prévia leve do vídeo.
 
 ## Identidades visuais (nunca misturar)
