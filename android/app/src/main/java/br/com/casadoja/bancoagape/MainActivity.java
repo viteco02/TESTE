@@ -15,6 +15,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(AlertaPlugin.class);
         registerPlugin(AtualizaPlugin.class);
+        registerPlugin(GaleriaPlugin.class);
         AtualizaPlugin.protegerAbertura(this);
         super.onCreate(savedInstanceState);
         // a música do estúdio da rádio toca sozinha, uma depois da outra
