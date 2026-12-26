@@ -14,6 +14,8 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(AlertaPlugin.class);
+        registerPlugin(AtualizaPlugin.class);
+        AtualizaPlugin.protegerAbertura(this);
         super.onCreate(savedInstanceState);
         // a música do estúdio da rádio toca sozinha, uma depois da outra
         if (getBridge() != null) getBridge().getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false);

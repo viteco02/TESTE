@@ -3,6 +3,7 @@ on:
   push:
     branches: [banco-agape]
   workflow_dispatch:
+concurrency: { group: apk, cancel-in-progress: false }
 permissions:
   contents: write
 jobs:
@@ -41,6 +42,10 @@ jobs:
       - name: Instalar e sincronizar
         run: |
           npm ci
+          # número da versão (telas e APK) e impressão digital da parte Android: se ela não mudou, o app baixa só as telas
+          echo "AGA_VERSAO=${{ github.run_number }}" >> $GITHUB_ENV
+          echo "AGA_NATIVO=$(git ls-files -s android package-lock.json capacitor.config.json | sha256sum | cut -c1-16)" >> $GITHUB_ENV
+          echo "window.AGA_VERSAO = ${{ github.run_number }};" > www/versao.js
           npx cap sync android
       - name: Compilar APK
         working-directory: android
@@ -49,6 +54,12 @@ jobs:
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           ./gradlew assembleRelease --no-daemon > build.log 2>&1 || { grep -E "error|Error|FAIL|What went wrong" -A3 build.log | head -40 | while IFS= read -r l; do echo "::error::$l"; done; tail -25 build.log | while IFS= read -r l; do echo "::error::$l"; done; exit 1; }
           cp app/build/outputs/apk/release/app-release.apk ../BancoAgape.apk
+      - name: Preparar a atualização dentro do app
+        run: |
+          (cd android/app/src/main/assets/public && zip -qr9 "$GITHUB_WORKSPACE/agabank-telas.zip" .)
+          URL=https://github.com/${{ github.repository }}/releases/download/banco-agape-v$AGA_VERSAO
+          dados() { jq -n --arg u "$URL/$1" --arg s "$(sha256sum $1 | cut -d' ' -f1)" --argjson t $(stat -c %s $1) '{url:$u,sha256:$s,tamanho:$t}'; }
+          jq -n --argjson v $AGA_VERSAO --arg n "$AGA_NATIVO" --argjson app "$(dados agabank-telas.zip)" --argjson apk "$(dados BancoAgape.apk)" '{versao:$v,nativo:$n,app:$app,apk:$apk}' | tee atualizacao.json
       - uses: actions/upload-artifact@v4
         with: { name: BancoAgape-apk, path: BancoAgape.apk }
       - name: Publicar para download
@@ -61,4 +72,15 @@ jobs:
           body: |
             APK do Banco Ágape (Retiro REconectados 2027).
             Baixe o arquivo BancoAgape.apk no celular Android e instale.
-          files: BancoAgape.apk
+          files: |
+            BancoAgape.apk
+            agabank-telas.zip
+      # por último, depois que os arquivos já estão no ar: os celulares passam a enxergar a versão nova
+      - name: Avisar os celulares
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: agabank-atual
+          name: AgaBank — versão atual
+          make_latest: false
+          body: Arquivo que o aplicativo consulta para saber se há atualização. Não apagar.
+          files: atualizacao.json
