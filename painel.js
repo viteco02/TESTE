@@ -23,7 +23,7 @@ const GRUPOS = [
   ["din", "Dinheiro", [
     ["dar", "hand-coins", "Dar Agapix", "Prêmio, presença, gincana", "pagar enviar premio pagamento dinheiro", pagar("enviar"), 1],
     ["tirar", "minus-circle", "Tirar Agapix", "Leilão, multa, correção", "retirar cobrar descontar multa", pagar("retirar")],
-    ["qr", "camera", "Escanear o QR", "Pagar apontando para o crachá", "ler codigo camera pagar", () => { irPara("enviar"); setTimeout(() => gEscanearPagar(), 200); }, 1],
+    ["qr", "camera", "Escanear o QR", "Pagar lendo o cartão ou crachá", "ler codigo camera pagar", () => { irPara("enviar"); setTimeout(() => gEscanearPagar(), 200); }, 1],
     ["historico", "receipt", "Histórico", "Tudo o que entrou e saiu", "extrato movimentacao estorno desfazer transferencia", () => irPara("extrato")],
     ["resumo", "file-text", "Resumo do dia em PDF", "Para o grupo da liderança", "relatorio imprimir compartilhar", modal("gResumoDoDia"), 1],
     ["leilao", "gavel", "Leilão", "Itens com foto e lance", "arrematar lance catalogo", ferr("leilao")],
