@@ -400,7 +400,7 @@ const GAMES = [
   { id: "x1", nome: "X1", ic: "⚔️", jog: "2", fmt: "1 contra 1", tx: "Duelo de perguntas nos dois celulares. Escolham as categorias: quem responder certo primeiro pontua!", destaque: true, ok: true },
   { id: "desconectados", nome: "Os Desconectados", ic: "📵", jog: "5 a 10", fmt: "galera", tx: "Tem infiltrado no retiro! Faça as tarefas, descubra quem derruba o sinal e vote.", destaque: true, ok: true },
   { id: "cartas", nome: "Conectei!", ic: "🃏", jog: "4 a 8", fmt: "cartas, solo ou duplas", tx: "Junte os trios de gestos e refaça a conexão com Deus, com a família e com os amigos. Cuidado com a Fofoca!", destaque: true, ok: true },
-  { id: "maior", nome: "Quem é o Maior?", ic: "👑", jog: "2 a 8", fmt: "cartas, todos contra todos", tx: "32 personagens da Bíblia, 5 atributos. Escolha o melhor da sua carta e leve as cartas de todo mundo!", destaque: true, ok: true },
+  { id: "maior", nome: "Super Ágape", ic: "👑", jog: "2 a 8", fmt: "cartas, todos contra todos", tx: "32 personagens da Bíblia, 5 atributos. Escolha o melhor da sua carta e leve as cartas de todo mundo!", destaque: true, ok: true },
   { id: "infiltrado", nome: "Quem é o Infiltrado?", ic: "🕵️", jog: "4 a 10", fmt: "galera em roda", tx: "Todos sabem a palavra, menos um. Deem dicas cara a cara e votem.", ok: true },
   { id: "meiapista", nome: "Meia Pista", ic: "🧩", jog: "2", fmt: "dupla", tx: "Cada celular mostra metade da pista. Só resolve quem conversa!", ok: true },
   { id: "mimica", nome: "Mímica Bíblica", ic: "🎭", jog: "4+", fmt: "equipes", tx: "O celular mostra a palavra só pra quem vai fazer a mímica. 60 segundos!", ok: true },

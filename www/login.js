@@ -18,14 +18,21 @@ const ler = () => { try { return JSON.parse(localStorage.getItem("agape_ultimo")
 let mem = null; const ultimo = () => ler() || mem;
 const etiqueta = () => { const u = ultimo(); tela.querySelectorAll(".lg-op").forEach(b => { const s = b.querySelector("em"), eu = u && u.tipo === b.dataset.tipo; s.classList.toggle("hidden", !eu); s.textContent = eu ? "Último acesso" : ""; }); };
 const inicio = () => { tela.classList.remove("form"); $("#l-erro").classList.add("hidden"); $("#l-pin").value = ""; etiqueta(); };
+/* PIN lembrado: fica só neste aparelho, some se a pessoa desligar a opção, trocar de conta ou se o PIN não valer mais */
+const KP = "agape_pin", lerPin = () => { try { return JSON.parse(localStorage.getItem(KP)); } catch (e) { return null; } };
+const pinGuardado = u => { const p = lerPin(); return p && p.u === u ? p.p : ""; }, guardaPin = (u, p) => { try { p ? localStorage.setItem(KP, JSON.stringify({ u, p })) : localStorage.removeItem(KP); } catch (e) {} };
+window.pinTrocado = novo => { const p = lerPin(); if (p && mem && p.u !== mem.usuario) return; if (p) guardaPin(p.u, novo); };
+$("#l-lembra-pin").onchange = e => { if (!e.target.checked) guardaPin("", ""); };
+{ const _r = rpc; rpc = async function(f, a){ const r = await _r.apply(this, arguments); if (f === "entrar" && r && /PIN incorreto/.test(r.erro || "") && lerPin()) { guardaPin("", ""); $("#l-pin").value = ""; } return r; }; }
 function abrir(tipo){
   escolherTipo(tipo); const u = ultimo(), eu = u && u.tipo === tipo ? u : null; tela.classList.add("form");
   $("#lg-tit").textContent = eu ? `Oi, ${eu.nome}!` : NOMES[tipo]; $("#l-usuario").value = eu ? eu.usuario : ""; $("#lg-troca").classList.toggle("hidden", !eu);
-  setTimeout(() => $(eu ? "#l-pin" : "#l-usuario").focus({ preventScroll: true }), 260); }
+  const pn = eu ? pinGuardado(eu.usuario) : ""; $("#l-pin").value = pn; $("#l-lembra-pin").checked = !!pn;
+  if (!pn) setTimeout(() => $(eu ? "#l-pin" : "#l-usuario").focus({ preventScroll: true }), 260); }
 tela.querySelectorAll(".lg-op").forEach(b => b.onclick = () => abrir(b.dataset.tipo));
 $("#lg-volta").onclick = inicio;
-$("#lg-troca").onclick = () => { $("#l-usuario").value = ""; $("#l-pin").value = ""; $("#lg-tit").textContent = NOMES[tipoLogin]; $("#lg-troca").classList.add("hidden"); $("#l-usuario").focus(); };
-const _g = guardarSessao; guardarSessao = function(r){ if (r && r.token) { mem = { tipo: r.papel === "gerente" ? "gerente" : r.papel === "radio" ? "radio" : "cliente", usuario: $("#l-usuario").value.trim().toLowerCase() || (ultimo() || {}).usuario || "", nome: String(r.nome || "").split(" ")[0] }; try { if (mem.usuario) localStorage.setItem("agape_ultimo", JSON.stringify(mem)); } catch (e) {} } return _g.apply(this, arguments); };
+$("#lg-troca").onclick = () => { guardaPin("", ""); $("#l-lembra-pin").checked = false; $("#l-usuario").value = ""; $("#l-pin").value = ""; $("#lg-tit").textContent = NOMES[tipoLogin]; $("#lg-troca").classList.add("hidden"); $("#l-usuario").focus(); };
+const _g = guardarSessao; guardarSessao = function(r){ if (r && r.token) { mem = { tipo: r.papel === "gerente" ? "gerente" : r.papel === "radio" ? "radio" : "cliente", usuario: $("#l-usuario").value.trim().toLowerCase() || (ultimo() || {}).usuario || "", nome: String(r.nome || "").split(" ")[0] }; guardaPin(mem.usuario, $("#l-lembra-pin").checked && $("#l-pin").value ? $("#l-pin").value : ""); try { if (mem.usuario) localStorage.setItem("agape_ultimo", JSON.stringify(mem)); } catch (e) {} } return _g.apply(this, arguments); };
 const _m = mostrar; mostrar = function(q){ if (q === "login") inicio(); return _m.apply(this, arguments); };
 /* botão voltar do Android sai do formulário antes de sair do app */
 window.loginVoltar = () => { if (!tela.classList.contains("hidden") && tela.classList.contains("form")) { inicio(); return true; } return false; };
@@ -36,14 +43,14 @@ $("#lg-priv").onclick = () => abrirModal(`<h3>Política de privacidade</h3><div 
   ["O que guardamos", "Seu nome, usuário, equipe, se é homem ou mulher e o PIN, que fica embaralhado no banco. Também ficam o saldo, as movimentações, os check-ins e o que você enviar: fotos, vídeos, pedidos de oração, recados da rádio, chamados, sugestões e avaliações."],
   ["Para que serve", "Só para o AgaBank funcionar durante o retiro e na avaliação dele. Seus dados não são vendidos nem usados para propaganda."],
   ["Quem vê", "O gerente e a equipe da direção veem o que precisam para cuidar do banco e da programação. No mural, um pedido de oração anônimo aparece sem o seu nome."],
-  ["O que fica só com você", "O diário é salvo no seu celular e não vai para o banco. Se você apagar o app, ele se perde."],
+  ["O que fica só com você", "O diário é salvo no seu celular e não vai para o banco. Se você apagar o app, ele se perde. O PIN também fica no aparelho, só se você ligar “Lembrar meu PIN”."],
   ["Permissões do celular", "Notificações e segundo plano avisam quando chega Agapix. O alerta em tela cheia é usado nos chamados de oração. A câmera lê QR Codes e tira as fotos que você escolher enviar."],
   ["Onde fica", "Em serviços de internet contratados para o app: Supabase (banco de dados), Google Firebase (notificações) e Google Drive (cópia das fotos e vídeos do retiro)."],
   ["Ver, corrigir ou apagar", "É só pedir ao gerente, Victor Lima."]])}</div><button class="btn amarelo" onclick="fecharModal()">Entendi</button>`);
 $("#lg-term").onclick = () => abrirModal(`<h3>Termos de uso</h3><div class="lg-doc">${bloco([
   ["O que é o AgaBank", "Um banco de brincadeira, feito para o retiro Reconectados 2027. Não é uma instituição financeira."],
   ["Agapix não é dinheiro", "O Agapix (α$) só vale dentro do retiro. Não pode ser comprado, vendido nem trocado por dinheiro de verdade."],
-  ["Sua conta", "É pessoal e criada pela direção. Não conte seu PIN para ninguém. Se esquecer ou desconfiar que alguém descobriu, procure o gerente."],
+  ["Sua conta", "É pessoal e criada pela direção. Não conte seu PIN para ninguém e só ligue “Lembrar meu PIN” em um aparelho seu. Se esquecer ou desconfiar que alguém descobriu, procure o gerente."],
   ["Use com respeito", "Fotos, recados, desenhos e mensagens devem combinar com o ambiente do retiro. A direção pode tirar do ar o que for ofensivo."],
   ["Correções", "O gerente pode estornar pagamentos feitos por engano e congelar uma conta usada de forma errada."],
   ["Quem ainda não tem 18 anos", "Use o app com o conhecimento do seu responsável."]])}</div><button class="btn amarelo" onclick="fecharModal()">Entendi</button>`);

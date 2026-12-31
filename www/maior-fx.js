@@ -1,4 +1,4 @@
-/* ================= QUEM É O MAIOR? — efeitos de som e cenário =================
+/* ================= SUPER ÁGAPE — efeitos de som e cenário =================
    Os sons são montados aqui mesmo (sem arquivo): sopros, tambores, cartas e um coro. */
 {
 let X = null, saida = null, ruido = null, mudo = false; try { mudo = localStorage.getItem("aga_qm_mudo") === "1"; } catch (e) {}

@@ -22,7 +22,7 @@ function terminar(e, ctx, titulo, ranking, extra = {}) {
   for (const r of e.resultado.ranking) if (r.premio > 0) ctx.efeitos.push({ tipo: "premio", conta: r.id, valor: r.premio, desc: `${D_NOMES[e.jogo]}: ${titulo}` });
 }
 export const D_NOMES = { x1: "X1", desconectados: "Os Desconectados", infiltrado: "Quem é o Infiltrado?", meiapista: "Meia Pista", mimica: "Mímica Bíblica",
-  desenha: "Desenha e Adivinha", stop: "Stop Bíblico", quemsou: "Quem Sou Eu?", tabuleiro: "Reconectado — o tabuleiro", cartas: "Conectei!", maior: "Quem é o Maior?", sinal: "Sinal Perdido" };
+  desenha: "Desenha e Adivinha", stop: "Stop Bíblico", quemsou: "Quem Sou Eu?", tabuleiro: "Reconectado — o tabuleiro", cartas: "Conectei!", maior: "Super Ágape", sinal: "Sinal Perdido" };
 const premioColocacao = (base, pos) => Math.round(base * (FRAC[pos] ?? 0.2));
 const fatorTempo = (ms, bom, ruim) => Math.max(0.4, Math.min(1, 1 - (ms - bom) / (ruim - bom) * 0.6));
 
@@ -748,7 +748,7 @@ function fimDes2(e, ctx, lado, motivo) {
 
 /* ===== CONECTEI! (cartas) ===== */
 DEF.cartas = criarCartas({ erro, mist, terminar, premioColocacao, nomeDe, ativos, D });
-/* ===== QUEM É O MAIOR? ===== */
+/* ===== SUPER ÁGAPE ===== */
 DEF.maior = criarMaior({ erro, mist, terminar, premioColocacao, nomeDe });
 
 /* nível: entra nas regras de todos os jogos da lista (o X1 já cuida do dele) */
