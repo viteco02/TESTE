@@ -8,7 +8,7 @@ const KS = Object.keys(CARTAS);
 export const melhor = c => { const f = i => KS.filter(k => CARTAS[k].v[i] < CARTAS[c].v[i]).length; return [0, 1, 2, 3, 4].sort((a, b) => f(b) - f(a) || CARTAS[c].v[b] - CARTAS[c].v[a]); };
 /* jesus: a tela dourada, que vem antes das cartas · anuncio: qual atributo saiu · vira: cartas aparecem · cena: quem levou · ler: espera todo mundo tocar em Continuar */
 export const TEMPO = { vez: 25000, anuncio: 3000, vira: 3200, cena: 5200, jesus: 3600, ler: 9000 };
-const LIMITES = { fim: 0, 10: 10, 15: 15 };
+const LIMITES = { fim: 0, 10: 10, 15: 15 }, DUPLA = 5; // com 2 jogadores a partida tem sempre 5 minutos
 
 export function criar({ erro, mist, terminar, premioColocacao, nomeDe }) {
   const pri = (e, id) => String(nomeDe(e, id)).split(" ")[0], sai = (e, id) => (e.jogadores.find(j => j.id === id) || {}).saiu !== false;
@@ -62,7 +62,7 @@ export function criar({ erro, mist, terminar, premioColocacao, nomeDe }) {
     cfg: () => ({ duracao: "fim", segue: true }),
     validar(e, c) { if (c.duracao !== undefined && String(c.duracao) in LIMITES) e.cfg.duracao = String(c.duracao); if (c.segue !== undefined) e.cfg.segue = c.segue !== false; return e.cfg; },
     iniciar(e, ctx) {
-      const ordem = mist(e.jogadores.map(j => j.id), ctx.rnd), b = mist(KS, ctx.rnd), q = Math.floor(32 / ordem.length), lim = LIMITES[e.cfg.duracao];
+      const ordem = mist(e.jogadores.map(j => j.id), ctx.rnd), b = mist(KS, ctx.rnd), q = Math.floor(32 / ordem.length), lim = ordem.length === 2 ? DUPLA : LIMITES[e.cfg.duracao];
       /* todos com a mesma quantidade; as cartas que sobram ficam na mesa, para quem vencer a primeira rodada */
       e.g = { ordem, monte: Object.fromEntries(ordem.map((id, i) => [id, b.slice(i * q, i * q + q)])), pote: b.slice(q * ordem.length), vez: ordem[0], rod: 0, fora: [], caiu: [], ganhas: {}, segue: e.cfg.segue !== false, limite: lim ? ctx.agora + 4000 + lim * 60000 : 0, comeco: ctx.agora };
       rodada(e, ctx, ctx.agora + 4000);

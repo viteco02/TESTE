@@ -18,17 +18,17 @@ html.gtema #tela-gerente .wrap{max-width:var(--larg);padding:26px 36px 60px!impo
 html.gtema #tela-gerente .wrap:not(.hidden){margin:0 auto}
 html.gtema #fn-barra{padding:22px 36px 0}
 
-html.gtema #abas-g{position:fixed;left:0;right:auto;top:0;bottom:0;width:var(--lado);padding:92px 14px 20px!important;z-index:30;pointer-events:auto;border-right:1px solid #1B2F52!important;background:#0A1730!important;overflow:auto;box-sizing:border-box;transform:none!important}
+html.gtema #abas-g{position:fixed;left:0;right:auto;top:0;bottom:0;width:var(--lado);padding:92px 14px 20px!important;z-index:30;pointer-events:auto;border-right:1px solid #383E4C!important;background:#191C24!important;overflow:auto;box-sizing:border-box;transform:none!important}
 #abas-g:before,#abas-g .tz-pil,#abas-g .mb-f{display:none!important}
 html.gtema #abas-g .in,html.gtema.mb-mini #abas-g .in,.mb-mini html.gtema #abas-g .in,.mb-mini #abas-g .in{display:flex!important;flex-direction:column;align-items:stretch;gap:4px;max-width:none!important;height:auto!important;padding:0;border-radius:0;background:none!important;box-shadow:none!important}
 #abas-g .in button,.mb-mini #abas-g .in button{flex:none;flex-direction:row!important;justify-content:flex-start!important;gap:13px!important;height:48px!important;padding:0 14px!important;border-radius:13px;font-size:16px!important;transform:none!important}
 #abas-g .in button .mb-t,.mb-mini #abas-g .in button .mb-t{height:auto!important;opacity:1!important;line-height:1.2}
 #abas-g .in button svg{width:22px;height:22px;transform:none!important}
-#abas-g .in button:hover{background:#12264A}#abas-g .in button.ativa,#abas-g .in button.ativa:hover{background:#7CC4FF}
-html.gtema #tela-gerente #abas-g .in button:not(.ativa),html.gtema #tela-gerente #abas-g .in button:not(.ativa) :is(svg,.mb-t){color:#A9BDD6!important}
-html.gtema #tela-gerente #abas-g .in button.ativa,html.gtema #tela-gerente #abas-g .in button.ativa :is(svg,.mb-t){color:#071226!important}
+#abas-g .in button:hover{background:#2A2F3B}#abas-g .in button.ativa,#abas-g .in button.ativa:hover{background:#F5C23F}
+html.gtema #tela-gerente #abas-g .in button:not(.ativa),html.gtema #tela-gerente #abas-g .in button:not(.ativa) :is(svg,.mb-t){color:#C6CCD8!important}
+html.gtema #tela-gerente #abas-g .in button.ativa,html.gtema #tela-gerente #abas-g .in button.ativa :is(svg,.mb-t){color:#12141A!important}
 #abas-g .in button .mb-t{display:flex!important;align-items:center;gap:13px}#abas-g .in button .mb-t svg,#abas-g .in button .mb-t .ic{margin:0!important}
-#tela-gerente .tz-busca{width:100%!important;max-width:none!important;cursor:text}#tela-gerente .tz-busca::placeholder{color:#8EA3BF!important}
+#tela-gerente .tz-busca{width:100%!important;max-width:none!important;cursor:text}#tela-gerente .tz-busca::placeholder{color:#AEB6C5!important}
 #abas-g .in .g-pagar-bola,.mb-mini #abas-g .in .g-pagar-bola{width:22px!important;height:22px!important;margin:0!important;background:none!important;box-shadow:none!important;border-radius:0}
 body:not(.sub) #abas-g .g-oculta:is([data-aba=aovivo],[data-aba=telao],[data-aba=chamados],[data-aba=conta]){display:flex!important}
 #abas-g [data-aba=inicio]{order:1}#abas-g [data-aba=enviar]{order:2}#abas-g [data-aba=clientes]{order:3}#abas-g [data-aba=extrato]{order:4}#abas-g [data-aba=chamados]{order:5}#abas-g [data-aba=aovivo]{order:6}#abas-g [data-aba=telao]{order:7}#abas-g [data-aba=mais]{order:8}#abas-g [data-aba=conta]{order:9}
@@ -43,7 +43,7 @@ body:not(.sub) #abas-g .g-oculta:is([data-aba=aovivo],[data-aba=telao],[data-aba
 #aba-clientes:not(.hidden){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px;align-items:center}
 #aba-clientes>*{grid-column:1/-1}#aba-clientes>#g-novo{grid-column:1}#aba-clientes>#gp-bts{grid-column:2}#aba-clientes>#gp-quit{grid-column:3}
 #aba-clientes>:is(#g-novo,#gp-bts,#gp-quit){margin:14px 0!important}#aba-clientes>#g-novo,#aba-clientes>#gp-quit{min-height:52px}#aba-clientes>#gp-bts .btn{min-height:52px}
-#g-clientes{display:grid;grid-template-columns:1fr 1fr;column-gap:0}#g-clientes>.gp-p:nth-child(odd){border-right:1px solid #1B2F52}#g-clientes>:not(.gp-p){grid-column:1/-1}
+#g-clientes{display:grid;grid-template-columns:1fr 1fr;column-gap:0}#g-clientes>.gp-p:nth-child(odd){border-right:1px solid #383E4C}#g-clientes>:not(.gp-p){grid-column:1/-1}
 #aba-clientes #gp-filtros{flex-wrap:wrap;overflow:visible}
 /* pagar: quem recebe de um lado, valor e motivo do outro */
 #aba-enviar:not(.hidden){display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0 26px;align-items:start;grid-auto-flow:dense}
@@ -52,7 +52,7 @@ body:not(.sub) #abas-g .g-oculta:is([data-aba=aovivo],[data-aba=telao],[data-aba
 #aba-enviar>.pg-resumo{grid-row:5;position:sticky!important;top:auto;bottom:24px!important;left:auto!important;right:auto!important;width:auto!important;max-width:none!important;margin:14px 0 0!important;transform:none!important}
 /* histórico, telão, chamados, funções, conta */
 #tela-gerente #aba-extrato,#tela-gerente #aba-conta{--larg:860px}
-#aba-telao:not(.hidden){display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:0 28px;align-items:start}#aba-telao>*{grid-column:1/-1}#aba-telao>.gs-noar{grid-column:1;grid-row:3/span 8;position:sticky;top:96px}#aba-telao>.gs-noar~*{grid-column:2}
+#aba-telao:not(.hidden){display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:0 28px;align-items:start}#aba-telao>*{grid-column:1/-1}#aba-telao>.gs-noar{grid-column:1;grid-row:3/span 8;position:sticky;top:96px}#aba-telao>.gs-noar~*{grid-column:2}#aba-telao>.gs-dica~.gs-noar{grid-row:4/span 8}
 #aba-telao .gs-cenas{grid-template-columns:repeat(3,1fr)}
 #aba-chamados .gc-lista{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}#aba-chamados .gc-lista>*{margin:0!important}
 #fn-lista{columns:2;column-gap:28px}#fn-lista>section{break-inside:avoid}#aba-mais .fn-chips{flex-wrap:wrap;overflow:visible}

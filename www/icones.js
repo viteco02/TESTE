@@ -54,7 +54,7 @@ P.fillText = pintar(oF, false); P.strokeText = pintar(oS, true);
 
 const cs = document.createElement("style"); cs.textContent = `
 :root{--ic2:#F5C23F}
-#tela-gerente,#telao{--ic2:#7CC4FF}
+#tela-gerente,#telao{--ic2:#F5C23F}
 svg.ic-a{pointer-events:none;display:inline-block;width:1.22em;height:1.22em;fill:currentColor;stroke:none;vertical-align:-.24em;flex:none}
 svg.ic-a.so{vertical-align:middle}
 svg.ic-a .b{fill:var(--ic2);opacity:.85}
@@ -65,6 +65,6 @@ svg.ic-a.ic-m1 .b{fill:#F5C23F;opacity:1}svg.ic-a.ic-m2 .b{fill:#C9CED6;opacity:
 svg.ic-a.ic-m1,svg.ic-a.ic-m2,svg.ic-a.ic-m3{color:#3A251B}
 svg.ic-a.ic-pt{color:#2E9B5B}svg.ic-a.ic-amor{color:#E2574C}
 input.com-lupa{padding-left:42px!important;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20256%20256%22%20fill%3D%22%239A8574%22%3E%3Cpath%20d%3D%22M229.7%2C218.3%2C179.6%2C168.3a88.2%2C88.2%2C0%2C1%2C0-11.3%2C11.3l50.1%2C50.1a8%2C8%2C0%2C0%2C0%2C11.3-11.3ZM40%2C112a72%2C72%2C0%2C1%2C1%2C72%2C72A72.1%2C72.1%2C0%2C0%2C1%2C40%2C112Z%22/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:13px center!important;background-size:20px!important}
-html.gtema{--ic2:#7CC4FF}html.gtema svg.ic-a .b{opacity:.45}html.gtema .notif .ic,html.gtema #modal .ic{background:#1B3460;color:#EAF2FA}
+html.gtema{--ic2:#F5C23F}html.gtema svg.ic-a .b{opacity:.45}html.gtema .notif .ic,html.gtema #modal .ic{background:#363C4A;color:#EAF2FA}
 `; (document.head || document.documentElement).append(cs);
 })();

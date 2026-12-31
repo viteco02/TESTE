@@ -106,11 +106,11 @@ function atualiza(v){ const g = v.g; if (!g || U.rodando) return;
 
 function fecha(){ const s = $(".qm-sobre", U.raiz); if (s) { s.classList.add("hidden"); s.innerHTML = ""; } }
 function folha(h){ const s = $(".qm-sobre", U.raiz); s.innerHTML = `<div class="qm-folha">${h}<button type="button" class="qm-seg">Fechar</button></div>`; s.classList.remove("hidden"); $(".qm-folha>.qm-seg", s).onclick = fecha; }
-const guia = () => { const c = S.visao.cfg; return `<h3>Como jogar</h3><ol class="qm-pas">
+const guia = () => { const c = S.visao.cfg, du = S.visao.g && S.visao.g.ordem.length === 2 ? "5" : c.duracao; return `<h3>Como jogar</h3><ol class="qm-pas">
   <li><b>Escolha o atributo</b>Cada um vê só a própria carta do topo. Quem está na vez escolhe um dos cinco atributos.</li>
   <li><b>Todos revelam</b>As cartas do topo viram juntas. O maior valor leva todas, que vão para o fundo do monte.</li>
   <li><b>Quem vence escolhe</b>O vencedor da rodada escolhe o próximo atributo.</li>
-  <li><b>Conquiste as 32 cartas</b>Ficou sem cartas, está fora. Vence quem ficar com o baralho inteiro${c.duracao !== "fim" ? `, ou com mais cartas quando acabarem os ${c.duracao} minutos` : ""}.</li></ol>
+  <li><b>Conquiste as 32 cartas</b>Ficou sem cartas, está fora. Vence quem ficar com o baralho inteiro${du !== "fim" ? `, ou com mais cartas quando acabarem os ${du} minutos` : ""}.</li></ol>
   <div class="qm-g"><div class="qm-gj">${img("jesus")}</div><p><b>A carta máxima</b>Jesus tem 99 em tudo. Quando Ele aparece no topo do monte de alguém, ninguém escolhe atributo: a pessoa ganha a rodada na hora. ${c.segue ? "Depois Ele vai para a mesa, e fica com quem vencer a rodada seguinte." : "Ele continua no monte de quem venceu."}</p></div>
   <p><b>Empate</b>As cartas ficam na mesa, e quem estava na vez escolhe outro atributo. Quem vencer a próxima rodada leva tudo.</p>
   <p><b>Cartas que sobram</b>Todos começam com a mesma quantidade. Com 3, 5, 6 ou 7 jogadores sobram cartas: elas ficam na mesa para quem vencer a primeira rodada.</p>
@@ -119,9 +119,9 @@ const guia = () => { const c = S.visao.cfg; return `<h3>Como jogar</h3><ol class
 window.gRegistrar("maior", { manter: true, chave: () => "qm" + S.id, html(v, el){ montar(v, el); atualiza(v); }, atualizar(v){ if (!U.raiz || !U.raiz.isConnected) { S.chave = null; return; } atualiza(v); } });
 
 /* ---------- sala de espera ---------- */
-window._qmEspera = (v, host) => { const c = v.cfg, op = (val, t, s) => `<button type="button" class="uc-op ${c.duracao === val ? "on" : ""}" data-qd="${val}" ${host ? "" : "disabled"}><b>${t}</b><small>${s}</small></button>`;
+window._qmEspera = (v, host) => { const c = v.cfg, dois = v.jogadores.length === 2, op = (val, t, s) => `<button type="button" class="uc-op ${c.duracao === val ? "on" : ""}" data-qd="${val}" ${host ? "" : "disabled"}><b>${t}</b><small>${s}</small></button>`;
   return `<div class="qm-leq">${["sansao", "ester", "jesus", "davi", "moises"].map(k => `<span class="${k === "jesus" ? "js" : ""}">${img(k)}</span>`).join("")}</div>
-  <div class="bloco gx-x1cfg"><h4>Até quando vai a partida?</h4><div class="uc-ops2 qm-ops">${op("fim", "Até o fim", "Vence quem conquistar as 32 cartas")}${op("10", "10 minutos", "Vence quem tiver mais cartas")}${op("15", "15 minutos", "Vence quem tiver mais cartas")}</div>
+  <div class="bloco gx-x1cfg"><h4>Até quando vai a partida?</h4>${dois ? `<p class="qm-dois"><b>5 minutos</b>Com 2 jogadores, a partida é rápida. Vence quem tiver mais cartas. Se entrar mais gente, vale a escolha abaixo.</p>` : ""}<div class="uc-ops2 qm-ops ${dois ? "qm-apag" : ""}">${op("fim", "Até o fim", "Vence quem conquistar as 32 cartas")}${op("10", "10 minutos", "Vence quem tiver mais cartas")}${op("15", "15 minutos", "Vence quem tiver mais cartas")}</div>
   <button type="button" class="uc-lig ${c.segue ? "on" : ""}" role="switch" aria-checked="${!!c.segue}" data-qs ${host ? "" : "disabled"}><span><b>Jesus muda de mãos</b><small>${c.segue ? "Depois de vencer, a carta vai para a mesa e fica com quem ganhar a rodada seguinte." : "A carta fica com quem a recebeu. Atenção: quem tem Jesus nunca perde todas as cartas."}</small></span><i></i></button></div>
   <details class="bloco qm-det"><summary>Ver as 32 cartas</summary><div class="qm-gal">${["jesus"].concat(KS.filter(k => k !== "jesus")).map(k => `<button type="button" data-qc="${k}">${img(k)}</button>`).join("")}</div></details>`; };
 window._qmLigar = v => { $$("[data-qd]").forEach(b => b.onclick = () => window.gAgir("config", { duracao: b.dataset.qd })); const s = $("[data-qs]"); if (s) s.onclick = () => window.gAgir("config", { segue: !v.cfg.segue }); const d = $(".qm-det"); if (d) { d.open = !!U.det; d.ontoggle = () => U.det = d.open; }
@@ -173,6 +173,7 @@ css.textContent = `
 .qm.bateu .qm-c{animation:qmTr .38s}@keyframes qmTr{15%{transform:translate(-8px,5px)}35%{transform:translate(7px,-6px)}55%{transform:translate(-5px,-3px)}75%{transform:translate(4px,3px)}}
 .qm-t u{top:-17px}.qm-mesa.m1{--t:148px;gap:22px}.qm[data-tema=js] .qm-nm b,.qm[data-tema=js] .qm-nm small{color:#2A1300;text-shadow:none}
 .qm-folha{background:#2A1238}.qm-jesus>b{font-size:30px}.qm-jesus>p{font-size:20px;font-weight:800}
+.qm-dois{margin:4px 0 12px;padding:12px 14px;border-radius:14px;background:rgba(245,194,63,.22);font-size:15px;line-height:1.4}.qm-dois b{display:block;font-size:18px}.qm-apag{opacity:.5}
 @media (min-width:700px){.qm{align-items:center}.qm>*{width:100%;max-width:680px;box-sizing:border-box}.qm-topo{max-width:none}.qm-sobre,.qm-jesus{max-width:none}.qm-mesa.m1{--t:230px}.qm-mesa.m4{--t:130px}.qm-mesa.m3{--t:min(160px,calc((100vh - 400px)/2.9))}}
 @media (max-height:700px){.qmc{--h:33px;--w:min(270px,76vw,calc((100vh - 408px)/.884))}.qmc-p span{font-size:15px}.qmc-p b{font-size:20px}.qmc-p{gap:2px;padding:4px}.qm-c{gap:5px}.qm-c h3{font-size:21px}.qm-tx{font-size:14px;margin:0}.qm-an b{font-size:24px}.qm-an{font-size:32px;padding:6px 16px 6px 12px}.qm-res{min-height:126px}.qm-res>b{font-size:20px}.qm-mesa.m1{--t:145px}.qm-j{padding:3px 5px}.qm-pote{font-size:13px;padding:5px 10px}}
 .qm-c:has(.qm-pote) .qmc{--w:min(280px,74vw,calc((100vh - 508px)/.884))}.n7 .qmc,.n8 .qmc,.n5 .qmc,.n6 .qmc{--w:min(280px,74vw,calc((100vh - 500px)/.884))!important}.n5 .qm-c:has(.qm-pote) .qmc,.n6 .qm-c:has(.qm-pote) .qmc,.n7 .qm-c:has(.qm-pote) .qmc,.n8 .qm-c:has(.qm-pote) .qmc{--w:min(270px,74vw,calc((100vh - 556px)/.884))!important}.qm-mesa.m3{max-width:calc(var(--t)*3 + 30px)}.qm-mesa.m4{max-width:calc(var(--t)*4 + 40px)}
