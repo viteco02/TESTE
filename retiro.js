@@ -715,7 +715,7 @@ function confirmar(titulo, texto, fn){
 function abrirTelao(html, tipo){
   let t = $("#telao"); if (!t) { t = document.createElement("div"); t.id = "telao"; t.className = "telao"; document.body.appendChild(t); }
   telaoAberto = tipo || "fixo";
-  t.innerHTML = `<button class="fechar" id="tl-x">Fechar ✕</button><div style="width:100%;max-width:1100px" id="tl-c">${html}</div>`;
+  t.innerHTML = `<button class="fechar" id="tl-x">✕ Sair do telão</button><div style="width:100%;max-width:1100px" id="tl-c">${html}</div>`;
   t.classList.remove("hidden");
   $("#tl-x").onclick = () => { t.classList.add("hidden"); telaoAberto = null;
     try { if (document.fullscreenElement) document.exitFullscreen().catch(()=>{}); } catch (e) {} };

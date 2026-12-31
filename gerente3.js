@@ -17,7 +17,7 @@ const CENAS = [
   { id: "carrossel", ic: "🔁", t: "Carrossel", s: "Passa sozinho pelas telas que você escolher", form: true },
   { id: "preto", ic: "⬛", t: "Tela preta", s: "Pausa: apaga o telão" },
 ];
-const nomeCena = id => (CENAS.find(c => c.id === id) || {}).t || id;
+const nomeCena = id => id === "fim" ? "Nada" : (CENAS.find(c => c.id === id) || {}).t || id;
 const TL = { estado: { cena: "abertura" }, modo: localStorage.getItem("agabank_telao_modo") || "aqui", dados: null, pessoas: [], chuvaSt: null, carIdx: 0, carEm: 0 };
 
 async function buscarDados(){
@@ -34,6 +34,7 @@ function htmlCena(est){
     return `<div class="gt-rodape" data-k="${esc(tk)}"><div class="gt-ticker">${tk}</div></div>`; };
   const cheio = (h, rod = true) => `<div class="gt-in gt-c1">${cab}<div class="gt-corpo">${h}</div>${rod ? tick() : ""}</div>`;
   const maxEq = Math.max(1, ...(p.equipes || []).map(e => e.saldo));
+  if (cena === "fim") return `<div class="gt-in gt-preto gt-nada"><span>Nada no telão</span></div>`;
   if (cena === "preto") return `<div class="gt-in gt-preto"></div>`;
   if (cena === "abertura") return `<div class="gt-in gt-abre"><img class="gt-setas" src="img/setas.png" alt=""><img class="gt-rec" src="img/reconectados-texto.png" alt="Reconectados"><div class="gt-bv">${esc(est.texto || "Bem-vindos ao retiro!")}</div><div class="gt-rel2">${new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</div></div>`;
   if (cena === "ranking") return cheio(`<div class="gt-card gt-full"><h4>🏆 Ranking das equipes</h4>${(p.equipes || []).slice(0, 8).map((e, i) => `<div class="gt-eq g2" style="animation-delay:${i * .12}s"><span class="p">${i + 1}º</span><div class="n"><b>${esc(e.grupo)}</b><div class="b"><i style="width:${e.saldo / maxEq * 100}%"></i></div></div><span class="v">α$ ${fmt(e.saldo)}</span></div>`).join("") || '<div class="gt-sub">Sem equipes ainda.</div>'}</div>`);
@@ -79,23 +80,28 @@ function pintarCena(box, est){
 /* ------- telão em tela cheia: neste aparelho (controlado aqui) ou como receptor (segue o celular do gerente) ------- */
 let telaoLoop = null;
 function abrirTela(receptor){
-  document.getElementById("gtv") && document.getElementById("gtv").remove();
+  if (TL.estado.cena === "fim") projetar("abertura", {});
+  if (abrirTela.fechar) abrirTela.fechar(); let cheia = false, fechado = false;
   const el = document.createElement("div"); el.id = "gtv"; el.className = receptor ? "receptor" : "";
-  el.innerHTML = `<div class="gt-tela" id="gt-tela"></div><div class="gt-ctrl" id="gt-ctrl">${receptor ? `<span>📡 Este aparelho é o telão · segue o celular do gerente</span>` : `<button data-k="-1">◀</button><span id="gt-nome">${nomeCena(TL.estado.cena)}</span><button data-k="1">▶</button>`}<button data-k="x">✕ Sair</button></div>`;
+  el.innerHTML = `<div class="gt-tela" id="gt-tela"></div><div class="gt-cam"><button class="gt-sai" data-k="x" aria-label="Sair do telão"><i>✕</i><span>Sair do telão</span></button><div class="gt-ctrl" id="gt-ctrl">${receptor ? `<span>📡 Este aparelho é o telão · segue o celular do gerente</span>` : `<button data-k="-1" aria-label="Tela anterior">◀</button><span id="gt-nome">${nomeCena(TL.estado.cena)}</span><button data-k="1" aria-label="Próxima tela">▶</button>`}</div></div>`;
   document.body.appendChild(el);
   const ajusta = () => el.classList.toggle("gira", innerHeight > innerWidth); ajusta(); addEventListener("resize", ajusta);
-  try { if (el.requestFullscreen) el.requestFullscreen().then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock("landscape").catch(() => {})).catch(() => {}); } catch (e) {}
+  try { if (el.requestFullscreen) el.requestFullscreen().then(() => { cheia = true; return screen.orientation && screen.orientation.lock && screen.orientation.lock("landscape").catch(() => {}); }).catch(() => {}); } catch (e) {}
   if (AN() && AN().telaAcesa) AN().telaAcesa({ ligar: true }).catch(() => {});
-  let esconde; const mostraCtrl = () => { el.classList.add("ctrl-on"); clearTimeout(esconde); esconde = setTimeout(() => el.classList.remove("ctrl-on"), 3500); };
+  let esconde; const mostraCtrl = () => { el.classList.add("ctrl-on"); clearTimeout(esconde); esconde = setTimeout(() => el.classList.remove("ctrl-on"), 6000); };
   el.addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (!b) return mostraCtrl();
     if (b.dataset.k === "x") return fechar();
     const simples = CENAS.filter(c => !c.form), i = simples.findIndex(c => c.id === TL.estado.cena); projetar(simples[(i + Number(b.dataset.k) + simples.length) % simples.length].id, {}); mostraCtrl(); });
-  const fechar = () => { clearInterval(telaoLoop); removeEventListener("resize", ajusta); try { if (document.fullscreenElement) document.exitFullscreen(); screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch (e) {}
+  /* sair também pelo Esc, pelo botão de voltar do celular ou saindo da tela cheia */
+  const tecla = e => { if (e.key === "Escape") fechar(); }, tela = () => { if (cheia && !document.fullscreenElement) fechar(); }, volta = () => fechar(true);
+  addEventListener("keydown", tecla); document.addEventListener("fullscreenchange", tela); try { history.pushState({ telao: 1 }, ""); } catch (e) {} addEventListener("popstate", volta);
+  const fechar = deVolta => { if (fechado) return; fechado = true; abrirTela.fechar = null; removeEventListener("keydown", tecla); document.removeEventListener("fullscreenchange", tela); removeEventListener("popstate", volta); if (deVolta !== true) try { if (history.state && history.state.telao) history.back(); } catch (e) {}
+    clearInterval(telaoLoop); removeEventListener("resize", ajusta); try { if (document.fullscreenElement) document.exitFullscreen(); screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch (e) {}
     if (AN() && AN().telaAcesa) AN().telaAcesa({ ligar: false }).catch(() => {}); el.remove(); if (window.gDesenharSala) gDesenharSala(); };
-  let dadosEm = 0, verEm = 0;
+  abrirTela.fechar = fechar; let dadosEm = 0, verEm = 0;
   const passo = async () => {
     if (!document.body.contains(el)) return clearInterval(telaoLoop);
-    if (receptor && Date.now() - verEm > 2000) { verEm = Date.now(); try { const t = await rpc("ger_telao_ver", { p_token: sessao.token }); if (t && JSON.stringify(t) !== JSON.stringify(TL.estado)) { TL.estado = t; TL.carIdx = 0; TL.carEm = Date.now(); } } catch (e) {} }
+    if (receptor && Date.now() - verEm > 2000) { verEm = Date.now(); try { const t = await rpc("ger_telao_ver", { p_token: sessao.token }); if (t && JSON.stringify(t) !== JSON.stringify(TL.estado)) { TL.estado = t; TL.carIdx = 0; TL.carEm = Date.now(); } } catch (e) {} if (TL.estado.cena === "fim") return fechar(); }
     if (Date.now() - dadosEm > 8000) { dadosEm = Date.now(); await buscarDados(); }
     if (TL.estado.cena === "carrossel" && Date.now() - TL.carEm > (TL.estado.seg || 12) * 1000) { TL.carIdx++; TL.carEm = Date.now(); }
     pintarCena($("#gt-tela"), TL.estado); const nm = $("#gt-nome"); if (nm) nm.textContent = nomeCena(TL.estado.cena);
@@ -112,9 +118,11 @@ async function projetar(cena, extra){
   if (navigator.vibrate) navigator.vibrate(30);
 }
 
+/* neste aparelho, tocar numa tela já abre ela inteira; no outro, só troca o que está passando lá */
+function mostrarCena(id, extra){ projetar(id, extra || {}); if (TL.modo === "aqui") abrirTela(false); else toast(nomeCena(id) + " está no telão"); }
 /* ------- sala do telão: escolhe a cena e projeta ------- */
 function formCena(c){
-  const ok = extra => { fecharModal(); projetar(c.id, extra); };
+  const ok = extra => { fecharModal(); mostrarCena(c.id, extra); };
   if (c.id === "contagem") {
     abrirModal(`<h3>⏳ Contagem regressiva</h3><label>Título</label><input id="tc-t" value="O culto começa em"><label>Local (opcional)</label><input id="tc-l" placeholder="ex.: no auditório">
       <label>Quanto tempo</label><div class="gv-ops" id="tc-m">${[5, 10, 15, 30, 60].map(m => `<button class="chip ${m === 10 ? "on" : ""}" data-m="${m}">${m} min</button>`).join("")}</div>
@@ -143,16 +151,19 @@ async function desenharSala(){
   const el = $("#aba-telao"); if (!el) return;
   if (!TL.dados) await buscarDados();
   try { const t = await rpc("ger_telao_ver", { p_token: sessao.token }); if (t && t.cena) TL.estado = t; } catch (e) {}
-  el.innerHTML = `<div class="gi-topo"><div><small>Você decide o que aparece</small><h1>Sala do telão</h1></div></div>
+  const aqui = TL.modo === "aqui", noAr = !aqui && TL.estado.cena !== "fim";
+  el.innerHTML = `<div class="gi-topo"><div><small>Você decide o que aparece</small><h1>Telão</h1></div></div>
     <div class="gs-onde"><button class="${TL.modo === "aqui" ? "on" : ""}" data-m="aqui"><i>📱</i><b>Neste aparelho</b><small>Celular ou notebook ligado no data show</small></button>
       <button class="${TL.modo === "outro" ? "on" : ""}" data-m="outro"><i>🖥️</i><b>Em outro aparelho</b><small>Você controla daqui; o telão segue</small></button></div>
-    ${TL.modo === "outro" ? `<div class="gs-dica">No notebook ou na TV ligada ao data show, entre como gerente, abra <b>Funções › Telão</b> e toque em <b>“Usar este aparelho como telão”</b>. Tudo o que você escolher aqui aparece lá em até 2 segundos.<button class="btn" id="gs-receptor" style="margin-top:10px">📡 Usar este aparelho como telão</button></div>` : ""}
-    <div class="gs-noar"><div class="gs-noar-t"><span class="gs-ponto"></span>NO AR AGORA · <b>${esc(nomeCena(TL.estado.cena))}</b></div><div class="gs-prev"><div class="gs-prev-in" id="gs-prev"></div></div>
-      ${TL.modo === "aqui" ? `<button class="btn amarelo" id="gs-abrir">📺 Abrir o telão em tela cheia</button>` : ""}</div>
-    <div class="gi-sec"><h3>Escolha o que projetar</h3><span>toque para pôr no ar</span></div>
-    <div class="gs-cenas">${CENAS.map(c => `<button class="gs-cena ${TL.estado.cena === c.id ? "on" : ""}" data-c="${c.id}"><i>${c.ic}</i><b>${c.t}</b><small>${c.s}</small>${TL.estado.cena === c.id ? '<em>NO AR</em>' : ""}</button>`).join("")}</div>`;
+    ${TL.modo === "outro" ? `<div class="gs-dica">No notebook ou na TV ligada ao data show, entre como gerente, abra <b>Menu › Telão</b> e toque em <b>“Usar este aparelho como telão”</b>. Tudo o que você escolher aqui aparece lá em até 2 segundos.<button class="btn" id="gs-receptor" style="margin-top:10px">📡 Usar este aparelho como telão</button></div>` : ""}
+    <div class="gs-noar ${noAr ? "vivo" : ""}"><div class="gs-noar-t">${noAr ? `<span class="gs-ponto"></span>NO TELÃO AGORA · <b>${esc(nomeCena(TL.estado.cena))}</b>` : aqui ? `ÚLTIMA TELA · <b>${esc(nomeCena(TL.estado.cena))}</b>` : "<b>NADA NO TELÃO</b>"}</div><div class="gs-prev"><div class="gs-prev-in" id="gs-prev"></div></div>
+      ${aqui ? `<button class="btn amarelo" id="gs-abrir">📺 Abrir em tela cheia</button><p class="gs-como">Para sair, toque no <b>✕</b> do canto da tela.</p>` : noAr ? `<div class="gs-par"><button class="btn" id="gs-pausa">Deixar preta</button><button class="btn gs-tirar" id="gs-tirar">✕ Tirar do telão</button></div>` : `<p class="gs-como">Toque numa das telas abaixo para mostrar.</p>`}</div>
+    <div class="gi-sec"><h3>O que você quer mostrar?</h3></div>
+    <div class="gs-cenas">${CENAS.map(c => `<button class="gs-cena ${noAr && TL.estado.cena === c.id ? "on" : ""}" data-c="${c.id}"><i>${c.ic}</i><b>${c.t}</b><small>${c.s}</small>${noAr && TL.estado.cena === c.id ? '<em>NO AR</em>' : ""}</button>`).join("")}</div>`;
   $$(".gs-onde button").forEach(b => b.onclick = () => { TL.modo = b.dataset.m; localStorage.setItem("agabank_telao_modo", TL.modo); desenharSala(); });
-  $$(".gs-cena").forEach(b => b.onclick = () => { const c = CENAS.find(x => x.id === b.dataset.c); c.form ? formCena(c) : projetar(c.id, {}); });
+  $$(".gs-cena").forEach(b => b.onclick = () => { const c = CENAS.find(x => x.id === b.dataset.c); c.form ? formCena(c) : mostrarCena(c.id); });
+  if ($("#gs-tirar")) $("#gs-tirar").onclick = () => { projetar("fim", {}); toast("Telão desligado"); };
+  if ($("#gs-pausa")) $("#gs-pausa").onclick = () => projetar("preto", {});
   if ($("#gs-abrir")) $("#gs-abrir").onclick = () => abrirTela(false);
   if ($("#gs-receptor")) $("#gs-receptor").onclick = () => abrirTela(true);
   pintarCena($("#gs-prev"), TL.estado);
@@ -168,11 +179,17 @@ const css = document.createElement("style"); css.textContent = `
 #gtv{position:fixed;inset:0;z-index:5200;background:#000;overflow:hidden}
 #gtv .gt-tela{position:absolute;left:50%;top:50%;width:100vw;height:100vh;transform:translate(-50%,-50%);container-type:size}
 #gtv.gira .gt-tela{width:100vh;height:100vw;transform:translate(-50%,-50%) rotate(90deg)}
-#gtv .gt-ctrl{position:absolute;left:50%;bottom:16px;transform:translate(-50%,30px);opacity:0;transition:.3s;z-index:3;display:flex;align-items:center;gap:8px;background:rgba(8,18,38,.92);border:1px solid #22385E;border-radius:30px;padding:6px 8px;color:#EAF2FA;font-weight:800;font-size:13px;white-space:nowrap}
-#gtv.ctrl-on .gt-ctrl{opacity:1;transform:translate(-50%,0)}
-#gtv .gt-ctrl button{border:0;border-radius:20px;background:#16305A;color:#EAF2FA;padding:8px 12px;font-weight:900}
-#gtv .gt-ctrl span{padding:0 6px}
-.gs-prev{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 0 0 1px #22385E}
+#gtv{cursor:pointer}#gtv .gt-cab{padding-right:64px}#gtv .gt-abre .gt-rel2{right:86px;top:18px;line-height:50px;font-size:26px}#gtv .gt-cam{position:absolute;left:50%;top:50%;width:100vw;height:100vh;transform:translate(-50%,-50%);pointer-events:none;z-index:3}#gtv.gira .gt-cam{width:100vh;height:100vw;transform:translate(-50%,-50%) rotate(90deg)}
+#gtv .gt-sai{position:absolute;right:max(16px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));pointer-events:auto;display:flex;align-items:center;gap:0;height:50px;min-width:50px;padding:0 13px;border-radius:25px;border:2px solid rgba(255,255,255,.55);background:rgba(18,20,26,.6);color:#fff;font:900 17px/1 var(--fonte);cursor:pointer;opacity:.7;transition:.25s}
+#gtv.gira .gt-sai{right:max(16px,env(safe-area-inset-bottom));top:16px}#gtv .gt-sai i{font-style:normal;font-size:20px;width:20px;text-align:center;display:grid;place-items:center}#gtv .gt-sai span{max-width:0;overflow:hidden;white-space:nowrap;transition:max-width .3s,margin .3s}
+#gtv.ctrl-on .gt-sai{opacity:1;background:#D92D3A;border-color:#fff}#gtv.ctrl-on .gt-sai span{max-width:150px;margin-left:9px}
+#gtv .gt-ctrl{position:absolute;left:50%;bottom:18px;transform:translate(-50%,30px);opacity:0;transition:.3s;display:flex;align-items:center;gap:10px;background:rgba(18,20,26,.94);border:2px solid #fff;border-radius:34px;padding:7px 9px;color:#fff;font-weight:800;font-size:16px;white-space:nowrap}
+#gtv.ctrl-on .gt-ctrl{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#gtv .gt-ctrl button{border:0;border-radius:24px;background:#F5C23F;color:#12141A;width:56px;height:48px;font-weight:900;font-size:18px;cursor:pointer}
+#gtv .gt-ctrl span{padding:0 10px;min-width:120px;text-align:center}
+.gt-nada{display:flex!important;align-items:center;justify-content:center;color:#AEB6C5;font:400 7cqmin var(--fonte-apoio)}
+.gs-noar.vivo{border-color:#FF4D4D}.gs-como{margin:10px 2px 0;font-size:14px;color:#DFE3EA;text-align:center}.gs-par{display:grid;grid-template-columns:1fr 1.25fr;gap:8px}html.gtema .btn.gs-tirar{background:#D92D3A;color:#fff;box-shadow:0 3px 0 #7D131D}
+.gs-prev{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 0 0 1px #454C5C}
 .gs-prev-in{position:absolute;inset:0;container-type:size}
 .gt-in{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr auto;gap:2.4cqmin;padding:3.4cqmin 3.2cqmin;color:#EAF2FA;background:radial-gradient(90% 90% at 20% 0%,#1B3E73 0%,#0A1B38 50%,#050D1E 100%);overflow:hidden}
 .gt-in.entra{animation:gtEntra .6s cubic-bezier(.22,1,.36,1)}
@@ -224,18 +241,18 @@ const css = document.createElement("style"); css.textContent = `
 @keyframes gtRola{to{transform:translateX(-100%)}}
 /* sala */
 .gs-onde{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
-.gs-onde button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:12px;border-radius:18px;border:1px solid #22385E;background:#0E1E3A;color:#EAF2FA}
-.gs-onde button i{font-style:normal;font-size:22px}.gs-onde button b{font-size:14px}.gs-onde button small{font-size:11.5px;color:#8DA3C0;font-weight:600}
-.gs-onde button.on{border-color:#7CC4FF;background:#12305A;box-shadow:0 0 0 2px rgba(124,196,255,.35)}
-.gs-dica{background:#0E1E3A;border:1px dashed #3D5F92;border-radius:16px;padding:12px;font-size:13px;color:#C7D6EA;margin-bottom:12px}
-.gs-noar{background:#0E1E3A;border:1px solid #1B2F52;border-radius:20px;padding:12px}
-.gs-noar-t{font-size:12px;letter-spacing:1px;color:#8DA3C0;font-weight:900;margin-bottom:8px;display:flex;align-items:center;gap:6px}.gs-noar-t b{color:#EAF2FA}
+.gs-onde button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:12px;border-radius:18px;border:1px solid #454C5C;background:#21252F;color:#F6F7F9}
+.gs-onde button i{font-style:normal;font-size:22px}.gs-onde button b{font-size:14px}.gs-onde button small{font-size:11.5px;color:#AEB6C5;font-weight:600}
+.gs-onde button.on{border-color:#F5C23F;background:#3A3220;box-shadow:0 0 0 2px rgba(245,194,63,.35)}
+.gs-dica{background:#21252F;border:1px dashed #6B7488;border-radius:16px;padding:12px;font-size:13px;color:#DFE3EA;margin-bottom:12px}
+.gs-noar{background:#21252F;border:1px solid #383E4C;border-radius:20px;padding:12px}
+.gs-noar-t{font-size:12px;letter-spacing:1px;color:#AEB6C5;font-weight:900;margin-bottom:8px;display:flex;align-items:center;gap:6px}.gs-noar-t b{color:#F6F7F9}
 .gs-ponto{width:9px;height:9px;border-radius:50%;background:#FF4D4D;animation:x1Pisca 1s infinite}
 .gs-noar .btn{margin:10px 0 0}
 .gs-cenas{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.gs-cena{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px 12px;border-radius:18px;border:1px solid #1B2F52;background:#0E1E3A;color:#EAF2FA}
-.gs-cena i{font-style:normal;font-size:24px}.gs-cena b{font-size:14px}.gs-cena small{font-size:11.5px;color:#8DA3C0;font-weight:600;line-height:1.3}
-.gs-cena.on{border-color:#FF4D4D;background:linear-gradient(160deg,#2A1626,#0E1E3A)}
+.gs-cena{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px 12px;border-radius:18px;border:1px solid #383E4C;background:#21252F;color:#F6F7F9}
+.gs-cena i{font-style:normal;font-size:24px}.gs-cena b{font-size:14px}.gs-cena small{font-size:11.5px;color:#AEB6C5;font-weight:600;line-height:1.3}
+.gs-cena.on{border-color:#FF4D4D;background:linear-gradient(160deg,#2A1626,#21252F)}
 .gs-cena em{position:absolute;right:10px;top:10px;font-style:normal;font-size:10px;font-weight:900;letter-spacing:1px;color:#fff;background:#FF4D4D;border-radius:6px;padding:2px 6px}
 `; document.head.appendChild(css);
 

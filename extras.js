@@ -989,7 +989,7 @@ function abrirSorteio(candidatos){
 }
 function abrirTelaoSorteio(html){
   let t = $("#telao-sorteio"); if (!t) { t = document.createElement("div"); t.id = "telao-sorteio"; t.className = "telao"; document.body.appendChild(t); }
-  t.innerHTML = `<button class="fechar" id="ts-x">Fechar ✕</button>${html}`; t.classList.remove("hidden");
+  t.innerHTML = `<button class="fechar" id="ts-x">✕ Sair do telão</button>${html}`; t.classList.remove("hidden");
   $("#ts-x").onclick = fecharTelaoSorteio;
 }
 function fecharTelaoSorteio(){ const t = $("#telao-sorteio"); if (t) t.remove(); const c = $("#confete"); if (c) c.remove(); if ($("#so-ir")) gSorteio(); }

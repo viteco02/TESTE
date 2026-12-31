@@ -216,7 +216,7 @@ async function desenharGerente(silencioso){
   el.innerHTML = `<div class="gi-topo"><div><small>Pedidos dos acampantes</small><h1>Chamados</h1></div>${k.novos ? `<span class="gi-vivo"><i></i>${k.novos} novo${k.novos > 1 ? "s" : ""}</span>` : ""}</div>
     <div class="gc-res"><div><b>${k.abertos || 0}</b><small>esperando</small></div><div><b>${k.pagamento || 0}</b><small>pedidos de α$</small></div><div><b>${k.reclamacao || 0}</b><small>reclamações</small></div></div>
     <div class="gv-ops gc-f">${[["abertos", "Esperando"], ["encerrados", "Encerrados"], ["todos", "Todos"]].map(([v, t]) => `<button class="chip ${GC.filtro === v ? "on" : ""}" data-f="${v}">${t}</button>`).join("")}
-      <span class="gc-sep"></span>${[["", "Tudo"], ["pagamento", "💰"], ["reclamacao", "⚠️"], ["outro", "💬"]].map(([v, t]) => `<button class="chip ${GC.tipo === v ? "on" : ""}" data-t="${v}">${t}</button>`).join("")}</div>
+      <span class="gc-sep"></span>${[["", "Tudo"], ["pagamento", "💰 α$"], ["reclamacao", "⚠️ Queixa"], ["outro", "💬 Dúvida"]].map(([v, t]) => `<button class="chip ${GC.tipo === v ? "on" : ""}" data-t="${v}">${t}</button>`).join("")}</div>
     <div class="gc-lista">${l.map(h => `<button class="gc-card ${h.novo_gerente && aberto(h) ? "novo" : ""}" data-id="${h.id}">
         <span class="gc-ic t-${h.tipo}">${TIPO[h.tipo][0]}</span>
         <div class="gc-m"><b>${esc(h.assunto)}</b><small>${esc(h.nome)}${h.grupo ? " · " + esc(h.grupo) : ""} · #${h.id} · ${quando(h.atualizado_em)}</small>
@@ -356,28 +356,28 @@ html.noite .ch-form input,html.noite .ch-form textarea,html.noite .ch-resp texta
 .gc-selo{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#F07B1A;color:#fff;font-size:11px;font-weight:900;display:grid;place-items:center}
 #abas-g [data-aba="mais"]{position:relative}
 .gc-res{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-.gc-res div{background:#0E1E3A;border:1px solid #1B2F52;border-radius:16px;padding:10px 12px}.gc-res b{display:block;font:400 28px var(--fonte-apoio);color:#EAF2FA}.gc-res small{font-size:11.5px;color:#8DA3C0;font-weight:700}
-.gc-f{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px}.gc-sep{width:1px;height:22px;background:#22385E;margin:0 2px}
-.gc-card{display:flex;align-items:center;gap:12px;width:100%;padding:12px;margin-bottom:8px;border-radius:18px;border:1px solid #1B2F52;background:#0E1E3A;color:#EAF2FA;text-align:left;cursor:pointer}
+.gc-res div{background:#21252F;border:1px solid #383E4C;border-radius:16px;padding:10px 12px}.gc-res b{display:block;font:400 28px var(--fonte-apoio);color:#F6F7F9}.gc-res small{font-size:11.5px;color:#AEB6C5;font-weight:700}
+.gc-f{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px}.gc-sep{width:1px;height:22px;background:#454C5C;margin:0 2px}
+.gc-card{display:flex;align-items:center;gap:12px;width:100%;padding:12px;margin-bottom:8px;border-radius:18px;border:1px solid #383E4C;background:#21252F;color:#F6F7F9;text-align:left;cursor:pointer}
 .gc-card.novo{border-color:#F07B1A;box-shadow:0 0 0 1px #F07B1A inset}
-.gc-ic{font-size:22px;width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center;background:#16305A}
-.t-pagamento{background:#3A3010!important}.t-reclamacao{background:#3E1A1A!important}.t-outro{background:#16305A!important}
-.gc-m{flex:1;min-width:0}.gc-m b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gc-m>small{display:block;font-size:12px;color:#8DA3C0;font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gc-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;align-items:center}.gc-tags span{font-size:11.5px;font-weight:800;color:#BFD7F2}.gc-tags .gc-val{color:#F5C23F}
-.gc-th{width:54px;height:54px;flex:none;border-radius:12px;overflow:hidden;display:grid;place-items:center;background:#16305A;font-size:22px}.gc-th img{width:100%;height:100%;object-fit:cover}
-.ch-vazio.g b{color:#EAF2FA}
+.gc-ic{font-size:22px;width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center;background:#363C4A}
+.t-pagamento{background:#3A3010!important}.t-reclamacao{background:#3E1A1A!important}.t-outro{background:#363C4A!important}
+.gc-m{flex:1;min-width:0}.gc-m b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gc-m>small{display:block;font-size:12px;color:#AEB6C5;font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gc-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;align-items:center}.gc-tags span{font-size:11.5px;font-weight:800;color:#DDE2EA}.gc-tags .gc-val{color:#F5C23F}
+.gc-th{width:54px;height:54px;flex:none;border-radius:12px;overflow:hidden;display:grid;place-items:center;background:#363C4A;font-size:22px}.gc-th img{width:100%;height:100%;object-fit:cover}
+.ch-vazio.g b{color:#F6F7F9}
 html.gtema .ch-st{opacity:1!important}html.gtema .st-ab{background:#4A3A12!important;color:#FFD66B!important}html.gtema .st-an{background:#173A6B!important;color:#9FD0FF!important}
 html.gtema .st-ok{background:#123D25!important;color:#7FE0A0!important}html.gtema .st-no{background:#4A1A1F!important;color:#FF9A9A!important}
-html.gtema .gc-det .chip{background:#16305A!important;color:#EAF2FA!important;border-color:#22385E!important}
-.gc-det .ch-det-t small{color:#8DA3C0}.gc-det .ch-txt{background:#0B1830;border-radius:14px;padding:12px}
-.gc-quem{margin:12px 0 0;padding:10px 12px;border-radius:14px;background:#0B1830}.gc-quem b{display:block}.gc-quem span{font-size:12.5px;color:#8DA3C0;font-weight:600}
-.gc-det dt{color:#8DA3C0!important}
-.gc-lbl{font-size:12px;letter-spacing:.8px;text-transform:uppercase;font-weight:900;color:#7CC4FF;margin:14px 0 6px}
-.gc-det textarea{min-height:80px;margin-top:8px;background:#0B1830;border-color:#22385E;color:#EAF2FA}
-.gc-det .ch-msg{background:#13264A;border-color:#22385E;color:#EAF2FA}.gc-det .ch-msg small{color:#8DA3C0}.gc-det .ch-msg.eu{background:#1D4B8F;border-color:#3D8FE0;color:#fff}.gc-det .ch-msg.eu small{color:#BFD7F2}
+html.gtema .gc-det .chip{background:#363C4A!important;color:#F6F7F9!important;border-color:#454C5C!important}
+.gc-det .ch-det-t small{color:#AEB6C5}.gc-det .ch-txt{background:#0B1830;border-radius:14px;padding:12px}
+.gc-quem{margin:12px 0 0;padding:10px 12px;border-radius:14px;background:#0B1830}.gc-quem b{display:block}.gc-quem span{font-size:12.5px;color:#AEB6C5;font-weight:600}
+.gc-det dt{color:#AEB6C5!important}
+.gc-lbl{font-size:12px;letter-spacing:.8px;text-transform:uppercase;font-weight:900;color:#F5C23F;margin:14px 0 6px}
+.gc-det textarea{min-height:80px;margin-top:8px;background:#0B1830;border-color:#454C5C;color:#F6F7F9}
+.gc-det .ch-msg{background:#2A2F3B;border-color:#454C5C;color:#F6F7F9}.gc-det .ch-msg small{color:#AEB6C5}.gc-det .ch-msg.eu{background:#14623F;border-color:#1F9D55;color:#fff}.gc-det .ch-msg.eu small{color:#DDE2EA}
 .gd-val{display:flex;align-items:center;gap:8px;margin:12px 0 4px}.gd-val span{font-weight:900;flex:1}
-.gd-val button{width:42px;height:42px;border-radius:12px;border:1px solid #22385E;background:#16305A;color:#EAF2FA;font-size:22px;font-weight:900}
-.gd-val input{width:90px;text-align:center;font:400 26px var(--fonte-apoio);padding:6px;border-radius:12px;border:2px solid #7CC4FF;background:#0B1830;color:#F5C23F}
+.gd-val button{width:42px;height:42px;border-radius:12px;border:1px solid #454C5C;background:#363C4A;color:#F6F7F9;font-size:22px;font-weight:900}
+.gd-val input{width:90px;text-align:center;font:400 26px var(--fonte-apoio);padding:6px;border-radius:12px;border:2px solid #F5C23F;background:#0B1830;color:#F5C23F}
 #gd-desl{margin:8px 0}
 .gd-no{color:#FF9A9A!important;border-color:#5A2A35!important}
 `; document.head.appendChild(css);
