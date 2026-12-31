@@ -1,0 +1,31 @@
+/* AgaBank · Menu de baixo: cápsula flutuante que encolhe ao rolar, com ícone que se anima no toque */
+(() => {
+const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const vestir = () => document.querySelectorAll(".abas .in button").forEach(b => { if (b._mb) return; b._mb = 1;
+  [...b.childNodes].forEach(n => { if (n.nodeType === 3 && n.textContent.trim()) { const s = document.createElement("span"); s.className = "mb-t"; s.textContent = n.textContent.trim(); n.replaceWith(s); } });
+  b.addEventListener("click", () => { mini(false); if (calmo) return; const s = b.querySelector("svg"); if (!s) return; s.classList.remove("mb-an"); void s.getBoundingClientRect(); s.classList.add("mb-an"); clearTimeout(b._t); b._t = setTimeout(() => s.classList.remove("mb-an"), 700);
+    const r = s.getBoundingClientRect(), p = b.parentNode.getBoundingClientRect(); for (let i = 0; i < 7; i++) { const f = document.createElement("i"), a = -Math.PI * (i + .5) / 7, d = 19 + i % 3 * 6; f.className = "mb-f"; f.style.cssText = `left:${r.left - p.left + r.width / 2}px;top:${r.top - p.top + r.height / 2}px`; b.parentNode.append(f); f.animate([{ transform: "translate(-50%,-50%) scale(.3)", opacity: 0 }, { opacity: 1, offset: .35 }, { transform: `translate(calc(-50% + ${Math.cos(a) * d}px),calc(-50% + ${Math.sin(a) * d}px)) scale(1)`, opacity: 0 }], { duration: 480 + i % 2 * 90, easing: "cubic-bezier(.2,.7,.3,1)" }).onfinish = () => f.remove(); } }); });
+let est = false, fim = 0; const seguir = () => { if (window.tzPil) tzPil(); if (performance.now() < fim) requestAnimationFrame(seguir); };
+function mini(v){ if (v === est) return; est = v; document.body.classList.toggle("mb-mini", v); fim = performance.now() + (calmo ? 30 : 420); requestAnimationFrame(seguir); }
+let y0 = scrollY, soma = 0; addEventListener("scroll", () => { const y = Math.max(0, scrollY), d = y - y0; y0 = y; if (y < 50 || y + innerHeight > document.documentElement.scrollHeight - 12) { soma = 0; return mini(false); } soma = Math.sign(d) === Math.sign(soma) ? soma + d : d; if (soma > 14) mini(true); else if (soma < -10) mini(false); }, { passive: true });
+new MutationObserver(vestir).observe(document.body, { childList: true, subtree: true }); vestir();
+const cs = document.createElement("style"); cs.textContent = `
+.abas,html.gtema #abas-g{background:none!important;border:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;pointer-events:none;padding:0 12px calc(12px + env(safe-area-inset-bottom))!important}
+.abas:before{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(100% + 26px);background:linear-gradient(transparent,var(--papel) 72%);pointer-events:none;z-index:-1}
+.abas .in{max-width:460px!important;width:100%;height:66px;box-sizing:border-box;padding:0 5px;border-radius:33px;background:#3A2418;box-shadow:0 10px 28px -6px rgba(40,22,12,.55),inset 0 1px 0 rgba(255,255,255,.07);pointer-events:auto;align-items:center;transition:max-width .4s cubic-bezier(.3,1.15,.4,1),height .32s cubic-bezier(.3,1.15,.4,1)}
+html.noite .abas .in{background:#33221A;box-shadow:0 10px 28px -6px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08)}html.gtema #abas-g .in,html.gtema .abas .in{background:#102447;box-shadow:0 10px 30px -6px rgba(0,0,0,.75),inset 0 0 0 1px #213C69}
+.abas button,html.noite .abas button{color:#CDB9A6;height:100%;padding:0!important;gap:5px;min-width:0;justify-content:center;font-size:12px!important;font-weight:600;line-height:1;transition:color .25s,gap .3s;-webkit-tap-highlight-color:transparent}
+.abas button.ativa,html.noite .abas button.ativa,.rr-nav button.ativa{color:#3A2414!important;font-weight:700}.abas button svg{flex:none;transition:color .2s,transform .35s cubic-bezier(.3,1.6,.5,1)}.abas:not(#abas-g) button.ativa svg{color:#3A2414!important}
+.abas .mb-t{display:block;height:13px;white-space:nowrap;transition:opacity .2s,height .3s}
+.tz-nav .tz-pil{background:#F5C23F!important;border-radius:28px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}#abas-g .tz-pil{background:#7CC4FF!important}#abas-g button.ativa:not(.g-pagar) svg,#abas-g button.mais-on svg{color:#071226!important}#abas-g button.ativa:not(.g-pagar),#abas-g button.mais-on{color:#071226!important}
+.mb-mini .abas .in{max-width:310px!important;height:52px}.mb-mini .abas button{gap:0}.mb-mini .abas .mb-t{opacity:0;height:0}
+#abas-g .g-pagar{overflow:visible}#abas-g .g-pagar-bola{margin-top:-26px!important;box-shadow:0 0 0 5px #102447,0 10px 24px rgba(0,0,0,.4)!important;transition:width .32s,height .32s,margin .32s,transform .15s}#abas-g .g-pagar{gap:5px}.mb-mini #abas-g .g-pagar-bola{width:48px;height:48px;margin-top:-10px!important}
+#tela-radio .abas{--papel:#15100E}#tela-radio .abas .in{background:#2A1C15}#abas-g .g-pagar .g-pagar-bola svg{color:#071226!important}#abas-g .g-pagar.ativa .g-pagar-bola svg{color:#fff!important}
+.pg-resumo{bottom:calc(104px + env(safe-area-inset-bottom))!important;transition:bottom .3s}.mb-mini .pg-resumo{bottom:calc(78px + env(safe-area-inset-bottom))!important}#rd-dock{bottom:calc(88px + env(safe-area-inset-bottom))!important}.wrap{padding-bottom:calc(116px + env(safe-area-inset-bottom))!important}
+.rr-nav button{font-size:11px!important;letter-spacing:-.2px}
+.mb-f{position:absolute;width:4px;height:4px;border-radius:50%;background:#F5C23F;pointer-events:none;z-index:2}#abas-g .mb-f{background:#7CC4FF}
+.mb-an *{stroke-dasharray:70;animation:mbTr .6s cubic-bezier(.4,0,.2,1)}@keyframes mbTr{from{stroke-dashoffset:70}to{stroke-dashoffset:0}}.mb-an{animation:mbPu .6s cubic-bezier(.3,1.5,.5,1)}@keyframes mbPu{0%{transform:scale(.7)}45%{transform:scale(1.18) translateY(-3px)}}
+[data-aba="agenda"] .mb-an,[data-aba="extrato"] .mb-an{animation-name:mbVi}@keyframes mbVi{0%{transform:perspective(80px) rotateX(80deg)}60%{transform:perspective(80px) rotateX(-18deg)}}
+[data-aba="jogos"] .mb-an,[data-aba="games"] .mb-an{animation-name:mbSa}@keyframes mbSa{20%{transform:rotate(-16deg) scale(1.12)}45%{transform:rotate(13deg) scale(1.12)}70%{transform:rotate(-7deg)}}
+[data-aba="fe"] .mb-an{animation-name:mbOr}[data-aba="fe"] .mb-an *{stroke-dasharray:none;animation:none}@keyframes mbOr{0%{transform:translateY(5px) scale(.85);opacity:.3}55%{transform:translateY(-4px) scale(1.12);opacity:1}}`; document.head.append(cs);
+})();

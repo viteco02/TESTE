@@ -1,5 +1,8 @@
 // AgaBank — motor dos games (roda no servidor; o celular só recebe a "visão" de cada jogador)
 import * as D from "./dados.js";
+import * as C from "./conteudo.js";
+import { criar as criarCartas } from "./cartas.js";
+import { criar as criarMaior } from "./maior.js";
 
 /* ---------------- utilidades ---------------- */
 export const norm = s => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/[^A-Z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
@@ -19,23 +22,28 @@ function terminar(e, ctx, titulo, ranking, extra = {}) {
   for (const r of e.resultado.ranking) if (r.premio > 0) ctx.efeitos.push({ tipo: "premio", conta: r.id, valor: r.premio, desc: `${D_NOMES[e.jogo]}: ${titulo}` });
 }
 export const D_NOMES = { x1: "X1", desconectados: "Os Desconectados", infiltrado: "Quem é o Infiltrado?", meiapista: "Meia Pista", mimica: "Mímica Bíblica",
-  desenha: "Desenha e Adivinha", stop: "Stop Bíblico", quemsou: "Quem Sou Eu?", tabuleiro: "Reconectado — o tabuleiro", sinal: "Sinal Perdido" };
+  desenha: "Desenha e Adivinha", stop: "Stop Bíblico", quemsou: "Quem Sou Eu?", tabuleiro: "Reconectado — o tabuleiro", cartas: "Conectei!", maior: "Quem é o Maior?", sinal: "Sinal Perdido" };
 const premioColocacao = (base, pos) => Math.round(base * (FRAC[pos] ?? 0.2));
 const fatorTempo = (ms, bom, ruim) => Math.max(0.4, Math.min(1, 1 - (ms - bom) / (ruim - bom) * 0.6));
 
 /* ---------------- quebra-cabeças (Meia Pista e Sinal Perdido) ---------------- */
 const ALFA = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const cifrar = (w, k) => w.split("").map(c => ALFA[(ALFA.indexOf(c) + k) % 26]).join("");
-function gerarPuzzle(tipo, rnd, completo) {
-  const w = um(D.PALAVRAS_CIFRA.filter(x => x.length >= 3 && x.length <= 9), rnd);
+/* jogos em que quem cria a sala escolhe fácil, médio ou difícil */
+export const COM_NIVEL = ["x1", "infiltrado", "quemsou", "meiapista", "sinal", "stop", "mimica", "desenha", "tabuleiro", "cartas"];
+const nvDe = e => (D.NIVEIS[e.cfg.nivel] || D.NIVEIS.medio).n;
+const FOLGA = { 1: 0.8, 2: 1, 3: 1.4 };
+function gerarPuzzle(tipo, rnd, nv = 2) {
+  const w = um(C.PALAVRAS[nv], rnd);
   if (tipo === "cifra") {
-    const k = 1 + Math.floor(rnd() * 4), enc = cifrar(w, k);
-    const A = { titulo: "Mensagem cifrada", texto: enc, mono: true }, B = { titulo: "Chave da cifra", texto: `Cada letra foi trocada pela que vem ${k} posição(ões) depois no alfabeto. Para decifrar, volte ${k}.`, alfabeto: true };
+    /* no difícil nem o tamanho do salto vem pronto: ele é a resposta de outra pergunta */
+    const fato = nv === 3 ? um(C.FATOS[1].filter(x => x[0] > 2), rnd) : null, k = fato ? fato[0] : nv === 1 ? 1 : 2 + Math.floor(rnd() * 3), enc = cifrar(w, k);
+    const A = { titulo: "Mensagem cifrada", texto: enc, mono: true }, B = { titulo: "Chave da cifra", texto: fato ? `Cada letra andou para a frente no alfabeto um número de casas igual a: ${fato[1]}. Para decifrar, volte essa quantidade.` : k === 1 ? "Cada letra foi trocada pela próxima do alfabeto. Para decifrar, volte 1." : `Cada letra foi trocada pela que vem ${k} posições depois no alfabeto. Para decifrar, volte ${k}.`, alfabeto: true };
     return { tipo, a: A, b: B, completo: { titulo: "Mensagem cifrada", texto: enc, mono: true, extra: B.texto, alfabeto: true }, resp: [w], pede: "Qual é a palavra?" };
   }
   if (tipo === "simbolos") {
     const sims = mist(D.SIMBOLOS, rnd), letras = [...new Set(w.split(""))];
-    const extras = mist(ALFA.split("").filter(c => !letras.includes(c)), rnd).slice(0, 5);
+    const extras = mist(ALFA.split("").filter(c => !letras.includes(c)), rnd).slice(0, [3, 5, 9][nv - 1]);
     const leg = mist(letras.concat(extras), rnd).map((c, i) => [c, sims[i]]); const m = Object.fromEntries(leg);
     const cod = w.split("").map(c => m[c]).join(" ");
     return { tipo, a: { titulo: "Código em símbolos", texto: cod, grande: true }, b: { titulo: "Legenda dos símbolos", legenda: leg.map(([c, s]) => `${s} = ${c}`) },
@@ -44,31 +52,31 @@ function gerarPuzzle(tipo, rnd, completo) {
   if (tipo === "grade") {
     const cel = mist([...Array(25).keys()], rnd).slice(0, w.length); const g = Array.from({ length: 25 }, () => ALFA[Math.floor(rnd() * 26)]);
     w.split("").forEach((c, i) => g[cel[i]] = c);
-    const coords = cel.map(i => "ABCDE"[i % 5] + (Math.floor(i / 5) + 1));
-    return { tipo, a: { titulo: "Grade de letras", grade: g }, b: { titulo: "Coordenadas (na ordem)", texto: coords.join(" → "), dica: "Coluna (letra) e linha (número)." },
-      completo: { titulo: "Grade de letras", grade: g, extra: "Leia as letras nas coordenadas: " + coords.join(" → ") }, resp: [w], pede: "Qual é a palavra?" };
+    const coords = cel.map(i => "ABCDE"[i % 5] + (Math.floor(i / 5) + 1)); if (nv === 3) coords.reverse();
+    return { tipo, a: { titulo: "Grade de letras", grade: g }, b: { titulo: nv === 3 ? "Coordenadas (de trás para a frente)" : "Coordenadas (na ordem)", texto: coords.join(" → "), dica: "Coluna (letra) e linha (número)." + (nv === 3 ? " A palavra sai ao contrário!" : "") },
+      completo: { titulo: "Grade de letras", grade: g, extra: (nv === 3 ? "Leia as letras nas coordenadas. A palavra sai de trás para a frente: " : "Leia as letras nas coordenadas: ") + coords.join(" → ") }, resp: [w], pede: "Qual é a palavra?" };
   }
   if (tipo === "cofre") {
-    const f = Array.from({ length: 4 }, () => um(D.FATOS_DIGITO, rnd)); const cod = f.map(x => x[0]).join("");
+    const f = Array.from({ length: 4 }, () => um(C.FATOS[nv], rnd)); const cod = f.map(x => x[0]).join("");
     const linha = (i) => `${i + 1}º dígito: ${f[i][1]}`;
     return { tipo, a: { titulo: "Cofre — suas pistas", lista: [linha(0), linha(2)] }, b: { titulo: "Cofre — suas pistas", lista: [linha(1), linha(3)] },
       completo: { titulo: "Abra o cofre", lista: [0, 1, 2, 3].map(linha) }, resp: [cod], pede: "Senha do cofre (4 números)", numerico: true };
   }
   if (tipo === "personagem") {
-    const [nome, d] = um(D.PERSONAGENS, rnd), dd = mist(d, rnd);
+    const [nome, d] = um(C.PERSONAGENS.filter(p => p[2] === nv), rnd), dd = mist(d, rnd);
     return { tipo, a: { titulo: "Quem sou eu? (suas dicas)", lista: dd.slice(0, 3) }, b: { titulo: "Quem sou eu? (suas dicas)", lista: dd.slice(3, 6) },
       completo: { titulo: "Quem sou eu?", lista: dd.slice(0, 4) }, resp: [nome, nome.split(" ")[0]], pede: "Nome do personagem" };
   }
   if (tipo === "ordenar") {
-    const [tit, itens] = um(D.ORDENS, rnd);
+    const [tit, itens] = um(C.ORDENS.filter(o => o[2] === nv), rnd);
     return { tipo, completo: { titulo: "Coloque em ordem: " + tit, ordenar: mist(itens, rnd) }, resp: [itens.join("|")], pede: "Toque na ordem certa" };
   }
   if (tipo === "versiculo") {
-    const [p, o, c] = um(D.PERGUNTAS.vers, rnd); const ops = mist(o.map((t, i) => [t, i === c]), rnd);
+    const [p, o, c] = um(D.PERGUNTAS.vers.filter(q => (q[3] || 2) === nv), rnd); const ops = mist(o.map((t, i) => [t, i === c]), rnd);
     return { tipo, completo: { titulo: "Complete o versículo", texto: p, opcoes: ops.map(x => x[0]) }, resp: [ops.find(x => x[1])[0]], pede: "Escolha a palavra" };
   }
   if (tipo === "soma") {
-    const a = um(D.FATOS_DIGITO.filter(x => x[0] > 1), rnd), b = um(D.FATOS_DIGITO.filter(x => x[0] > 1 && x !== a), rnd);
+    const a = um(C.FATOS[nv].filter(x => x[0] > 1), rnd), b = um(C.FATOS[nv].filter(x => x[0] > 1 && x !== a), rnd);
     return { tipo, completo: { titulo: "Conta da antena", lista: [`A = ${a[1]}`, `B = ${b[1]}`], extra: "Quanto é A × B?" }, resp: [String(a[0] * b[0])], pede: "Resultado", numerico: true };
   }
   erro("tipo de pista");
@@ -82,12 +90,13 @@ export const DEF = {};
 /* ===== X1 ===== */
 DEF.x1 = {
   min: 2, max: 2,
-  cfg: () => ({ categorias: Object.keys(D.CATEGORIAS), rodadas: 5, modo: "banco", aposta: {}, pronto: {} }),
+  cfg: () => ({ categorias: Object.keys(D.CATEGORIAS), rodadas: 5, nivel: "medio", modo: "banco", aposta: {}, pronto: {} }),
   validar(e, c, ctx) {
     const cats = (c.categorias || []).filter(k => D.CATEGORIAS[k]); if (!cats.length) erro("Escolha pelo menos uma categoria.");
     const rod = [5, 10].includes(Number(c.rodadas)) ? Number(c.rodadas) : 5;
     const modo = c.modo === "investimento" && ctx.global.x1_aposta_ligada !== false ? "investimento" : "banco";
-    return Object.assign(e.cfg, { categorias: cats, rodadas: rod, modo, pronto: {} });
+    const nivel = D.NIVEIS[c.nivel] ? c.nivel : e.cfg.nivel || "medio";
+    return Object.assign(e.cfg, { categorias: cats, rodadas: rod, nivel, modo, pronto: {} });
   },
   acaoEspera(e, id, tipo, d, ctx) {
     if (tipo === "confirmar") { if (e.cfg.modo !== "investimento") return true; if (!(e.cfg.aposta[id] > 0)) erro("Diga primeiro quanto você vai investir."); e.cfg.pronto[id] = true; return true; }
@@ -103,8 +112,8 @@ DEF.x1 = {
   },
   iniciar(e, ctx) {
     if (e.cfg.modo === "investimento") ctx.efeitos.push({ tipo: "x1_reservar", itens: e.jogadores.map(j => ({ conta: j.id, valor: e.cfg.aposta[j.id] })) });
-    const qs = ctx.perguntas(e.cfg.categorias, e.cfg.rodadas);
-    e.g = { qs, i: 0, pts: Object.fromEntries(e.jogadores.map(j => [j.id, 0])), ...novaRodadaX1(ctx.agora + 3000) };
+    const nv = nivelX1(e), qs = ctx.perguntas(e.cfg.categorias, e.cfg.rodadas, [nv.n]); e.cfg.valendo = premioX1(e, ctx);
+    e.g = { qs, i: 0, pts: Object.fromEntries(e.jogadores.map(j => [j.id, 0])), ...novaRodadaX1(ctx.agora + 3000, nv.seg) };
   },
   acao(e, id, tipo, d, ctx) {
     const g = e.g; if (tipo !== "responder") erro("ação");
@@ -121,7 +130,7 @@ DEF.x1 = {
     if (g.f === "pergunta" && ctx.agora >= g.fim) { g.f = "revelar"; g.quem = null; g.ate = ctx.agora + 2600; }
     if (g.f === "revelar" && ctx.agora >= g.ate) {
       if (g.i + 1 >= g.qs.length) return fimX1(e, ctx);
-      g.i++; Object.assign(g, novaRodadaX1(ctx.agora + 900));
+      g.i++; Object.assign(g, novaRodadaX1(ctx.agora + 900, nivelX1(e).seg));
     }
   },
   aoSair(e, id, ctx) { const outro = e.jogadores.find(j => j.id !== id); fimX1(e, ctx, outro && outro.id, primeiro(nomeDe(e, id)) + " saiu da partida"); },
@@ -133,13 +142,15 @@ DEF.x1 = {
       minha: g.trava[id] ?? null, correta: g.f === "revelar" ? q.c : null, quem: g.f === "revelar" ? g.quem : null, ganhou: g.ganhou };
   },
 };
-const novaRodadaX1 = ini => ({ f: "pergunta", ini, fim: ini + 12000, trava: {}, quem: null, ganhou: 0, ate: 0 });
+const nivelX1 = e => D.NIVEIS[e.cfg.nivel] || D.NIVEIS.medio;
+const premioX1 = (e, ctx) => Math.round((ctx.global.premio ?? 30) * nivelX1(e).vale);
+const novaRodadaX1 = (ini, seg = 12) => ({ f: "pergunta", ini, fim: ini + seg * 1000, trava: {}, quem: null, ganhou: 0, ate: 0 });
 function fimX1(e, ctx, vencedorForcado, motivo) {
   const g = e.g, [a, b] = e.jogadores; let venc = vencedorForcado;
   if (venc === undefined) venc = g.pts[a.id] > g.pts[b.id] ? a.id : g.pts[b.id] > g.pts[a.id] ? b.id : null;
   const inv = e.cfg.modo === "investimento", pote = inv ? Object.values(e.cfg.aposta).reduce((x, y) => x + y, 0) : 0;
   if (inv) ctx.efeitos.push({ tipo: "x1_liquidar", vencedor: venc });
-  const base = ctx.global.premio ?? 30;
+  const base = e.cfg.valendo ?? premioX1(e, ctx);
   const rk = [a, b].map(j => ({ id: j.id, pontos: g.pts[j.id], premio: !inv && venc === j.id ? base : 0, info: inv ? (venc === j.id ? `levou o pote de α$ ${pote}` : venc ? `perdeu α$ ${e.cfg.aposta[j.id]}` : "valor devolvido") : null }))
     .sort((x, y) => y.pontos - x.pontos);
   terminar(e, ctx, venc ? `${primeiro(nomeDe(e, venc))} venceu o X1!` : "Empate! Ninguém perde.", rk, { motivo: motivo || null, pote });
@@ -149,9 +160,9 @@ function fimX1(e, ctx, vencedorForcado, motivo) {
 DEF.infiltrado = {
   min: 4, max: 10, cfg: () => ({}),
   iniciar(e, ctx) {
-    const cat = um(Object.keys(D.INFILTRADO), ctx.rnd), palavra = um(D.INFILTRADO[cat], ctx.rnd);
+    const INF = C.INFILTRADO[nvDe(e)], cat = um(Object.keys(INF), ctx.rnd), palavra = um(INF[cat], ctx.rnd);
     const inf = um(e.jogadores, ctx.rnd).id, n = e.jogadores.length;
-    e.g = { cat, palavra, inf, ordem: mist(e.jogadores.map(j => j.id), ctx.rnd), f: "ver", ate: ctx.agora + 9000, durDicas: Math.max(90, n * 25) * 1000, votos: {}, chute: null, opcoes: mist([palavra].concat(mist(D.INFILTRADO[cat].filter(x => x !== palavra), ctx.rnd).slice(0, 7)), ctx.rnd) };
+    e.g = { cat, palavra, inf, ordem: mist(e.jogadores.map(j => j.id), ctx.rnd), f: "ver", ate: ctx.agora + 9000, durDicas: Math.max(90, n * 25) * 1000, votos: {}, chute: null, opcoes: mist([palavra].concat(mist(INF[cat].filter(x => x !== palavra), ctx.rnd).slice(0, 7)), ctx.rnd) };
   },
   acao(e, id, tipo, d, ctx) {
     const g = e.g;
@@ -194,8 +205,8 @@ function fimInf(e, ctx, infVenceu, motivo) {
 DEF.quemsou = {
   min: 3, max: 10, cfg: () => ({}),
   iniciar(e, ctx) {
-    const ps = mist(D.PERSONAGENS.map(p => p[0]), ctx.rnd);
-    const quem = {}, ops = {}; e.jogadores.forEach((j, i) => { quem[j.id] = ps[i]; ops[j.id] = mist([ps[i]].concat(mist(ps.filter(x => x !== ps[i]), ctx.rnd).slice(0, 7)), ctx.rnd); });
+    const nv = nvDe(e), ps = mist(C.PERSONAGENS.filter(p => p[2] === nv).map(p => p[0]), ctx.rnd), nOp = [5, 7, 11][nv - 1];
+    const quem = {}, ops = {}; e.jogadores.forEach((j, i) => { quem[j.id] = ps[i]; ops[j.id] = mist([ps[i]].concat(mist(ps.filter(x => x !== ps[i]), ctx.rnd).slice(0, nOp)), ctx.rnd); });
     e.g = { quem, ops, acertos: [], trava: {}, erros: {}, ini: ctx.agora + 3000, fim: ctx.agora + 3000 + 6 * 60000 };
   },
   acao(e, id, tipo, d, ctx) {
@@ -226,7 +237,7 @@ DEF.meiapista = {
   min: 2, max: 2, cfg: () => ({}),
   iniciar(e, ctx) {
     const tipos = mist(["cifra", "simbolos", "grade", "cofre", "personagem"], ctx.rnd);
-    e.g = { pz: tipos.map(t => gerarPuzzle(t, ctx.rnd)), i: 0, ini: ctx.agora + 3000, fim: ctx.agora + 3000 + 15 * 60000, penal: 0, erros: 0, ultimo: null };
+    e.g = { pz: tipos.map(t => gerarPuzzle(t, ctx.rnd, nvDe(e))), i: 0, ini: ctx.agora + 3000, fim: ctx.agora + 3000 + (nvDe(e) === 3 ? 20 : 15) * 60000, penal: 0, erros: 0, ultimo: null };
   },
   acao(e, id, tipo, d, ctx) {
     const g = e.g; if (tipo !== "responder") erro("ação"); if (ctx.agora < g.ini || Number(d.i) !== g.i) return;
@@ -245,47 +256,70 @@ DEF.meiapista = {
 };
 function fimMP(e, ctx, completou, motivo) {
   const g = e.g, t = ctx.agora - g.ini + g.penal, base = ctx.global.premio ?? 30;
-  const premio = completou ? Math.round(base * fatorTempo(t, 4 * 60000, 14 * 60000)) : 0;
+  const premio = completou ? Math.round(base * fatorTempo(t, 4 * 60000 * FOLGA[nvDe(e)], 14 * 60000 * FOLGA[nvDe(e)])) : 0;
   terminar(e, ctx, completou ? `Dupla completou em ${fmtT(t)}!` : "A dupla não terminou a tempo.", e.jogadores.map(j => ({ id: j.id, pontos: completou ? Math.round(t / 1000) : null, info: completou ? fmtT(t) + (g.erros ? ` · ${g.erros} erro(s)` : "") : null, premio })), { motivo: motivo || null, tempo: t });
 }
 const fmtT = ms => { const s = Math.round(ms / 1000); return `${Math.floor(s / 60)}min ${String(s % 60).padStart(2, "0")}s`; };
 
-/* ===== SINAL PERDIDO (cada um com suas pistas, contra o tempo) ===== */
-const HISTORIA = ["O sinal do retiro caiu! Comece pela torre do refeitório.", "A primeira antena respondeu. Siga para a cozinha.", "Um chiado vem dos dormitórios…", "A rádio captou uma mensagem estranha.",
-  "Quase lá: a quadra guarda a próxima peça.", "O lago reflete um código.", "O auditório tem a penúltima chave.", "Última etapa: reconecte a antena na fogueira!"];
+/* ===== SINAL PERDIDO (investigação: sozinho ou em equipe) ===== */
+const CASO = [
+  "6h da manhã: o sinal do retiro sumiu. No refeitório, alguém deixou um bilhete estranho debaixo de uma bandeja…",
+  "A cozinheira jura que viu uma sombra perto da despensa. Examine o que ficou para trás.",
+  "Nos dormitórios, um caderno esquecido tem anotações que ninguém entende.",
+  "O locutor da rádio recebeu uma mensagem que foi cortada no meio.",
+  "Na quadra, marcas no chão formam um padrão. Coincidência? Duvido.",
+  "À beira do lago, a pista leva a um cofre trancado.",
+  "No auditório, a última testemunha só fala por enigmas.",
+  "Tudo aponta para a fogueira. Junte as provas e reconecte a antena!",
+];
+const EVID = { cifra: "Bilhete cifrado", simbolos: "Símbolos misteriosos", grade: "Mapa de letras", cofre: "Cofre trancado", personagem: "Testemunha misteriosa", ordenar: "Linha do tempo", versiculo: "Página rasgada", soma: "Cálculo da antena" };
+const DIVIDE = ["cifra", "simbolos", "grade", "cofre", "personagem"];
+function novoCaso(rnd, ini, nv){
+  const tipos = mist(["cifra", "simbolos", "grade", "cofre", "personagem", "ordenar", "versiculo", "soma"], rnd);
+  const ap = 2 + Math.floor(rnd() * 4); let rl = 1 + Math.floor(rnd() * 6); if (rl === ap) rl = ap + 1;
+  return { pz: tipos.map(t => gerarPuzzle(t, rnd, nv)), i: 0, penal: 0, erros: 0, dicas: 0, fimEm: null, desde: ini, apagao: ap, relampago: rl, apagaoAte: 0, ultimo: null };
+}
+const casoDe = (e, id) => e.g.modo === "equipe" ? e.g.time : e.g.p[id];
 DEF.sinal = {
-  min: 1, max: 10, cfg: () => ({}),
+  min: 1, max: 10, cfg: () => ({ modo: "solo" }),
+  validar(e, c) { e.cfg.modo = c.modo === "equipe" ? "equipe" : "solo"; return e.cfg; },
   iniciar(e, ctx) {
-    const ini = ctx.agora + 3000; e.g = { ini, fim: ini + 20 * 60000, p: {} };
-    for (const j of e.jogadores) {
-      const tipos = mist(["cifra", "simbolos", "grade", "cofre", "personagem", "ordenar", "versiculo", "soma"], ctx.rnd);
-      const ap = 2 + Math.floor(ctx.rnd() * 4); let rl = 1 + Math.floor(ctx.rnd() * 6); if (rl === ap) rl = ap + 1;
-      e.g.p[j.id] = { pz: tipos.map(t => gerarPuzzle(t, ctx.rnd, true)), i: 0, penal: 0, erros: 0, dicas: 0, fimEm: null, desde: ini, apagao: ap, relampago: rl, apagaoAte: 0, bonus: 0, ultimo: null };
-    }
+    const ini = ctx.agora + 3500; e.g = { modo: e.cfg.modo, ini, fim: ini + (nvDe(e) === 3 ? 25 : 20) * 60000, p: {}, time: null };
+    if (e.g.modo === "equipe") e.g.time = novoCaso(ctx.rnd, ini, nvDe(e));
+    else for (const j of e.jogadores) e.g.p[j.id] = novoCaso(ctx.rnd, ini, nvDe(e));
   },
   acao(e, id, tipo, d, ctx) {
-    const g = e.g, p = g.p[id]; if (!p || p.fimEm || ctx.agora < g.ini) return;
+    const g = e.g, p = casoDe(e, id); if (!p || p.fimEm || ctx.agora < g.ini) return;
     if (tipo === "dica") { if (p.dicaVista === p.i) return; p.dicaVista = p.i; p.penal += 45000; p.dicas++; return; }
     if (tipo !== "responder" || Number(d.i) !== p.i) return;
     const pz = p.pz[p.i];
     if (conferir(pz, d.resposta)) {
-      if (p.i === p.relampago && ctx.agora - p.desde <= 30000) { p.penal -= 30000; p.bonus++; }
-      p.i++; p.desde = ctx.agora; p.ultimo = { ok: true };
+      if (p.i === p.relampago && ctx.agora - p.desde <= 30000) { p.penal -= 30000; p.bonus = (p.bonus || 0) + 1; }
+      p.i++; p.desde = ctx.agora; p.ultimo = { ok: true, por: id, t: ctx.agora };
       if (p.i === p.apagao) p.apagaoAte = ctx.agora + 12000;
-      if (p.i >= p.pz.length) { p.fimEm = ctx.agora; if (ativos(e).every(j => g.p[j.id].fimEm)) fimSinal(e, ctx); }
-    } else { p.penal += 15000; p.erros++; p.ultimo = { ok: false }; }
+      if (p.i >= p.pz.length) { p.fimEm = ctx.agora; if (g.modo === "equipe" || ativos(e).every(j => g.p[j.id].fimEm)) fimSinal(e, ctx); }
+    } else { p.penal += 15000; p.erros++; p.ultimo = { ok: false, por: id, t: ctx.agora, txt: Array.isArray(d.resposta) ? "" : String(d.resposta || "").slice(0, 30) }; }
   },
-  aoSaidaApp(e, id) { const p = e.g.p[id]; if (p && !p.fimEm) p.penal += 30000; },
+  aoSaidaApp(e, id) { const p = casoDe(e, id); if (p && !p.fimEm) p.penal += 30000; },
   tick(e, ctx) { if (ctx.agora >= e.g.fim) fimSinal(e, ctx); },
-  aoSair(e, id, ctx) { if (ativos(e).every(j => e.g.p[j.id].fimEm)) fimSinal(e, ctx); },
+  aoSair(e, id, ctx) { if (e.g.modo === "equipe" ? ativos(e).length === 0 : ativos(e).every(j => e.g.p[j.id].fimEm)) fimSinal(e, ctx); },
   prazo: e => e.g.fim,
   visao(e, id, agora) {
-    const g = e.g, p = g.p[id]; if (!p) return { espectador: true };
-    const pz = p.pz[p.i];
-    const dica = pz && p.dicaVista === p.i ? dicaDe(pz) : null;
-    return { ini: g.ini, fim: g.fim, i: p.i, total: p.pz.length, penal: p.penal, erros: p.erros, fimEm: p.fimEm, historia: HISTORIA[Math.min(p.i, 7)], apagaoAte: p.apagaoAte,
-      relampago: p.i === p.relampago ? p.desde + 30000 : null, pista: pz ? visPuzzle(pz, "c") : null, dica, ultimo: p.ultimo,
-      corrida: e.jogadores.map(j => ({ nome: j.nome, i: g.p[j.id].i, fim: !!g.p[j.id].fimEm })) };
+    const g = e.g, p = casoDe(e, id); if (!p) return { espectador: true };
+    const pz = p.pz[p.i], eq = g.modo === "equipe", membros = ativos(e), k = Math.max(0, membros.findIndex(j => j.id === id));
+    let cartas = [];
+    if (pz) {
+      if (eq && membros.length > 1 && DIVIDE.includes(pz.tipo)) {
+        const lado = (k + p.i) % 2 === 0 ? "a" : "b"; cartas.push(visPuzzle(pz, lado));
+        if (k >= 2) cartas.push({ titulo: "Depoimento extra", lista: [dicaDe(pz)], tipo: "dica" });
+        cartas[0].dividida = true;
+      } else cartas.push(visPuzzle(pz, "c"));
+    }
+    return { modo: g.modo, ini: g.ini, fim: g.fim, i: p.i, total: p.pz.length, penal: p.penal, erros: p.erros, dicas: p.dicas, fimEm: p.fimEm, caso: CASO[Math.min(p.i, 7)],
+      evid: pz ? EVID[pz.tipo] : null, apagaoAte: p.apagaoAte, relampago: p.i === p.relampago ? p.desde + 30000 : null, cartas, pista: cartas[0] || null,
+      dica: pz && p.dicaVista === p.i ? dicaDe(pz) : null, ultimo: p.ultimo ? Object.assign({}, p.ultimo, { nome: nomeDe(e, p.ultimo.por) }) : null,
+      membros: eq ? membros.map(j => j.nome) : null, resolvidas: p.pz.slice(0, p.i).map(z => EVID[z.tipo]),
+      corrida: eq ? [] : e.jogadores.map(j => ({ nome: j.nome, i: g.p[j.id].i, fim: !!g.p[j.id].fimEm })) };
   },
 };
 function dicaDe(pz) {
@@ -296,23 +330,28 @@ function dicaDe(pz) {
 }
 function fimSinal(e, ctx) {
   const g = e.g, base = ctx.global.premio ?? 40;
+  if (g.modo === "equipe") {
+    const p = g.time, ok = !!p.fimEm, t = (p.fimEm || ctx.agora) - g.ini + p.penal, premio = ok ? Math.round(base * fatorTempo(t, 6 * 60000 * FOLGA[nvDe(e)], 18 * 60000 * FOLGA[nvDe(e)])) : 0;
+    return terminar(e, ctx, ok ? `Caso resolvido em ${fmtT(t)}!` : "O caso ficou sem solução…", e.jogadores.map(j => ({ id: j.id, pontos: ok ? Math.round(t / 1000) : null, info: ok ? `${fmtT(t)} · ${p.erros} erro(s) · ${p.dicas} dica(s)` : `parou na evidência ${p.i + 1}`, premio })), { tempo: t });
+  }
   const fin = e.jogadores.filter(j => g.p[j.id] && g.p[j.id].fimEm).map(j => ({ j, t: g.p[j.id].fimEm - g.ini + g.p[j.id].penal })).sort((a, b) => a.t - b.t);
-  const rk = fin.map((x, i) => ({ id: x.j.id, pontos: Math.round(x.t / 1000), info: fmtT(x.t), premio: Math.round(premioColocacao(base, e.jogadores.length > 1 ? i : 0) * fatorTempo(x.t, 5 * 60000, 18 * 60000)) }))
-    .concat(e.jogadores.filter(j => !fin.some(x => x.j.id === j.id)).map(j => ({ id: j.id, info: `parou na etapa ${(g.p[j.id] || { i: 0 }).i + 1}` })));
-  terminar(e, ctx, fin.length ? `${primeiro(nomeDe(e, fin[0].j.id))} reconectou a antena primeiro!` : "O tempo acabou!", rk);
+  const rk = fin.map((x, i) => ({ id: x.j.id, pontos: Math.round(x.t / 1000), info: fmtT(x.t), premio: Math.round(premioColocacao(base, e.jogadores.length > 1 ? i : 0) * fatorTempo(x.t, 5 * 60000 * FOLGA[nvDe(e)], 18 * 60000 * FOLGA[nvDe(e)])) }))
+    .concat(e.jogadores.filter(j => !fin.some(x => x.j.id === j.id)).map(j => ({ id: j.id, info: `parou na evidência ${(g.p[j.id] || { i: 0 }).i + 1}` })));
+  terminar(e, ctx, fin.length ? `${primeiro(nomeDe(e, fin[0].j.id))} desvendou o caso primeiro!` : "O tempo acabou e o caso ficou aberto!", rk);
 }
 
 /* ===== STOP BÍBLICO ===== */
+const stopDe = e => C.STOP[nvDe(e)];
 DEF.stop = {
   min: 2, max: 8, cfg: () => ({ rodadas: 3 }),
-  iniciar(e, ctx) { e.g = { r: 0, letras: mist(D.STOP_LETRAS, ctx.rnd).slice(0, 3), pts: Object.fromEntries(e.jogadores.map(j => [j.id, 0])), hist: [] }; novaRodadaStop(e, ctx.agora + 3000); },
+  iniciar(e, ctx) { e.g = { r: 0, cats: stopDe(e).cats, letras: mist(stopDe(e).letras, ctx.rnd).slice(0, 3), pts: Object.fromEntries(e.jogadores.map(j => [j.id, 0])), hist: [] }; novaRodadaStop(e, ctx.agora + 3000); },
   acao(e, id, tipo, d, ctx) {
     const g = e.g;
     if (tipo === "enviar" || tipo === "stop") {
       if (g.f !== "escrever" && !(g.f === "parando" && ctx.agora < g.ate)) return;
-      if (Array.isArray(d.resps)) g.resps[id] = D.STOP_CATS.map((_, i) => String(d.resps[i] || "").slice(0, 40).trim());
+      if (Array.isArray(d.resps)) g.resps[id] = g.cats.map((_, i) => String(d.resps[i] || "").slice(0, 40).trim());
       if (tipo === "stop" && g.f === "escrever") {
-        const r = g.resps[id] || []; if (r.filter(x => x).length < D.STOP_CATS.length) erro("Preencha tudo antes de gritar STOP!");
+        const r = g.resps[id] || []; if (r.filter(x => x).length < g.cats.length) erro("Preencha tudo antes de gritar STOP!");
         if (r.some(x => norm(x)[0] !== g.letra)) erro(`Todas as respostas precisam começar com ${g.letra}.`);
         g.f = "parando"; g.parou = id; g.ate = ctx.agora + 3000;
       }
@@ -332,20 +371,20 @@ DEF.stop = {
   prazo: e => e.g.f === "escrever" ? e.g.fim : e.g.ate,
   visao(e, id) {
     const g = e.g, mostrar = ["revisar", "placar"].includes(g.f);
-    return { r: g.r, total: g.letras.length, letra: g.letra, f: g.f, ini: g.ini, fim: g.fim, ate: g.ate, cats: D.STOP_CATS, parou: g.parou, pts: g.pts,
+    return { r: g.r, total: g.letras.length, letra: g.letra, f: g.f, ini: g.ini, fim: g.fim, ate: g.ate, cats: g.cats, parou: g.parou, pts: g.pts,
       minhas: g.resps[id] || null, todas: mostrar ? e.jogadores.map(j => ({ id: j.id, nome: j.nome, resps: g.resps[j.id] || [] })) : null,
       cont: mostrar ? g.cont : null, valid: g.f === "placar" ? g.valid : null, ganhos: g.f === "placar" ? g.ganhos : null };
   },
 };
-function novaRodadaStop(e, ini) { const g = e.g; Object.assign(g, { letra: g.letras[g.r], f: "escrever", ini, fim: ini + 90000, ate: 0, resps: {}, cont: {}, parou: null, valid: null, ganhos: null }); }
+function novaRodadaStop(e, ini) { const g = e.g; Object.assign(g, { letra: g.letras[g.r], f: "escrever", ini, fim: ini + stopDe(e).seg * 1000, ate: 0, resps: {}, cont: {}, parou: null, valid: null, ganhos: null }); }
 function pontuarStop(e, ctx) {
   const g = e.g, ids = e.jogadores.map(j => j.id), livros = new Set(D.LIVROS.map(norm)), valid = {}, ganhos = {};
-  ids.forEach(id => { valid[id] = D.STOP_CATS.map((cat, c) => {
+  ids.forEach(id => { valid[id] = g.cats.map((cat, c) => {
     const r = (g.resps[id] || [])[c] || ""; if (!r || norm(r)[0] !== g.letra) return false;
     if (cat === "Livro da Bíblia" && !livros.has(norm(r)) && ![...livros].some(l => l.replace(/^\d /, "") === norm(r))) return false;
     const contra = (g.cont[`${id}|${c}`] || []).filter(x => x !== id).length; return !(contra >= 1 && contra >= Math.ceil((ids.length - 1) / 2));
   }); });
-  ids.forEach(id => { let s = 0; D.STOP_CATS.forEach((_, c) => { if (!valid[id][c]) return; const r = norm(g.resps[id][c]);
+  ids.forEach(id => { let s = 0; g.cats.forEach((_, c) => { if (!valid[id][c]) return; const r = norm(g.resps[id][c]);
     const rep = ids.some(o => o !== id && valid[o][c] && norm(g.resps[o][c]) === r); s += rep ? 5 : 10; });
     if (g.parou === id) s += 5; ganhos[id] = s; g.pts[id] += s; });
   Object.assign(g, { valid, ganhos, f: "placar", ate: ctx.agora + 7000 });
@@ -361,7 +400,7 @@ DEF.mimica = {
   min: 4, max: 16, cfg: () => ({ voltas: 3 }),
   iniciar(e, ctx) {
     const ids = mist(e.jogadores.map(j => j.id), ctx.rnd); const eq = { A: [], B: [] }; ids.forEach((id, i) => eq[i % 2 ? "B" : "A"].push(id));
-    e.g = { eq, pts: { A: 0, B: 0 }, turno: 0, total: e.cfg.voltas * 2, rot: { A: 0, B: 0 }, palavras: mist(D.MIMICA, ctx.rnd), k: 0, acertadas: [] };
+    e.g = { eq, pts: { A: 0, B: 0 }, turno: 0, total: e.cfg.voltas * 2, rot: { A: 0, B: 0 }, palavras: mist(C.MIMICA[nvDe(e)], ctx.rnd), k: 0, acertadas: [] };
     novoTurnoMim(e, ctx.agora);
   },
   acao(e, id, tipo, d, ctx) {
@@ -372,7 +411,7 @@ DEF.mimica = {
   },
   tick(e, ctx) {
     const g = e.g;
-    if (g.f === "preparar" && ctx.agora >= g.ate) { g.f = "mimica"; g.ate = ctx.agora + 60000; }
+    if (g.f === "preparar" && ctx.agora >= g.ate) { g.f = "mimica"; g.ate = ctx.agora + (nvDe(e) === 3 ? 75000 : 60000); }
     else if (g.f === "mimica" && ctx.agora >= g.ate) { g.f = "fimturno"; g.ate = ctx.agora + 5000; }
     else if (g.f === "fimturno" && ctx.agora >= g.ate) { g.turno++; if (g.turno >= g.total) return fimMim(e, ctx); novoTurnoMim(e, ctx.agora); }
   },
@@ -398,7 +437,7 @@ function fimMim(e, ctx) {
 DEF.desenha = {
   min: 3, max: 8, cfg: () => ({}),
   iniciar(e, ctx) {
-    e.g = { ordem: mist(e.jogadores.map(j => j.id), ctx.rnd), t: -1, pts: Object.fromEntries(e.jogadores.map(j => [j.id, 0])), palavras: mist(D.DESENHO, ctx.rnd), k: 0, feed: [] };
+    e.g = { ordem: mist(e.jogadores.map(j => j.id), ctx.rnd), t: -1, pts: Object.fromEntries(e.jogadores.map(j => [j.id, 0])), palavras: mist(C.DESENHO[nvDe(e)], ctx.rnd), k: 0, feed: [] };
     novoTurnoDes(e, ctx);
   },
   acao(e, id, tipo, d, ctx) {
@@ -428,7 +467,7 @@ DEF.desenha = {
     const g = e.g, souDes = id === g.des, mostra = souDes || g.f === "mostrar" || g.acertou[id];
     let mask = null;
     if (g.palavra && !mostra) { const frac = (agora - g.ini) / 75000, rev = frac > 0.75 ? 2 : frac > 0.5 ? 1 : 0;
-      mask = g.palavra.split("").map((c, i) => c === " " ? " " : (g.revela.slice(0, rev).includes(i) ? c : "_")).join(""); }
+      mask = g.palavra.split("").map((c, i) => c === " " || c === "-" ? c : (g.revela.slice(0, rev).includes(i) ? c : "_")).join(""); }
     return { f: g.f, ate: g.ate, ini: g.ini, t: g.t, total: g.ordem.length, des: g.des, souDes, opcoes: souDes && g.f === "escolher" ? g.opcoes : null,
       palavra: mostra ? g.palavra : null, mask, feed: g.feed, pts: g.pts, acertou: !!g.acertou[id], acertaram: Object.keys(g.acertou).length };
   },
@@ -440,7 +479,7 @@ function novoTurnoDes(e, ctx) {
   g.t = t; g.des = g.ordem[t]; g.opcoes = [0, 1, 2].map(i => g.palavras[(g.k + i) % g.palavras.length]); g.k += 3;
   Object.assign(g, { f: "escolher", ate: ctx.agora + 12000, palavra: null, acertou: {}, ini: 0 }); g.feed.push({ sis: `Vez de ${primeiro(nomeDe(e, g.des))} desenhar` });
 }
-function comecarDesenho(e, ctx, w) { const g = e.g; g.palavra = w; g.f = "desenhar"; g.ini = ctx.agora; g.ate = ctx.agora + 75000; g.revela = mist([...w].map((c, i) => c === " " ? -1 : i).filter(i => i >= 0), ctx.rnd).slice(0, 2); }
+function comecarDesenho(e, ctx, w) { const g = e.g; g.palavra = w; g.f = "desenhar"; g.ini = ctx.agora; g.ate = ctx.agora + 75000; g.revela = mist([...w].map((c, i) => c === " " || c === "-" ? -1 : i).filter(i => i >= 0), ctx.rnd).slice(0, 2); }
 function fimDes(e, ctx) {
   const g = e.g, base = ctx.global.premio ?? 20;
   const rk = e.jogadores.map(j => ({ id: j.id, pontos: g.pts[j.id] })).sort((a, b) => b.pontos - a.pontos).map((r, i) => Object.assign(r, { premio: r.pontos > 0 ? premioColocacao(base, i) : 0 }));
@@ -450,7 +489,9 @@ function fimDes(e, ctx) {
 /* ===== RECONECTADO — O TABULEIRO ===== */
 export const CASAS = (() => {
   const c = [{ t: "fogueira", n: "Fogueira" }];
-  const seq = ["deus", "bencao", "familia", "semsinal", "agape", "amigos", "trilha", "proposito", "bencao", "troca", "deus", "agape", "semsinal", "familia", "bencao", "amigos", "agape", "trilha", "proposito", "bencao", "troca", "semsinal", "agape"];
+  // 27 casas + a Fogueira = 28, ao longo das duas setas do logo Reconectados
+  const seq = ["deus", "bencao", "familia", "agape", "trilha", "amigos", "semsinal", "proposito", "troca", "bencao", "deus", "agape", "familia", "semsinal",
+    "amigos", "bencao", "proposito", "troca", "deus", "trilha", "familia", "agape", "amigos", "semsinal", "proposito", "bencao", "troca"];
   const nomes = { deus: "Auditório", familia: "Refeitório", amigos: "Quadra", proposito: "Lago", bencao: "Bênção", semsinal: "Sem sinal", agape: "Ágape", trilha: "Trilha", troca: "Troca" };
   seq.forEach(t => c.push({ t, n: nomes[t] })); return c;
 })();
@@ -516,7 +557,7 @@ function resolverCasa(e, ctx, id) {
   const g = e.g, c = CASAS[g.pos[id]], nome = primeiro(nomeDe(e, id));
   if (CONEXOES[c.t]) {
     if (g.con[id].includes(c.t)) { logT(g, `${nome} já tem a conexão ${CONEXOES[c.t]}.`); return mostrarTab(e, ctx); }
-    g.q = ctx.perguntas(Object.keys(D.CATEGORIAS).filter(k => k !== "geral"), 1)[0]; g.qCon = c.t; g.f = "pergunta"; g.ate = ctx.agora + 20000; return;
+    g.q = ctx.perguntas(Object.keys(D.CATEGORIAS).filter(k => k !== "geral"), 1, [nvDe(e)])[0]; g.qCon = c.t; g.f = "pergunta"; g.ate = ctx.agora + (nvDe(e) === 3 ? 25000 : 20000); return;
   }
   if (c.t === "bencao") {
     const r = ctx.rnd(), falta = Object.keys(CONEXOES).filter(k => !g.con[id].includes(k));
@@ -560,24 +601,47 @@ function fimTabTempo(e, ctx) {
 /* ===== OS DESCONECTADOS ===== */
 const M = D.MAPA;
 DEF.desconectados = {
-  min: 4, max: 10, cfg: () => ({ discussao: 60 }),
+  min: 4, max: 10, cfg: () => ({ modo: "junta", discussao: 60, imps: 0, revelar: true, tarefas: 6, alcapao: "todos", clima: "dia", chat: [] }),
+  validar(e, c) {
+    const k = e.cfg; if (c.modo) { k.modo = c.modo === "separada" ? "separada" : "junta"; if (k.modo === "junta") k.chat = []; }
+    if (c.discussao) k.discussao = [30, 60, 90, 120].includes(Number(c.discussao)) ? Number(c.discussao) : 60;
+    if (c.imps !== undefined) k.imps = [0, 1, 2, 3].includes(Number(c.imps)) ? Number(c.imps) : 0;
+    if (c.tarefas !== undefined) k.tarefas = [4, 6, 8, 10].includes(Number(c.tarefas)) ? Number(c.tarefas) : 6;
+    if (c.alcapao !== undefined) k.alcapao = ["todos", "imps", "nao"].includes(c.alcapao) ? c.alcapao : "todos";
+    if (c.clima !== undefined) k.clima = ["dia", "noite", "chuva", "sorte"].includes(c.clima) ? c.clima : "dia";
+    if (c.revelar !== undefined) k.revelar = !!c.revelar; return k;
+  },
+  acaoEspera(e, id, tipo, d, ctx) {
+    if (tipo === "visual") { const j = e.jogadores.find(x => x.id === id), v = d.vis; if (!j || !Array.isArray(v) || v.length !== 12) erro("Personagem inválido."); j.vis = v.map(n => Math.max(0, Math.min(30, Math.floor(Number(n)) || 0))); return true; }
+    if (tipo !== "chat") return false; falar(e, e.cfg.chat, id, d.texto, ctx, 30); return true; },
   iniciar(e, ctx) {
-    const ids = mist(e.jogadores.map(j => j.id), ctx.rnd), nImp = ids.length >= 8 ? 2 : 1;
+    const ids = mist(e.jogadores.map(j => j.id), ctx.rnd), teto = Math.max(1, Math.ceil(ids.length / 2) - 1), nImp = Math.min(teto, e.cfg.imps || (ids.length >= 8 ? 2 : 1));
+    const clima = e.cfg.clima === "sorte" ? ["dia", "noite", "chuva"][Math.floor(ctx.rnd() * 3)] : e.cfg.clima || "dia";
+    const doClima = M.tarefas.filter(t => !t.em || t.em.split(",").includes(clima)).map(t => t.id), exc = clima === "dia" ? [] : M.tarefas.filter(t => t.em && t.em.includes(clima) && !t.em.includes("dia")).map(t => t.id);
     const papel = {}, tarefas = {}, cores = ["#E63946", "#F4A261", "#2A9D8F", "#457B9D", "#9B5DE5", "#F15BB5", "#00BBF9", "#8AC926", "#FFCA3A", "#6D4C41"];
-    ids.forEach((id, i) => { papel[id] = i < nImp ? "imp" : "rec"; tarefas[id] = mist(M.tarefas.map(t => t.id), ctx.rnd).slice(0, 5); });
-    const cor = {}; e.jogadores.forEach((j, i) => cor[j.id] = cores[i % cores.length]);
+    ids.forEach((id, i) => { papel[id] = i < nImp ? "imp" : "rec"; const n = e.cfg.tarefas || 6, esp = mist(exc, ctx.rnd).slice(0, Math.ceil(n / 3)); tarefas[id] = mist(esp.concat(mist(doClima.filter(t => !esp.includes(t)), ctx.rnd)).slice(0, n), ctx.rnd); }); // de noite e na chuva, um terço é daquele cenário
+    const cor = {}, livres = cores.slice(); // quem pediu uma cor fica com ela se ainda estiver livre; os outros recebem as que sobram
+    e.jogadores.forEach(j => { const q = j.vis && cores[j.vis[11] - 1], k = livres.indexOf(q); if (k >= 0) cor[j.id] = livres.splice(k, 1)[0]; }); e.jogadores.forEach((j, i) => { if (!cor[j.id]) cor[j.id] = livres.shift() || cores[i % cores.length]; });
     e.g = { papel, tarefas, feitas: Object.fromEntries(ids.map(id => [id, []])), vivo: Object.fromEntries(ids.map(id => [id, true])), cor,
       cdMatar: Object.fromEntries(ids.map(id => [id, ctx.agora + 20000])), corpos: [], f: "jogando", ini: ctx.agora, fimJogo: ctx.agora + 15 * 60000,
-      botao: {}, sab: null, cdSab: ctx.agora + 30000, reuniao: null, nReuniao: 0, eventos: [] };
+      botao: {}, clima, botaoEm: ctx.agora + 20000, sab: null, cdSab: ctx.agora + 30000, reuniao: null, nReuniao: 0, eventos: [], alem: [] };
   },
   acao(e, id, tipo, d, ctx) {
     const g = e.g, P = ctx.posicoes || {}, eu = P[id], vivo = g.vivo[id];
+    if (tipo === "chat") { // vivos falam só na reunião; fantasmas falam entre si o tempo todo
+      if (e.cfg.modo !== "separada") erro("Galera junta: conversem cara a cara!");
+      if (!vivo) return falar(e, g.alem, id, d.texto, ctx, 60);
+      if (g.f !== "discussao" && g.f !== "votacao") erro("O chat só abre na reunião.");
+      return falar(e, g.reuniao.chat, id, d.texto, ctx, 80);
+    }
+    if (tipo === "pronto") { if (g.f !== "discussao" || !vivo) return; g.reuniao.prontos[id] = true; if (vivos(e).every(x => g.reuniao.prontos[x])) abrirVotos(e, ctx); return; }
     if (tipo === "votar") {
       if (g.f !== "votacao" || !vivo) erro("Você não pode votar agora."); if (g.reuniao.votos[id] !== undefined) return;
       if (d.alvo !== "pular" && !g.vivo[d.alvo]) erro("Voto inválido."); g.reuniao.votos[id] = d.alvo;
       if (vivos(e).every(x => g.reuniao.votos[x] !== undefined)) apurarDes(e, ctx); return;
     }
     if (g.f !== "jogando") erro("Espere a reunião acabar.");
+    if (g.acaba) return; // última cena passando: a partida já está decidida
     if (tipo === "tarefa") {
       if (g.papel[id] !== "rec") erro("Você só está fingindo fazer tarefas. 😉");
       const t = M.tarefas.find(x => x.id === d.id); if (!t || !g.tarefas[id].includes(t.id) || g.feitas[id].includes(t.id)) return;
@@ -590,16 +654,19 @@ DEF.desconectados = {
       if (ctx.agora < g.cdMatar[id]) erro("Ainda recarregando.");
       const alvo = d.alvo; if (!g.vivo[alvo] || g.papel[alvo] === "imp") erro("Alvo inválido.");
       if (!eu || !P[alvo] || dist(eu, P[alvo]) > 120) erro("Chegue mais perto.");
-      g.vivo[alvo] = false; g.corpos.push({ id: alvo, x: P[alvo].x, y: P[alvo].y }); g.cdMatar[id] = ctx.agora + 25000; checarDes(e, ctx); return;
+      g.vivo[alvo] = false; /* só quem fez, quem sofreu e quem estava por perto recebe o autor da cena */
+      g.corpos.push({ id: alvo, x: P[alvo].x, y: P[alvo].y, por: id, em: ctx.agora, tp: Math.floor(ctx.rnd() * 3), lado: eu.x >= P[alvo].x ? 1 : -1, viram: Object.keys(P).filter(k => k !== alvo && dist(P[k], P[alvo]) < 700) });
+      g.cdMatar[id] = ctx.agora + 25000; if (venceuDes(e)) g.acaba = ctx.agora + 5200; return;
     }
     if (tipo === "reportar") {
       const c = g.corpos.find(x => x.id === d.corpo); if (!c || !eu || dist(eu, c) > 170) erro("Chegue mais perto.");
       return abrirReuniao(e, ctx, id, c.id);
     }
     if (tipo === "emergencia") {
-      if (g.botao[id]) erro("Você já usou seu botão de emergência."); if (ctx.agora < g.ini + 20000) erro("O botão ainda está esquentando.");
+      if (g.botao[id]) erro("Você já usou seu botão de emergência."); if (ctx.agora < g.botaoEm) erro("O botão ainda não liberou. Espere uns segundos.");
       if (g.sab && g.sab.tipo === "radio") erro("Conserte a rádio primeiro!");
-      if (!eu || dist(eu, M.botao) > 150) erro("Vá até a Fogueira para apertar o botão."); g.botao[id] = true; return abrirReuniao(e, ctx, id, null);
+      if (!eu || dist(eu, M.botao) > 150) erro("Vá até a mesa do gramado para chamar a votação."); g.botao[id] = true; abrirReuniao(e, ctx, id, null);
+      g.f = "votacao"; g.reuniao.ate = ctx.agora + (e.cfg.discussao || 60) * 1000 + (e.cfg.modo === "separada" ? 45000 : 30000); return; // o botão vai direto para a votação
     }
     if (tipo === "sabotar") {
       if (g.papel[id] !== "imp") erro("ação"); if (g.sab) erro("Já tem uma sabotagem acontecendo."); if (ctx.agora < g.cdSab) erro("Sabotagem recarregando.");
@@ -619,39 +686,51 @@ DEF.desconectados = {
   tick(e, ctx) {
     const g = e.g;
     if (g.f === "jogando") {
+      if (g.acaba) { if (ctx.agora >= g.acaba) checarDes(e, ctx); return; }
       if (ctx.agora >= g.fimJogo) return fimDes2(e, ctx, "imp", "O tempo acabou e o sinal não voltou!");
       if (g.sab && ctx.agora >= g.sab.ate) { if (g.sab.tipo === "radio") return fimDes2(e, ctx, "imp", "A rádio ficou fora do ar: o retiro perdeu o sinal!"); g.sab = null; }
-    } else if (g.f === "discussao" && ctx.agora >= g.reuniao.ate) { g.f = "votacao"; g.reuniao.ate = ctx.agora + 30000; }
+    } else if (g.f === "discussao" && ctx.agora >= g.reuniao.ate) abrirVotos(e, ctx);
     else if (g.f === "votacao" && ctx.agora >= g.reuniao.ate) apurarDes(e, ctx);
-    else if (g.f === "ejecao" && ctx.agora >= g.reuniao.ate) { if (checarDes(e, ctx)) return; g.f = "jogando"; g.reuniao = null; for (const id in g.cdMatar) g.cdMatar[id] = ctx.agora + 20000; }
+    else if (g.f === "ejecao" && ctx.agora >= g.reuniao.ate) { if (checarDes(e, ctx)) return; g.f = "jogando"; g.reuniao = null; g.botaoEm = ctx.agora + 15000; for (const id in g.cdMatar) g.cdMatar[id] = ctx.agora + 20000; }
   },
-  aoSair(e, id, ctx) { e.g.vivo[id] = false; checarDes(e, ctx); },
-  prazo: e => { const g = e.g; return g.reuniao ? g.reuniao.ate : Math.min(g.fimJogo, g.sab ? g.sab.ate : Infinity); },
+  aoSair(e, id, ctx) { const g = e.g; g.vivo[id] = false; if (checarDes(e, ctx)) return;
+    if (g.f === "discussao" && vivos(e).every(x => g.reuniao.prontos[x])) abrirVotos(e, ctx);
+    if (g.f === "votacao" && vivos(e).every(x => g.reuniao.votos[x] !== undefined)) apurarDes(e, ctx); },
+  prazo: e => { const g = e.g; return g.reuniao ? g.reuniao.ate : Math.min(g.acaba || Infinity, g.fimJogo, g.sab ? g.sab.ate : Infinity); },
   visao(e, id, agora) {
     const g = e.g, imp = g.papel[id] === "imp";
     const totalT = Object.keys(g.papel).filter(x => g.papel[x] === "rec").reduce((s, x) => s + g.tarefas[x].length, 0);
     const feitasT = Object.keys(g.papel).filter(x => g.papel[x] === "rec").reduce((s, x) => s + g.feitas[x].length, 0);
     const r = g.reuniao;
     return { f: g.f, papel: g.papel[id], vivo: g.vivo[id], cor: g.cor, vivos: g.vivo, parceiros: imp ? Object.keys(g.papel).filter(x => g.papel[x] === "imp" && x !== id) : [],
-      tarefas: g.tarefas[id].map(t => ({ id: t, feita: g.feitas[id].includes(t) })), progresso: totalT ? feitasT / totalT : 0, corpos: g.corpos,
-      cdMatar: imp ? g.cdMatar[id] : null, cdSab: imp ? g.cdSab : null, sab: g.sab ? { tipo: g.sab.tipo, ate: g.sab.ate, fix: Object.keys(g.sab.fix) } : null, botaoUsado: !!g.botao[id],
+      tarefas: g.tarefas[id].map(t => ({ id: t, feita: g.feitas[id].includes(t) })), progresso: totalT ? feitasT / totalT : 0, corpos: g.corpos.map(c => { const r = { id: c.id, x: c.x, y: c.y, lado: c.lado }; return c.por && (c.id === id || (agora - c.em < 6000 && (c.por === id || c.viram.includes(String(id))))) ? Object.assign(r, { por: c.por, em: c.em, tp: c.tp }) : r; }),
+      cdMatar: imp ? g.cdMatar[id] : null, cdSab: imp ? g.cdSab : null, sab: g.sab ? { tipo: g.sab.tipo, ate: g.sab.ate, fix: Object.keys(g.sab.fix) } : null, botaoUsado: !!g.botao[id], botaoEm: g.botaoEm, clima: g.clima, alcapao: e.cfg.alcapao || "todos",
       reuniao: r ? { n: g.nReuniao, chamou: r.chamou, corpo: r.corpo, ate: r.ate, votaram: Object.keys(r.votos), meuVoto: r.votos[id] ?? null,
-        votos: g.f === "ejecao" ? r.votos : null, ejetado: g.f === "ejecao" ? r.ejetado : undefined, eraImp: g.f === "ejecao" && r.ejetado ? g.papel[r.ejetado] === "imp" : null } : null,
+        votos: g.f === "ejecao" ? r.votos : null, ejetado: g.f === "ejecao" ? r.ejetado : undefined, eraImp: g.f === "ejecao" && r.ejetado && e.cfg.revelar !== false ? g.papel[r.ejetado] === "imp" : null, prontos: Object.keys(r.prontos), chat: e.cfg.modo === "separada" ? r.chat : [] } : null,
+      modo: e.cfg.modo, nImp: Object.values(g.papel).filter(x => x === "imp").length, restam: g.f === "ejecao" && e.cfg.revelar !== false ? vivos(e).filter(x => g.papel[x] === "imp").length : null, alem: g.vivo[id] ? [] : g.alem,
       nReuniao: g.nReuniao, eventos: g.eventos.slice(-3), fimJogo: g.fimJogo };
   },
 };
 const vivos = e => e.jogadores.filter(j => !j.saiu && e.g.vivo[j.id]).map(j => j.id);
 function abrirReuniao(e, ctx, quem, corpo) {
   const g = e.g; g.nReuniao++; g.f = "discussao"; g.sab = g.sab && g.sab.tipo === "apagao" ? null : g.sab;
-  g.reuniao = { chamou: quem, corpo, ate: ctx.agora + (e.cfg.discussao || 60) * 1000, votos: {} };
+  g.reuniao = { chamou: quem, corpo, ate: ctx.agora + (e.cfg.discussao || 60) * 1000, votos: {}, prontos: {}, chat: [] };
+}
+function abrirVotos(e, ctx) { e.g.f = "votacao"; e.g.reuniao.ate = ctx.agora + (e.cfg.modo === "separada" ? 45000 : 30000); }
+function falar(e, lista, id, texto, ctx, max) {
+  const t = String(texto || "").replace(/\s+/g, " ").trim().slice(0, 140); if (!t) return;
+  const minhas = lista.filter(m => m.de === id), ult = minhas[minhas.length - 1];
+  if (ult && ctx.agora - ult.em < 900) erro("Calma! Uma mensagem de cada vez.");
+  lista.push({ n: (lista.length ? lista[lista.length - 1].n : 0) + 1, de: id, t, em: ctx.agora }); while (lista.length > max) lista.shift();
 }
 function apurarDes(e, ctx) {
   const g = e.g, r = g.reuniao, cont = {}; Object.values(r.votos).forEach(a => cont[a] = (cont[a] || 0) + 1);
   const max = Math.max(0, ...Object.values(cont)), top = Object.keys(cont).filter(k => cont[k] === max);
   r.ejetado = top.length === 1 && top[0] !== "pular" ? top[0] : null;
   if (r.ejetado) g.vivo[r.ejetado] = false;
-  g.corpos = []; g.f = "ejecao"; r.ate = ctx.agora + 7000;
+  g.corpos = []; g.f = "ejecao"; r.ate = ctx.agora + 10000;
 }
+const venceuDes = e => { const v = vivos(e), i = v.filter(x => e.g.papel[x] === "imp").length; return i >= v.length - i; };
 function checarDes(e, ctx) {
   const g = e.g, v = vivos(e), imps = v.filter(id => g.papel[id] === "imp").length, recs = v.length - imps;
   const recIds = Object.keys(g.papel).filter(x => g.papel[x] === "rec");
@@ -667,6 +746,16 @@ function fimDes2(e, ctx, lado, motivo) {
   terminar(e, ctx, lado === "rec" ? "Os Reconectados venceram!" : "Os Desconectados venceram!", rk, { motivo, papeis: g.papel, lado });
 }
 
+/* ===== CONECTEI! (cartas) ===== */
+DEF.cartas = criarCartas({ erro, mist, terminar, premioColocacao, nomeDe, ativos, D });
+/* ===== QUEM É O MAIOR? ===== */
+DEF.maior = criarMaior({ erro, mist, terminar, premioColocacao, nomeDe });
+
+/* nível: entra nas regras de todos os jogos da lista (o X1 já cuida do dele) */
+for (const k of COM_NIVEL) { const d = DEF[k]; if (!d || k === "x1") continue; const cfg = d.cfg, val = d.validar;
+  d.cfg = () => Object.assign({ nivel: "medio" }, cfg());
+  d.validar = (e, c, ctx) => { const n = D.NIVEIS[c.nivel] ? c.nivel : e.cfg.nivel || "medio"; if (val) val(e, Object.assign({}, e.cfg, c), ctx); e.cfg.nivel = n; return e.cfg; }; }
+
 /* ---------------- ciclo de vida da partida ---------------- */
 export function novaPartida(jogo, criador, agora) {
   const d = DEF[jogo]; if (!d) erro("Jogo desconhecido.");
@@ -674,6 +763,8 @@ export function novaPartida(jogo, criador, agora) {
 }
 /** a: { tipo, conta:{id,nome,grupo}, dados } · ctx: { agora, rnd, perguntas, posicoes, global } → { efeitos } */
 export function processar(e, a, ctx) {
+  /* o prêmio definido pelo gerente é o do nível médio */
+  if (e.jogo !== "x1" && COM_NIVEL.includes(e.jogo) && ctx.global && ctx.global.premio != null) ctx = Object.assign({}, ctx, { global: Object.assign({}, ctx.global, { premio: Math.round(ctx.global.premio * (D.NIVEIS[e.cfg.nivel] || D.NIVEIS.medio).vale) }) });
   ctx.efeitos = []; const d = DEF[e.jogo], id = a.conta.id, dados = a.dados || {};
   try {
     if (e.fase === "jogo" && d.tick) d.tick(e, ctx);
@@ -720,7 +811,7 @@ export function processar(e, a, ctx) {
 export function visao(e, id, agora) {
   const d = DEF[e.jogo];
   const base = { jogo: e.jogo, nome: D_NOMES[e.jogo], fase: e.fase, host: e.host, eu: id, min: d.min, max: d.max, agora, prazo: e.prazo,
-    jogadores: e.jogadores.map(j => ({ id: j.id, nome: j.nome, grupo: j.grupo, saidas: j.saidas, saiu: j.saiu })), cfg: e.cfg, resultado: e.resultado };
+    jogadores: e.jogadores.map(j => ({ id: j.id, nome: j.nome, grupo: j.grupo, saidas: j.saidas, saiu: j.saiu, ...(j.vis ? { vis: j.vis } : {}) })), cfg: e.cfg, resultado: e.resultado };
   if (e.fase !== "espera" && e.g) { try { base.g = d.visao(e, id, agora); } catch (err) { base.g = null; } }
   return base;
 }

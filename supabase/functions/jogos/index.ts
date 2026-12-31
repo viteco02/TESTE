@@ -17,40 +17,53 @@ const msg = (e: unknown) => { const m = (e as { message?: string })?.message || 
 async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
   const { data, error } = await sb.rpc(fn, args); if (error) throw new Error(error.message); return data as T;
 }
-async function globais(jogo: string) {
+// configuração e perguntas ficam guardadas por alguns segundos: em jogo rápido isso poupa dezenas de consultas
+const memo = new Map<string, { em: number; v: unknown }>();
+async function guardado<T>(k: string, seg: number, f: () => Promise<T>): Promise<T> {
+  const m = memo.get(k); if (m && Date.now() - m.em < seg * 1000) return m.v as T;
+  const v = await f(); memo.set(k, { em: Date.now(), v }); return v;
+}
+const globais = (jogo: string) => guardado("g:" + jogo, 8, () => lerGlobais(jogo));
+async function lerGlobais(jogo: string) {
   const [{ data: cf }, { data: gc }] = await Promise.all([
     sb.from("config").select("games_teto_dia, x1_aposta_ligada, x1_max, x1_por_dia").limit(1).single(),
     sb.from("games_cfg").select("ligado, premio").eq("jogo", jogo).maybeSingle(),
   ]);
   return { ...(cf || {}), premio: gc?.premio, ligado: gc ? gc.ligado : true };
 }
-async function bancoPerguntas(jogo: string) {
-  if (!["x1", "tabuleiro"].includes(jogo)) return null;
-  const { data } = await sb.from("perguntas").select("categoria, pergunta, opcoes, correta").eq("ativa", true);
-  return (data || []).map(q => ({ cat: q.categoria, p: q.pergunta, o: q.opcoes as string[], c: q.correta }));
+type Q = { cat: string; p: string; o: string[]; c: number; k: number };
+async function bancoPerguntas(jogo: string): Promise<Q[] | null> {
+  if (!["x1", "tabuleiro", "cartas"].includes(jogo)) return null;
+  return await guardado("perguntas", 60, async () => {
+    const { data } = await sb.from("perguntas").select("categoria, pergunta, opcoes, correta, nivel").eq("ativa", true).limit(2000);
+    return (data || []).map((q) => ({ cat: q.categoria, p: q.pergunta, o: q.opcoes as string[], c: q.correta, k: q.nivel || 2 }));
+  });
 }
-function sorteador(banco: { cat: string; p: string; o: string[]; c: number }[] | null) {
-  return (cats: string[], n: number) => {
-    let l = (banco && banco.length ? banco : Object.entries(D.PERGUNTAS).flatMap(([cat, qs]) => (qs as [string, string[], number][]).map(([p, o, c]) => ({ cat, p, o, c }))))
-      .filter(q => cats.includes(q.cat));
-    l = l.sort(() => Math.random() - 0.5).slice(0, n);
-    // embaralha as opções de cada pergunta
-    return l.map(q => { const ops = q.o.map((t, i) => ({ t, ok: i === q.c })).sort(() => Math.random() - 0.5); return { cat: q.cat, p: q.p, o: ops.map(x => x.t), c: ops.findIndex(x => x.ok) }; });
+const mistura = <T>(l: T[]) => { const a = l.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function sorteador(banco: Q[] | null) {
+  return (cats: string[], n: number, niveis?: number[]) => {
+    const todas: Q[] = banco && banco.length ? banco : Object.entries(D.PERGUNTAS).flatMap(([cat, qs]) => (qs as [string, string[], number, number?][]).map(([p, o, c, k]) => ({ cat, p, o, c, k: k || 2 })));
+    let l = mistura(todas.filter((q) => cats.includes(q.cat)));
+    // só perguntas do nível; se faltar, completa com o nível mais perto
+    if (niveis && niveis.length) { const d = (q: Q) => Math.min(...niveis.map((x) => Math.abs(x - q.k))); l = l.sort((a, b) => d(a) - d(b)); const ok = l.filter((q) => !d(q)).length; l = mistura(l.slice(0, Math.max(n, ok))); }
+    return l.slice(0, n).map((q) => { const ops = mistura(q.o.map((t, i) => ({ t, ok: i === q.c }))); return { cat: q.cat, p: q.p, o: ops.map((x) => x.t), c: ops.findIndex((x) => x.ok) }; });
   };
 }
-async function salvarVisoes(id: number, e: any, versao: number) {
+async function salvarVisoes(id: number, e: any, versao: number, entrou = false) {
   const agora = Date.now();
   const linhas = e.jogadores.map((j: any) => ({ partida_id: id, conta_id: j.id, versao, visao: M.visao(e, j.id, agora) }));
-  await sb.from("partida_visoes").upsert(linhas);
-  await sb.from("partida_jogadores").upsert(e.jogadores.map((j: any) => ({ partida_id: id, conta_id: j.id })), { ignoreDuplicates: true });
+  // quem salvou depois manda: uma visão antiga nunca passa por cima de uma mais nova
+  await rpc("_visoes_salvar", { p_linhas: linhas });
+  if (entrou) await sb.from("partida_jogadores").upsert(e.jogadores.map((j: any) => ({ partida_id: id, conta_id: j.id })), { ignoreDuplicates: true });
 }
 
 /** roda uma ação na partida com controle de concorrência (tenta de novo se alguém salvou antes) */
 async function agir(id: number, conta: Conta, tipo: string, dados: unknown) {
-  for (let tentativa = 0; tentativa < 5; tentativa++) {
+  for (let tentativa = 0; tentativa < 14; tentativa++) {
+    if (tentativa) await new Promise((ok) => setTimeout(ok, 15 + Math.random() * 45 * Math.min(tentativa, 5)));
     const { data: p, error } = await sb.from("partidas").select("*").eq("id", id).single();
     if (error || !p) throw new Error("Partida não encontrada.");
-    const e = p.estado;
+    const e = p.estado, antes = JSON.stringify(e);
     const g = await globais(p.jogo);
     if (tipo === "entrar" && g.ligado === false) throw new Error("Esse jogo está pausado pela organização.");
     let posicoes: Record<string, { x: number; y: number }> = {};
@@ -61,6 +74,8 @@ async function agir(id: number, conta: Conta, tipo: string, dados: unknown) {
     const ctx: any = { agora: Date.now(), rnd: Math.random, perguntas: sorteador(await bancoPerguntas(p.jogo)), posicoes, global: g };
     const r = M.processar(e, { tipo, conta, dados }, ctx);
     if (r.erro) return { erro: r.erro };
+    // nada mudou (vários celulares avisando a mesma coisa): não grava nem incomoda ninguém
+    if (!r.efeitos.length && JSON.stringify(e) === antes) return { ok: true, partida: id, v: p.versao, visao: M.visao(e, conta.id, Date.now()) };
     // efeitos que precisam dar certo ANTES de salvar (reservar o investimento do X1)
     for (const ef of r.efeitos) if (ef.tipo === "x1_reservar") {
       const { error: er } = await sb.rpc("_x1_reservar", { p_partida: id, p_itens: ef.itens });
@@ -78,14 +93,14 @@ async function agir(id: number, conta: Conta, tipo: string, dados: unknown) {
     const { data: up } = await sb.from("partidas").update({ estado: e, versao: p.versao + 1, status, meta, atualizado_em: new Date().toISOString() })
       .eq("id", id).eq("versao", p.versao).select("versao");
     if (!up || !up.length) continue; // outro celular salvou antes: tenta de novo com o estado novo
-    await salvarVisoes(id, e, p.versao + 1);
+    await salvarVisoes(id, e, p.versao + 1, tipo === "entrar");
     return { ok: true, partida: id, v: p.versao + 1, visao: M.visao(e, conta.id, Date.now()) };
   }
   return { erro: "Muita gente mexendo ao mesmo tempo. Tente de novo." };
 }
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method === "OPTIONS") return new Response("ok", { headers: { ...cors, "Access-Control-Max-Age": "86400" } });
   try {
     const b = await req.json();
     const { data: conta, error: es } = await sb.rpc("_games_sessao", { p_token: b.token });
@@ -101,7 +116,7 @@ Deno.serve(async (req) => {
         const codigo = String(1000 + Math.floor(Math.random() * 9000));
         const { data, error } = await sb.from("partidas").insert({ jogo, codigo, criador: conta.id, status: "espera", estado: e, versao: 1, meta: { max: M.DEF[jogo].max } }).select("id").single();
         if (error) continue;
-        await salvarVisoes(data.id, e, 1);
+        await salvarVisoes(data.id, e, 1, true);
         return json({ ok: true, partida: data.id, codigo, v: 1, visao: M.visao(e, conta.id, Date.now()) });
       }
       return json({ erro: "Não consegui criar a sala. Tente de novo." });

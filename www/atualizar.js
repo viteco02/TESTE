@@ -63,7 +63,7 @@ if ($id("#g-sair")) $id("#g-sair").before(linha());
 new MutationObserver(() => { const s = $id("#r-sair"); if (s && !s.parentNode.querySelector(".at-bt")) s.before(linha()); }).observe(document.body, { childList: true, subtree: true });
 
 const cs = document.createElement("style"); cs.textContent = `
-#atualiza{position:fixed;inset:0;z-index:5800;background:#483A3A;overflow:auto;display:grid;place-items:center;padding:calc(22px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom))}
+#atualiza{position:fixed;inset:0;z-index:5800;background:#4A3024;overflow:auto;display:grid;place-items:center;padding:calc(22px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom))}
 #atualiza .at-in{width:100%;max-width:420px}#atualiza img{display:block;width:78%;max-width:300px;height:auto;margin:0 auto 22px}
 #atualiza .cartao-papel{background:#FCF6EC;color:#4A3024;border-color:transparent;text-align:center;padding:24px 18px}
 #atualiza h2,#at-m h2{font-size:24px;margin:0 0 8px;color:inherit;text-align:center}#atualiza p{color:#5E3E2E;font-size:15.5px;line-height:1.45;margin:0 0 16px}

@@ -160,7 +160,7 @@ function marca(x, cx, cy, { alt = 60, larg = 0, escuro = false, alinhar = "cente
 }
 function escrever(x, txt, cx, cy, { tam = 70, fonte = "Marker", cor = COR.cafe, rot = 0, alinhar = "center", contorno = null, largura = 0, sombraOn = false, brilhoCor = null, espaco = 0 } = {}){
   x.save(); x.translate(cx, cy); x.rotate(rot * RAD); x.textAlign = alinhar; x.textBaseline = "middle";
-  x.font = fonte === "Mont" ? `400 ${tam * 1.08}px "Fjalla One", "Museo Sans", Montserrat, sans-serif` : fonte === "MontB" ? `700 ${tam}px 'Museo Sans', Montserrat, sans-serif` : fonte === "Serif" ? `800 ${tam}px Georgia, "Times New Roman", serif`
+  x.font = fonte === "Mont" ? `400 ${tam * 1.08}px "Fjalla One", "Marva", Montserrat, sans-serif` : fonte === "MontB" ? `700 ${tam}px 'Marva', Montserrat, sans-serif` : fonte === "Serif" ? `800 ${tam}px Georgia, "Times New Roman", serif`
     : fonte === "Caveat" ? `700 ${tam}px Caveat, sans-serif` : `${tam}px ${fonte}, sans-serif`;
   if (espaco) try { x.letterSpacing = espaco + "px"; } catch (e) {}
   const linhas = String(txt).split("\n");
@@ -204,7 +204,7 @@ function moeda(x, cx, cy, r, rot = 0){
   sombra(x, 8, 4, .3); x.fillStyle = g; x.beginPath(); x.arc(0, 0, r, 0, 6.28); x.fill(); semSombra(x);
   x.strokeStyle = "#A8650C"; x.lineWidth = r * 0.08; x.beginPath(); x.arc(0, 0, r * 0.8, 0, 6.28); x.stroke();
   x.fillStyle = "#94570A"; x.textAlign = "center"; x.textBaseline = "middle"; x.font = `800 ${r}px AlfaGrega, serif`; x.fillText("α", -r * 0.18, -r * 0.02);
-  x.font = `900 ${r * 0.8}px 'Museo Sans', Montserrat, sans-serif`; x.fillText("$", r * 0.32, r * 0.04);
+  x.font = `900 ${r * 0.8}px 'Marva', Montserrat, sans-serif`; x.fillText("$", r * 0.32, r * 0.04);
   x.restore();
 }
 function carimbo(x, cx, cy, r, linhas, cor = COR.ver, rot = -12){
@@ -212,8 +212,8 @@ function carimbo(x, cx, cy, r, linhas, cor = COR.ver, rot = -12){
   x.strokeStyle = cor; x.lineWidth = 5; x.beginPath(); x.arc(0, 0, r, 0, 6.28); x.stroke();
   x.lineWidth = 2; x.beginPath(); x.arc(0, 0, r - 10, 0, 6.28); x.stroke();
   x.fillStyle = cor; x.textAlign = "center"; x.textBaseline = "middle";
-  linhas.forEach((l, i) => { x.font = `900 ${i === 1 ? r * 0.42 : r * 0.2}px 'Museo Sans', Montserrat, sans-serif`; x.fillText(l, 0, (i - 1) * r * 0.42); });
-  x.font = `800 ${r * 0.13}px 'Museo Sans', Montserrat, sans-serif`; const t = "★ RETIRO ESPIRITUAL ★ FEVEREIRO 2027 ";
+  linhas.forEach((l, i) => { x.font = `900 ${i === 1 ? r * 0.42 : r * 0.2}px 'Marva', Montserrat, sans-serif`; x.fillText(l, 0, (i - 1) * r * 0.42); });
+  x.font = `800 ${r * 0.13}px 'Marva', Montserrat, sans-serif`; const t = "★ RETIRO ESPIRITUAL ★ FEVEREIRO 2027 ";
   for (let i = 0; i < t.length; i++) { x.save(); x.rotate(i / t.length * 6.28); x.fillText(t[i], 0, -r + r * 0.2 + 2); x.restore(); }
   x.globalCompositeOperation = "destination-out"; const rr = rnd(5);
   for (let i = 0; i < 160; i++) { x.beginPath(); x.arc((rr() - .5) * r * 2, (rr() - .5) * r * 2, rr() * 3, 0, 6.28); x.fill(); }
@@ -222,8 +222,8 @@ function carimbo(x, cx, cy, r, linhas, cor = COR.ver, rot = -12){
 function carimboRet(x, cx, cy, l1, l2, cor = COR.ver, rot = -8, w = 420){
   x.save(); x.translate(cx, cy); x.rotate(rot * RAD); x.globalAlpha = .85; x.strokeStyle = cor; x.lineWidth = 6;
   x.strokeRect(-w / 2, -60, w, 120); x.lineWidth = 2; x.strokeRect(-w / 2 + 10, -50, w - 20, 100);
-  x.fillStyle = cor; x.textAlign = "center"; x.textBaseline = "middle"; x.font = "900 44px 'Museo Sans', Montserrat, sans-serif"; x.fillText(l1, 0, -12, w - 40);
-  x.font = "800 22px 'Museo Sans', Montserrat, sans-serif"; x.fillText(l2, 0, 30, w - 40);
+  x.fillStyle = cor; x.textAlign = "center"; x.textBaseline = "middle"; x.font = "900 44px 'Marva', Montserrat, sans-serif"; x.fillText(l1, 0, -12, w - 40);
+  x.font = "800 22px 'Marva', Montserrat, sans-serif"; x.fillText(l2, 0, 30, w - 40);
   x.globalCompositeOperation = "destination-out"; const rr = rnd(8); for (let i = 0; i < 120; i++) { x.beginPath(); x.arc((rr() - .5) * w, (rr() - .5) * 120, rr() * 3, 0, 6.28); x.fill(); }
   x.restore();
 }
@@ -282,7 +282,7 @@ function desenharFoto(x, s, foto, i){
     x.strokeStyle = "rgba(90,60,40,.45)"; x.lineWidth = 4; x.setLineDash([16, 12]); x.stroke(p); x.setLineDash([]);
     x.fillStyle = "rgba(70,45,30,.75)"; x.textAlign = "center"; x.textBaseline = "middle";
     const t = Math.max(28, Math.min(54, Math.min(s.w, s.h) * 0.09));
-    x.font = `900 ${t * 1.5}px 'Museo Sans', Montserrat, sans-serif`; x.fillText("+", 0, -t * 0.9);
+    x.font = `900 ${t * 1.5}px 'Marva', Montserrat, sans-serif`; x.fillText("+", 0, -t * 0.9);
     x.font = `700 ${t}px Caveat, sans-serif`; x.fillText(s.rotulo || "toque pra pôr a foto", 0, t * 0.5);
   }
   x.restore();
@@ -309,8 +309,110 @@ function titulo(x, G, txt, o = {}){
   escrever(x, t, G.tit.x, G.tit.y, opts);
 }
 
+
+/* ícones simples para as molduras de "conexão" */
+function cxAvatar(x, cx, cy, r, nome, anel){
+  if (anel) { const g = x.createLinearGradient(cx - r, cy + r, cx + r, cy - r); g.addColorStop(0, "#F5C23F"); g.addColorStop(1, "#C8402E"); x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r + 7, 0, 6.28); x.fill(); x.fillStyle = "#fff"; x.beginPath(); x.arc(cx, cy, r + 2, 0, 6.28); x.fill(); }
+  x.fillStyle = COR.cafe; x.beginPath(); x.arc(cx, cy, r - 2, 0, 6.28); x.fill(); setas(x, cx, cy, r * 1.1);
+}
+function cxIcone(x, tipo, cx, cy, t, cor, cheio){
+  if (!t) return; x.save(); x.translate(cx, cy); x.strokeStyle = cor; x.fillStyle = cor; x.lineWidth = t * .09; x.lineJoin = "round"; x.lineCap = "round"; const k = t / 2;
+  if (tipo === "coracao") { x.beginPath(); x.moveTo(0, k * .85); x.bezierCurveTo(-k * 1.5, -k * .1, -k * .75, -k * 1.15, 0, -k * .4); x.bezierCurveTo(k * .75, -k * 1.15, k * 1.5, -k * .1, 0, k * .85); x.closePath(); cheio ? x.fill() : x.stroke(); }
+  else if (tipo === "balao") { x.beginPath(); x.arc(0, 0, k * .85, .9, Math.PI * 2 + .5); x.lineTo(k * .95, k * .95); x.closePath(); x.stroke(); }
+  else if (tipo === "aviao") { x.beginPath(); x.moveTo(-k, -k * .15); x.lineTo(k, -k * .9); x.lineTo(k * .35, k * .9); x.lineTo(-k * .05, k * .05); x.closePath(); x.moveTo(-k * .05, k * .05); x.lineTo(k, -k * .9); x.stroke(); }
+  else if (tipo === "salvar") { x.beginPath(); x.moveTo(-k * .65, -k); x.lineTo(k * .65, -k); x.lineTo(k * .65, k); x.lineTo(0, k * .45); x.lineTo(-k * .65, k); x.closePath(); x.stroke(); }
+  else if (tipo === "wifi") { x.lineWidth = t * .11; for (let i = 1; i <= 3; i++) { x.beginPath(); x.arc(0, k * .7, k * .55 * i, -Math.PI * .78, -Math.PI * .22); x.stroke(); } x.beginPath(); x.arc(0, k * .7, t * .07, 0, 6.28); x.fill(); }
+  else if (tipo === "raio") { x.beginPath(); x.moveTo(k * .2, -k); x.lineTo(-k * .6, k * .15); x.lineTo(0, k * .15); x.lineTo(-k * .2, k); x.lineTo(k * .6, -k * .15); x.lineTo(0, -k * .15); x.closePath(); x.fill(); }
+  x.restore();
+}
 /* ---------------- as molduras ---------------- */
 const MOLDURAS = [
+  /* ======== 10 molduras novas (dezembro) ======== */
+  { id: "azulejo", nome: "Azulejo", n: 1,
+    slots: G => [G.vert ? fotoG(G, -70, FMT === "story" ? -40 : -110, FMT === "story" ? 0 : 10) : cp(G.foto, { cx: 660, w: 980, h: 720 })],
+    desenhar(x, f, G){ const s = this.slots(G)[0], T = 180, A = "#1F4E9E", B = "#5B8AD0"; x.fillStyle = "#F4F7FB"; x.fillRect(0, 0, CW, CH);
+      const petala = (r, l) => { x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(l, -r * .5, 0, -r); x.quadraticCurveTo(-l, -r * .5, 0, 0); x.fill(); };
+      for (let i = 0; i < CW / T; i++) for (let j = 0; j < CH / T; j++) { x.save(); x.beginPath(); x.rect(i * T, j * T, T, T); x.clip(); x.fillStyle = (i + j) % 2 ? "#F7FAFE" : "#EEF3FA"; x.fillRect(i * T, j * T, T, T); x.translate(i * T + T / 2, j * T + T / 2);
+        x.strokeStyle = A; x.lineWidth = 9; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { x.beginPath(); x.arc(a * T / 2, b * T / 2, T * .36, 0, 6.29); x.stroke(); x.fillStyle = B; x.beginPath(); x.arc(a * T / 2, b * T / 2, T * .2, 0, 6.29); x.fill(); x.fillStyle = "#F5C23F"; x.beginPath(); x.arc(a * T / 2, b * T / 2, T * .07, 0, 6.29); x.fill(); }
+        for (let k = 0; k < 8; k++) { x.rotate(Math.PI / 4); x.fillStyle = k % 2 ? A : B; petala(T * (k % 2 ? .38 : .27), T * .11); } x.fillStyle = "#F5C23F"; x.beginPath(); x.arc(0, 0, T * .06, 0, 6.29); x.fill(); x.restore();
+        x.strokeStyle = "rgba(90,110,140,.45)"; x.lineWidth = 3; x.strokeRect(i * T, j * T, T, T); x.fillStyle = "rgba(255,255,255,.35)"; x.fillRect(i * T + 6, j * T + 6, T - 12, 5); }
+      vinheta(x, .16); moldura(x, s, "#fff", 40); x.save(); x.strokeStyle = A; x.lineWidth = 12; x.strokeRect(s.cx - s.w / 2 - 22, s.cy - s.h / 2 - 22, s.w + 44, s.h + 44); x.strokeStyle = "#F5C23F"; x.lineWidth = 5; x.strokeRect(s.cx - s.w / 2 - 8, s.cy - s.h / 2 - 8, s.w + 16, s.h + 16); x.restore(); desenharFoto(x, s, f[0], 0);
+      const cx = G.vert ? CW / 2 : 1570, cy = G.vert ? (FMT === "story" ? 1650 : 1270) : 540, w = G.vert ? 860 : 520, h = G.vert ? 230 : 420; x.save(); sombra(x, 24, 10, .35); x.fillStyle = A; x.beginPath(); x.roundRect(cx - w / 2, cy - h / 2, w, h, 26); x.fill(); semSombra(x); x.strokeStyle = "#fff"; x.lineWidth = 5; x.beginPath(); x.roundRect(cx - w / 2 + 16, cy - h / 2 + 16, w - 32, h - 32, 16); x.stroke(); x.restore();
+      if (G.vert) { escrever(x, "Lembrança do retiro", cx, cy - 38, { tam: 78, fonte: "Caveat", cor: "#fff" }); marca(x, cx, cy + 50, { alt: 66, larg: 560 }); } else { escrever(x, "Lembrança\ndo retiro", cx, cy - 60, { tam: 104, fonte: "Caveat", cor: "#fff" }); marca(x, cx, cy + 120, { alt: 60, larg: 410 }); } } },
+  { id: "cordel", nome: "Folheto de cordel", n: 1,
+    slots: G => [G.vert ? cp(G.foto, FMT === "story" ? { cy: 1010, w: 760, h: 830 } : { cy: 800, w: 720, h: 620 }) : { cx: 640, cy: 560, w: 900, h: 700 }],
+    desenhar(x, f, G){ const s = this.slots(G)[0], P = "#1C120C", v = G.vert, st = FMT === "story"; fundoPapel(x, "#E9A15B", 31); x.save(); x.strokeStyle = P; x.lineWidth = 16; x.strokeRect(44, 44, CW - 88, CH - 88); x.lineWidth = 5; x.strokeRect(68, 68, CW - 136, CH - 136);
+      x.fillStyle = P; const d = 44; for (let i = 100; i < CW - 90; i += d) for (const y of [92, CH - 92]) { x.beginPath(); x.moveTo(i - 14, y); x.lineTo(i, y - 13); x.lineTo(i + 14, y); x.lineTo(i, y + 13); x.fill(); } x.restore();
+      const cx = v ? CW / 2 : 1470, ty = v ? (st ? 270 : 236) : 250; escrever(x, "LITERATURA DE CORDEL", cx, ty - (v ? 84 : 90), { tam: 34, fonte: "Mont", cor: P, espaco: 6 });
+      escrever(x, v ? `A HISTÓRIA DE ${primeiroNome().toUpperCase()}\nQUE SE RECONECTOU` : `A HISTÓRIA\nDE ${primeiroNome().toUpperCase()}\nQUE SE\nRECONECTOU`, cx, v ? ty + (st ? 60 : 30) : 450, { tam: v ? (st ? 98 : 80) : 94, fonte: "Mont", cor: P, largura: v ? CW - 200 : 620 });
+      const sol = (px, py, r) => { x.save(); x.translate(px, py); x.fillStyle = P; for (let i = 0; i < 16; i++) { x.rotate(Math.PI / 8); x.beginPath(); x.moveTo(-r * .2, -r * 1.12); x.lineTo(0, -r * (i % 2 ? 1.75 : 1.5)); x.lineTo(r * .2, -r * 1.12); x.fill(); } x.beginPath(); x.arc(0, 0, r, 0, 6.29); x.fill(); x.fillStyle = "#E9A15B"; x.beginPath(); x.arc(-r * .33, -r * .15, r * .12, 0, 6.29); x.arc(r * .33, -r * .15, r * .12, 0, 6.29); x.fill(); x.strokeStyle = "#E9A15B"; x.lineWidth = r * .1; x.beginPath(); x.arc(0, r * .1, r * .42, .3, 2.84); x.stroke(); x.restore(); };
+      const cacto = (px, py, h) => { x.save(); x.translate(px, py); x.strokeStyle = P; x.lineCap = "round"; x.lineJoin = "round"; x.lineWidth = h * .17; x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -h); x.moveTo(0, -h * .32); x.lineTo(-h * .3, -h * .32); x.lineTo(-h * .3, -h * .66); x.moveTo(0, -h * .46); x.lineTo(h * .3, -h * .46); x.lineTo(h * .3, -h * .82); x.stroke(); x.strokeStyle = "#E9A15B"; x.lineWidth = h * .018; for (let i = 1; i < 11; i++) { x.beginPath(); x.moveTo(-h * .035, -i * h * .09); x.lineTo(h * .035, -i * h * .09 - h * .03); x.stroke(); } x.restore(); };
+      moldura(x, s, P, 18); desenharFoto(x, cp(s, { filtro: "grayscale(1) contrast(1.45) sepia(.25)", tom: "rgba(233,161,91,.35)" }), f[0], 0);
+      if (v) { const b = CH - (st ? 180 : 140); cacto(180, b, st ? 230 : 150); cacto(CW - 180, b, st ? 200 : 135); x.fillStyle = P; x.fillRect(100, b, CW - 200, 10); sol(CW - 172, s.cy - s.h / 2 - (st ? 26 : 34), st ? 58 : 46); marca(x, CW / 2, b - (st ? 100 : 66), { alt: st ? 74 : 60, larg: 520, escuro: true }); }
+      else { sol(1150, 210, 50); cacto(1230, 910, 170); cacto(1730, 910, 150); x.fillStyle = P; x.fillRect(1150, 910, 660, 10); marca(x, 1480, 830, { alt: 50, larg: 330, escuro: true }); } } },
+  { id: "vitral", nome: "Vitral", n: 1,
+    slots: G => [G.vert ? { cx: CW / 2, cy: FMT === "story" ? 850 : 620, w: 740, h: 740, forma: "circ" } : { cx: 680, cy: 540, w: 740, h: 740, forma: "circ" }],
+    desenhar(x, f, G){ const s = this.slots(G)[0], L = "#15110F", r = rnd(41), pal = ["#C8402E", "#EE7A2C", "#F5C23F", "#3F7A55", "#2C6BA8", "#6A3B8C", "#1D8A8A", "#E2574C"]; x.fillStyle = L; x.fillRect(0, 0, CW, CH); const N = 24, an = [s.w / 2 + 34, 520, 690, 900, 1500];
+      for (let a = 0; a < an.length - 1; a++) for (let i = 0; i < N; i++) { const o = a % 2 ? Math.PI / N : 0, a0 = i / N * 6.2832 + o, a1 = (i + 1) / N * 6.2832 + o, p = (q, t) => [s.cx + Math.cos(t) * q, s.cy + Math.sin(t) * q], pts = [p(an[a], a0), p(an[a], a1), p(an[a + 1], a1), p(an[a + 1], (a0 + a1) / 2), p(an[a + 1], a0)]; const c = pal[Math.floor(r() * pal.length)];
+        x.beginPath(); pts.forEach((q, k) => k ? x.lineTo(...q) : x.moveTo(...q)); x.closePath(); x.fillStyle = c; x.fill(); x.save(); x.clip(); const g = x.createRadialGradient(s.cx, s.cy, an[a], s.cx, s.cy, an[a + 1]); g.addColorStop(0, "rgba(255,245,200,.30)"); g.addColorStop(1, "rgba(0,0,0,.18)"); x.fillStyle = g; x.fill(); x.restore(); x.strokeStyle = L; x.lineWidth = 11; x.lineJoin = "round"; x.stroke(); }
+      const g = x.createRadialGradient(s.cx, s.cy, 200, s.cx, s.cy, 1100); g.addColorStop(0, "rgba(255,240,180,.16)"); g.addColorStop(1, "rgba(10,0,20,.38)"); x.fillStyle = g; x.fillRect(0, 0, CW, CH); textura(x, .25);
+      x.fillStyle = L; x.beginPath(); x.arc(s.cx, s.cy, s.w / 2 + 30, 0, 6.29); x.fill(); x.strokeStyle = COR.most; x.lineWidth = 12; x.beginPath(); x.arc(s.cx, s.cy, s.w / 2 + 14, 0, 6.29); x.stroke(); desenharFoto(x, s, f[0], 0);
+      const v = G.vert, cx = v ? CW / 2 : 1500, cy = v ? (FMT === "story" ? 1560 : 1225) : 540, w = v ? 880 : 640, h = v ? 250 : 420; x.fillStyle = "rgba(21,17,15,.93)"; x.strokeStyle = COR.most; x.lineWidth = 7; x.beginPath(); x.roundRect(cx - w / 2, cy - h / 2, w, h, 40); x.fill(); x.stroke(); escrever(x, v ? "a luz passa por nós" : "a luz\npassa por nós", cx, cy - (v ? 40 : 55), { tam: v ? 84 : 98, fonte: "Caveat", cor: "#FFF3CF" }); marca(x, cx, cy + (v ? 60 : 125), { alt: 58, larg: 500 }); } },
+  { id: "quebracabeca", nome: "A peça que faltava", n: 1,
+    slots: G => [G.vert ? { cx: 540, cy: FMT === "story" ? 860 : 625, w: 900, h: FMT === "story" ? 1200 : 900 } : { cx: 690, cy: 540, w: 1160, h: 870 }],
+    desenhar(x, f, G){ const s = this.slots(G)[0], v = G.vert, st = FMT === "story", nc = v ? 3 : 4, nl = st ? 4 : 3, w = s.w / nc, h = s.h / nl; fundoPapel(x, "#2F5F6B", 51); x.save(); x.fillStyle = "rgba(255,255,255,.05)"; for (let i = 0; i < 40; i++) for (let j = 0; j < 40; j++) { x.beginPath(); x.arc(i * 60 + (j % 2) * 30, j * 60, 5, 0, 6.29); x.fill(); } x.restore();
+      const sin = (a, b, k) => ((a * 7 + b * 13 + k * 5) % 2 ? 1 : -1), lado = (p, x0, y0, x1, y1, d) => { if (!d) return p.lineTo(x1, y1); const dx = x1 - x0, dy = y1 - y0, q = Math.min(w, h) / Math.hypot(dx, dy) * .23 * d, P = (t, n) => [x0 + dx * t + dy * n * q, y0 + dy * t - dx * n * q]; p.lineTo(...P(.4, 0)); p.bezierCurveTo(...P(.46, .1), ...P(.36, .45), ...P(.38, .7)); p.bezierCurveTo(...P(.4, 1.12), ...P(.6, 1.12), ...P(.62, .7)); p.bezierCurveTo(...P(.64, .45), ...P(.54, .1), ...P(.6, 0)); p.lineTo(x1, y1); };
+      const peca = (c, l) => { const p = new Path2D(), X = s.cx - s.w / 2 + c * w, Y = s.cy - s.h / 2 + l * h; p.moveTo(X, Y); lado(p, X, Y, X + w, Y, l ? sin(c, l, 1) : 0); lado(p, X + w, Y, X + w, Y + h, c < nc - 1 ? sin(c + 1, l, 2) : 0); lado(p, X + w, Y + h, X, Y + h, l < nl - 1 ? -sin(c, l + 1, 1) : 0); lado(p, X, Y + h, X, Y, c ? -sin(c, l, 2) : 0); p.closePath(); return p; };
+      const fc = nc - 1, fl = nl - 1, tudo = (c, l, dx, dy, rot) => { const p = peca(c, l), X = s.cx - s.w / 2 + (c + .5) * w, Y = s.cy - s.h / 2 + (l + .5) * h; x.save(); x.translate(X + dx, Y + dy); x.rotate(rot * RAD); x.translate(-X, -Y); if (dx) sombra(x, 34, 18, .5); else sombra(x, 8, 5, .4); x.fillStyle = "#EDE3D2"; x.fill(p); semSombra(x); x.save(); x.clip(p); desenharFoto(x, s, f[0], 0); x.restore(); x.lineWidth = 5; x.strokeStyle = "rgba(255,255,255,.55)"; x.stroke(p); x.lineWidth = 2; x.strokeStyle = "rgba(30,15,5,.55)"; x.stroke(p); x.restore(); };
+      for (let l = 0; l < nl; l++) for (let c = 0; c < nc; c++) if (c !== fc || l !== fl) tudo(c, l, 0, 0, 0); const b = peca(fc, fl); x.save(); x.strokeStyle = "rgba(255,255,255,.6)"; x.lineWidth = 4; x.setLineDash([14, 12]); x.stroke(b); x.restore(); tudo(fc, fl, v ? 28 : 60, v ? (st ? 150 : 118) : 60, 13);
+      if (v) { const y = st ? 1640 : 1265; escrever(x, "a peça que faltava", 390, y, { tam: st ? 94 : 82, fonte: "Caveat", cor: "#FFF3CF", largura: 620 }); marca(x, 390, y + (st ? 105 : 84), { alt: 56, larg: 480 }); } else { escrever(x, "a peça\nque faltava", 1640, 360, { tam: 106, fonte: "Caveat", cor: "#FFF3CF", largura: 460 }); marca(x, 1640, 530, { alt: 56, larg: 420 }); } } },
+  { id: "figurinha", nome: "Figurinha rara", n: 1,
+    slots: G => [G.vert ? { cx: 540, cy: FMT === "story" ? 860 : 640, w: 760, h: FMT === "story" ? 980 : 800 } : { cx: 640, cy: 540, w: 800, h: 800 }],
+    desenhar(x, f, G){ const s = this.slots(G)[0], v = G.vert, st = FMT === "story"; gradiente(x, ["#12305E", "#0B1D3C"]); x.save(); x.globalAlpha = .14; x.fillStyle = "#fff"; for (let i = -4; i < 30; i++) { x.save(); x.translate(i * 110, 0); x.transform(1, 0, -.5, 1, 0, 0); x.fillRect(0, 0, 38, CH); x.restore(); } x.restore();
+      const cw = s.w + 110, base = st ? 330 : 250, chh = s.h + 110 + base, X = s.cx - cw / 2, Y = v ? s.cy - s.h / 2 - 55 : 40, H2 = v ? chh : CH - 80; x.save(); sombra(x, 50, 22, .55); const g = x.createLinearGradient(X, Y, X + cw, Y + H2); ["#FFD1E8", "#FFF3B8", "#C4F5DB", "#BFE0FF", "#E3CCFF", "#FFE0B0", "#C9F7F0", "#FFD1E8"].forEach((c, i) => g.addColorStop(i / 7, c)); x.fillStyle = g; x.beginPath(); x.roundRect(X, Y, cw, H2, 46); x.fill(); semSombra(x); x.clip(); x.globalAlpha = .3; x.fillStyle = "#fff"; for (let i = -10; i < 26; i++) { x.save(); x.translate(X + i * 90, Y); x.transform(1, 0, .6, 1, 0, 0); x.fillRect(0, 0, i % 3 ? 12 : 34, H2); x.restore(); } const r = rnd(3); for (let i = 0; i < 60; i++) brilho(x, X + r() * cw, Y + r() * H2, 6 + r() * 16); x.restore();
+      const sf = v ? s : cp(s, { cy: 460, h: 740 }); desenharFoto(x, s, f[0], 0); x.strokeStyle = "#fff"; x.lineWidth = 10; x.strokeRect(s.cx - s.w / 2, s.cy - s.h / 2, s.w, s.h);
+      adesivoSetas(x, s.cx - s.w / 2 + 40, s.cy - s.h / 2 + 40, 150, -8); x.save(); x.translate(s.cx + s.w / 2 - 60, s.cy - s.h / 2 + 60); x.rotate(.12); estrela(x, 0, 0, 118, COR.ver, 0, 12); escrever(x, "RARA", 0, 0, { tam: 44, fonte: "Mont", cor: "#fff" }); x.restore();
+      const nome = (cx, y, w) => { x.save(); sombra(x, 14, 8, .35); x.fillStyle = COR.vinho; x.beginPath(); x.moveTo(cx - w / 2 + 34, y - 62); x.lineTo(cx + w / 2, y - 62); x.lineTo(cx + w / 2 - 34, y + 62); x.lineTo(cx - w / 2, y + 62); x.fill(); x.restore(); escrever(x, primeiroNome().toUpperCase(), cx, y + 2, { tam: 86, fonte: "Mont", cor: COR.most, largura: w - 120 }); };
+      const est = [["FÉ", 99], ["LOUVOR", 97], ["GINCANA", 95], ["SONO", 12]], dados = (cx, y, w, cor, t) => est.forEach(([k, n], i) => { const px = cx + (i - 1.5) * w / 4; escrever(x, String(n), px, y, { tam: t, fonte: "Mont", cor: cor }); escrever(x, k, px, y + t * .82, { tam: t * .36, fonte: "MontB", cor }); });
+      if (v) { nome(s.cx, s.cy + s.h / 2 + 10, s.w + 60); dados(s.cx, s.cy + s.h / 2 + (st ? 160 : 132), s.w, COR.vinho, st ? 92 : 74); marca(x, CW / 2, st ? 1790 : CH - 44, { alt: st ? 66 : 44, larg: 560 }); }
+      else { escrever(x, "FIGURINHA RARA", 1490, 230, { tam: 60, fonte: "Mont", cor: "#BFD8FF", espaco: 4 }); nome(1490, 370, 680); dados(1490, 550, 700, "#fff", 100); marca(x, 1490, 830, { alt: 76, larg: 600 }); } } },
+  { id: "aviao", nome: "Janela do avião", n: 1,
+    slots: G => [G.vert ? { cx: 540, cy: FMT === "story" ? 800 : 600, w: 660, h: FMT === "story" ? 960 : 820, forma: "redondo", raio: 300 } : { cx: 960, cy: 470, w: 700, h: 760, forma: "redondo", raio: 300 }],
+    desenhar(x, f, G){ const s = this.slots(G)[0], v = G.vert, st = FMT === "story"; gradiente(x, ["#F2F0EC", "#DAD6CF", "#C8C3BB"]); const jan = (cx, foto) => { x.save(); x.translate(cx, s.cy); const R = (d, c, b) => { x.beginPath(); x.roundRect(-s.w / 2 - d, -s.h / 2 - d, s.w + d * 2, s.h + d * 2, 300 + d); if (b) { x.shadowColor = "rgba(60,50,40,.45)"; x.shadowBlur = b; x.shadowOffsetY = 14; } x.fillStyle = c; x.fill(); x.shadowColor = "transparent"; }; R(92, "#E7E3DC", 50); const g = x.createLinearGradient(0, -s.h / 2, 0, s.h / 2); g.addColorStop(0, "#BDB7AD"); g.addColorStop(1, "#F8F6F2"); R(58, g); R(20, "#8F8A82"); if (!foto) { const q = x.createLinearGradient(0, -s.h / 2, 0, s.h / 2); q.addColorStop(0, "#3F7FC4"); q.addColorStop(.6, "#F6C08A"); q.addColorStop(1, "#fff"); R(0, q); } x.restore(); };
+      const passo = s.w + 330; jan(s.cx - passo, false); jan(s.cx + passo, false); jan(s.cx, true); desenharFoto(x, s, f[0], 0);
+      x.save(); x.translate(s.cx, s.cy); x.beginPath(); x.roundRect(-s.w / 2, -s.h / 2, s.w, s.h, 300); x.clip(); const g = x.createLinearGradient(0, -s.h / 2, 0, -s.h / 2 + 150); g.addColorStop(0, "#EFEBE4"); g.addColorStop(1, "#CFC9BF"); x.fillStyle = g; sombra(x, 24, 10, .5); x.fillRect(-s.w / 2, -s.h / 2, s.w, 118); semSombra(x); x.fillStyle = "#AFA89D"; x.beginPath(); x.roundRect(-70, -s.h / 2 + 86, 140, 16, 8); x.fill(); x.globalAlpha = .13; x.fillStyle = "#fff"; x.rotate(.45); x.fillRect(-s.w * .4, -s.h, 90, s.h * 2); x.fillRect(-s.w * .22, -s.h, 26, s.h * 2); x.restore();
+      const y0 = v ? (st ? 1450 : 1140) : 905, w = v ? 900 : 1500, h = v ? (st ? 330 : 250) : 150, cx = CW / 2; x.save(); sombra(x, 24, 12, .3); x.fillStyle = "#fff"; x.beginPath(); x.roundRect(cx - w / 2, y0, w, h, 28); x.fill(); semSombra(x); x.fillStyle = COR.vinho; x.beginPath(); x.roundRect(cx - w / 2, y0, w, v ? 72 : 20, [28, 28, 0, 0]); x.fill(); x.restore();
+      if (v) { escrever(x, "CARTÃO DE EMBARQUE", cx - w / 2 + 40, y0 + 38, { tam: 32, fonte: "Mont", cor: "#fff", alinhar: "left", espaco: 3 }); marca(x, cx + w / 2 - 40, y0 + 36, { alt: 34, larg: 300, alinhar: "right" }); const l = st ? 1 : .82; [["PASSAGEIRO", primeiroNome(), 0], ["DESTINO", "Mais perto do céu", .3], ["ASSENTO", "7A", .83]].forEach(([a, b, p]) => { escrever(x, a, cx - w / 2 + 40 + p * (w - 40), y0 + 72 + 62 * l, { tam: 26, fonte: "MontB", cor: "#7A6A5C", alinhar: "left" }); escrever(x, b, cx - w / 2 + 40 + p * (w - 40), y0 + 72 + 122 * l, { tam: 54, fonte: "Mont", cor: COR.cafe, alinhar: "left", largura: p === .3 ? 430 : 240 }); }); if (st) codigoBarras(x, cx - w / 2 + 40, y0 + 254, w - 80, 46); }
+      else { escrever(x, primeiroNome(), cx - w / 2 + 50, y0 + 84, { tam: 62, fonte: "Mont", cor: COR.cafe, alinhar: "left", largura: 340 }); escrever(x, "Destino: mais perto do céu", cx + 20, y0 + 84, { tam: 52, fonte: "Mont", cor: COR.ver, largura: 620 }); marca(x, cx + w / 2 - 50, y0 + 84, { alt: 50, larg: 340, alinhar: "right", escuro: true }); } } },
+  { id: "constelacao", nome: "Constelação", n: 1,
+    slots: G => [G.vert ? { cx: 540, cy: FMT === "story" ? 760 : 580, w: 640, h: 640, forma: "circ" } : { cx: 640, cy: 540, w: 700, h: 700, forma: "circ" }],
+    desenhar(x, f, G){ const s = this.slots(G)[0], v = G.vert, st = FMT === "story", r = rnd(61); gradiente(x, ["#070B22", "#141B4A", "#33265E"]); const nb = (cx, cy, R, c) => { const g = x.createRadialGradient(cx, cy, 0, cx, cy, R); g.addColorStop(0, c); g.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = g; x.fillRect(0, 0, CW, CH); }; nb(CW * .8, CH * .2, 620, "rgba(214,90,140,.28)"); nb(CW * .15, CH * .7, 700, "rgba(70,130,230,.3)"); nb(CW * .7, CH * .85, 520, "rgba(245,160,70,.18)");
+      for (let i = 0; i < 420; i++) { x.globalAlpha = .3 + r() * .7; x.fillStyle = r() > .85 ? "#FFE3A0" : "#fff"; x.beginPath(); x.arc(r() * CW, r() * CH, r() * r() * 3.4 + .6, 0, 6.29); x.fill(); } x.globalAlpha = 1; const R = s.w / 2, n = 13, p = []; for (let i = 0; i < n; i++) { const a = i / n * 6.2832 - 1.2, q = R + 66 + (i * 37 % 5) * 24; p.push([s.cx + Math.cos(a) * q, s.cy + Math.sin(a) * q]); }
+      const fora = v ? [[110, st ? 230 : 110, 9], [970, st ? 260 : 120, 11], [90, s.cy + 420, 6], [1000, s.cy + 400, 3]] : [[110, 120, 9], [1180, 110, 11], [110, 960, 6], [1160, 970, 3]]; x.save(); x.strokeStyle = "rgba(255,227,160,.75)"; x.lineWidth = 3; x.shadowColor = "#FFD36B"; x.shadowBlur = 14; x.beginPath(); p.forEach((q, i) => i ? x.lineTo(...q) : x.moveTo(...q)); x.closePath(); fora.forEach(([a, b, i]) => { x.moveTo(a, b); x.lineTo(...p[i]); }); x.stroke(); x.restore(); [...p, ...fora].forEach((q, i) => { nb.length; x.save(); x.shadowColor = "#FFE3A0"; x.shadowBlur = 26; brilho(x, q[0], q[1], i % 3 ? 22 : 36, "#FFF6DA"); x.restore(); });
+      x.save(); x.shadowColor = "rgba(255,211,107,.8)"; x.shadowBlur = 60; x.fillStyle = "#FFE3A0"; x.beginPath(); x.arc(s.cx, s.cy, R + 10, 0, 6.29); x.fill(); x.restore(); desenharFoto(x, s, f[0], 0);
+      const cx = v ? CW / 2 : 1500, y = v ? (st ? 1360 : 1124) : 420; escrever(x, v ? "Conta o número das estrelas,\nchama-as a todas pelos seus nomes." : "Conta o número\ndas estrelas,\nchama-as a todas\npelos seus nomes.", cx, y, { tam: v ? (st ? 74 : 66) : 84, fonte: "Caveat", cor: "#fff", largura: v ? 960 : 700 }); escrever(x, "Salmos 147:4", cx, y + (v ? 124 : 240), { tam: 34, fonte: "Mont", cor: COR.most, espaco: 3 }); marca(x, cx, v ? (st ? 1680 : 1370) : 860, { alt: 60, larg: 520 }); } },
+  { id: "varal", nome: "Varal de memórias", n: 2,
+    slots: G => G.vert ? (FMT === "story" ? [{ cx: 400, cy: 640, w: 560, h: 560, rot: -5 }, { cx: 690, cy: 1250, w: 560, h: 520, rot: 4 }] : [{ cx: 320, cy: 500, w: 430, h: 470, rot: -4 }, { cx: 770, cy: 770, w: 430, h: 470, rot: 4 }]) : [{ cx: 520, cy: 500, w: 600, h: 500, rot: -3 }, { cx: 1330, cy: 540, w: 600, h: 500, rot: 3 }],
+    desenhar(x, f, G){ const sl = this.slots(G), v = G.vert, st = FMT === "story"; gradiente(x, ["#1B2347", "#5B3A66", "#D9704A", "#F4B25C"]); const g = x.createRadialGradient(CW / 2, CH * 1.02, 60, CW / 2, CH * 1.02, 800); g.addColorStop(0, "rgba(255,230,160,.7)"); g.addColorStop(1, "rgba(255,200,120,0)"); x.fillStyle = g; x.fillRect(0, 0, CW, CH); x.save(); x.fillStyle = "#2A1830"; x.beginPath(); x.moveTo(0, CH); for (let i = 0; i <= CW; i += 20) x.lineTo(i, CH - (v ? 140 : 180) - Math.sin(i / 160) * 34 - Math.sin(i / 57) * 12); x.lineTo(CW, CH); x.fill(); x.restore();
+      const corda = (y, q, luz) => { x.save(); x.strokeStyle = "#F0DDBE"; x.lineWidth = 6; x.beginPath(); x.moveTo(-20, y); x.quadraticCurveTo(CW / 2, y + q, CW + 20, y - 20); x.stroke(); if (luz) for (let i = 0; i < (v ? 9 : 15); i++) { const t = (i + .5) / (v ? 9 : 15), px = -20 + t * (CW + 40), py = (1 - t) ** 2 * y + 2 * t * (1 - t) * (y + q) + t * t * (y - 20); x.strokeStyle = "#2A1830"; x.lineWidth = 8; x.beginPath(); x.moveTo(px, py); x.lineTo(px, py + 20); x.stroke(); x.save(); x.shadowColor = "#FFD36B"; x.shadowBlur = 50; x.fillStyle = "#FFEBB0"; x.beginPath(); x.arc(px, py + 40, 19, 0, 6.29); x.fill(); x.fill(); x.restore(); } x.restore(); };
+      const topo = i => { const s = sl[i]; return s.cy - s.h / 2 - 40; }; corda(v ? (st ? 120 : 70) : 70, 110, true); if (v) { corda(topo(0) - 34, 40); corda(topo(1) - 46, 70); } else corda(topo(0) - 60, 140);
+      sl.forEach((s, i) => { polaroid(x, s, f, i, null); x.save(); x.translate(s.cx, s.cy); x.rotate(s.rot * RAD); [-1, 1].forEach(k => { x.save(); x.translate(k * s.w * .34, -s.h / 2 - 44); sombra(x, 8, 4, .4); x.fillStyle = "#D9A867"; x.beginPath(); x.roundRect(-14, -44, 28, 92, 7); x.fill(); semSombra(x); x.fillStyle = "#8C6A48"; x.fillRect(-16, -8, 32, 9); x.restore(); }); x.restore(); });
+      if (v) { escrever(x, "varal de memórias", CW / 2, st ? 1690 : 1200, { tam: st ? 96 : 88, fonte: "Caveat", cor: "#fff", sombraOn: true }); marca(x, CW / 2, st ? 1850 : 1388, { alt: 52, larg: 520 }); } else { escrever(x, "varal de memórias", 560, 990, { tam: 92, fonte: "Caveat", cor: "#fff", sombraOn: true }); marca(x, 1420, 995, { alt: 58, larg: 560 }); } } },
+  { id: "postal", nome: "Cartão-postal", n: 1,
+    slots: G => [G.vert ? { cx: 540, cy: FMT === "story" ? 690 : 500, w: 880, h: FMT === "story" ? 940 : 720 } : { cx: 600, cy: 540, w: 920, h: 800 }],
+    desenhar(x, f, G){ const s = this.slots(G)[0], v = G.vert, st = FMT === "story"; x.fillStyle = "#FBF5E8"; x.fillRect(0, 0, CW, CH); const B = 46; x.save(); x.beginPath(); x.rect(0, 0, CW, CH); x.rect(B, B, CW - 2 * B, CH - 2 * B); x.clip("evenodd"); for (let i = -CH / 60 - 4, k = 0; i < (CW + CH) / 60 + 4; i++, k++) { x.fillStyle = ["#C8402E", "#FBF5E8", "#2C4B73", "#FBF5E8"][k % 4]; x.save(); x.transform(1, 0, -.6, 1, 0, 0); x.fillRect(i * 60 + CH * .3, 0, 60, CH); x.restore(); } x.restore(); for (let k = 0; k < 1; k++) textura(x);
+      desenharFoto(x, s, f[0], 0); x.save(); x.strokeStyle = "rgba(60,35,20,.3)"; x.lineWidth = 3; x.strokeRect(s.cx - s.w / 2, s.cy - s.h / 2, s.w, s.h); x.restore();
+      const selo = (cx, cy, w, rot) => { const h = w * 1.22; x.save(); x.translate(cx, cy); x.rotate(rot * RAD); sombra(x, 12, 6, .35); x.fillStyle = "#fff"; x.fillRect(-w / 2, -h / 2, w, h); semSombra(x); x.fillStyle = "#FBF5E8"; const d = w / 9; for (let i = 0; i <= 9; i++) [-h / 2, h / 2].forEach(y => { x.beginPath(); x.arc(-w / 2 + i * d, y, d * .3, 0, 6.29); x.fill(); }); for (let i = 0; i <= 11; i++) [-w / 2, w / 2].forEach(q => { x.beginPath(); x.arc(q, -h / 2 + i * h / 11, d * .3, 0, 6.29); x.fill(); }); const g = x.createLinearGradient(0, -h / 2, 0, h / 2); g.addColorStop(0, "#3D2028"); g.addColorStop(1, "#EE7A2C"); x.fillStyle = g; x.fillRect(-w * .4, -h * .42, w * .8, h * .84); setas(x, 0, -h * .06, w * .62); escrever(x, "2027", 0, h * .3, { tam: w * .19, fonte: "Mont", cor: "#fff" }); x.restore(); };
+      const onda = (cx, cy, r) => { x.save(); x.globalAlpha = .7; x.strokeStyle = COR.cafe; x.lineWidth = 5; [r, r * .76].forEach(q => { x.beginPath(); x.arc(cx, cy, q, 0, 6.29); x.stroke(); }); escrever(x, "FEV", cx, cy - 18, { tam: r * .34, fonte: "Mont", cor: COR.cafe }); escrever(x, "2027", cx, cy + 24, { tam: r * .34, fonte: "Mont", cor: COR.cafe }); for (let i = 0; i < 5; i++) { x.beginPath(); for (let t = 0; t <= 230; t += 8) { const y = cy - r * .6 + i * r * .3 + Math.sin(t / 22) * 9; t ? x.lineTo(cx + r + t, y) : x.moveTo(cx + r, y); } x.stroke(); } x.restore(); };
+      const nomeL = primeiroNome(); if (v) { const y = s.cy + s.h / 2; escrever(x, "Queria que você\nestivesse aqui!", 100, y + (st ? 200 : 170), { tam: st ? 116 : 104, fonte: "Caveat", cor: "#2C4B73", alinhar: "left", largura: 600 }); escrever(x, "— " + nomeL, 100, y + (st ? 390 : 330), { tam: 70, fonte: "Caveat", cor: COR.ver, alinhar: "left" }); selo(870, y + (st ? 230 : 190), st ? 230 : 210, 3); onda(600, y + (st ? 370 : 330), 84); marca(x, 100, st ? 1730 : CH - 118, { alt: 62, larg: 520, escuro: true, alinhar: "left" }); if (st) { x.save(); x.strokeStyle = "rgba(60,35,20,.35)"; x.lineWidth = 3; x.beginPath(); x.moveTo(100, 1660); x.lineTo(980, 1660); x.stroke(); x.restore(); } }
+      else { escrever(x, "Queria que você\nestivesse aqui!", 1120, 520, { tam: 112, fonte: "Caveat", cor: "#2C4B73", alinhar: "left", largura: 700 }); escrever(x, "— " + nomeL, 1120, 700, { tam: 74, fonte: "Caveat", cor: COR.ver, alinhar: "left" }); selo(1720, 230, 210, 3); onda(1340, 230, 92); x.save(); x.strokeStyle = "rgba(60,35,20,.35)"; x.lineWidth = 3; x.beginPath(); x.moveTo(1120, 800); x.lineTo(1810, 800); x.stroke(); x.restore(); marca(x, 1120, 880, { alt: 66, larg: 600, escuro: true, alinhar: "left" }); } } },
+  { id: "boletim", nome: "Boletim do retiro", n: 1,
+    slots: G => [G.vert ? (FMT === "story" ? { cx: 540, cy: 660, w: 780, h: 720, rot: -2 } : { cx: 540, cy: 512, w: 680, h: 470, rot: -2 }) : { cx: 500, cy: 560, w: 720, h: 760, rot: -2 }],
+    desenhar(x, f, G){ const s = this.slots(G)[0], v = G.vert, st = FMT === "story", A = "#23406B"; x.fillStyle = "#8FB3A3"; x.fillRect(0, 0, CW, CH); textura(x); vinheta(x, .2); x.save(); sombra(x, 40, 18, .4); x.fillStyle = "#FFFDF6"; x.fillRect(50, 50, CW - 100, CH - 100); semSombra(x); x.strokeStyle = A; x.lineWidth = 6; x.strokeRect(74, 74, CW - 148, CH - 148); x.restore();
+      const hx = v ? CW / 2 : 1370; escrever(x, "BOLETIM DO RETIRO", hx, v ? (st ? 150 : 134) : 150, { tam: v ? 76 : 80, fonte: "Mont", cor: A }); escrever(x, `Aluno(a): ${primeiroNome()}     Turma: ${nomeEq()}`, hx, v ? (st ? 226 : 200) : 226, { tam: 32, fonte: "MontB", cor: "#5E3E2E", largura: v ? 880 : 760 }); moldura(x, s, "#fff", 20); desenharFoto(x, s, f[0], 0);
+      x.save(); x.translate(s.cx - s.w / 2 + 90, s.cy - s.h / 2 - 20); x.rotate(-.18); x.strokeStyle = "#8A8F98"; x.lineWidth = 9; x.lineCap = "round"; x.beginPath(); x.moveTo(-14, 70); x.lineTo(-14, -30); x.arc(4, -30, 18, Math.PI, 0); x.lineTo(22, 60); x.arc(8, 60, 14, 0, Math.PI); x.lineTo(-6, -12); x.stroke(); x.restore();
+      const m = [["Louvor", "10"], ["Amizade", "10"], ["Gincana", "9,5"], ["Comer bem", "10"], ["Arrumar a cama", "4,0"], ["Dormir cedo", "1,5"]], L = v ? 120 : 960, W = v ? 840 : 820, y0 = v ? s.cy + s.h / 2 + (st ? 90 : 64) : 300, lh = v ? (st ? 88 : 74) : 86, itens = v && !st ? [m[0], m[1], m[2], m[4], m[5]] : m; itens.forEach(([a, n], i) => { const y = y0 + i * lh; x.fillStyle = i % 2 ? "#F3EEDF" : "#E6EDF3"; x.fillRect(L, y - lh / 2, W, lh - 6); escrever(x, a, L + 30, y - 2, { tam: 42, fonte: "MontB", cor: COR.cafe, alinhar: "left" }); escrever(x, n, L + W - 90, y - 2, { tam: 66, fonte: "Caveat", cor: parseFloat(n) < 5 ? COR.ver : A }); if (parseFloat(n) < 5) { x.save(); x.strokeStyle = COR.ver; x.lineWidth = 5; x.beginPath(); x.ellipse(L + W - 90, y - 2, 62, 34, -.1, .2, 6.2); x.stroke(); x.restore(); } });
+      const yb = y0 + itens.length * lh; carimboRet(x, v ? CW - 330 : 1560, v ? yb + (st ? 60 : 30) : yb + 66, "APROVADO", "e reconectado", "#2F7D4F", -7, 400); marca(x, v ? 120 : L, v ? yb + (st ? 70 : 34) : yb + 66, { alt: 50, larg: v ? 400 : 340, escuro: true, alinhar: "left" }); } },
   { id: "favorito", nome: "Meu momento favorito", n: 1,
     slots: G => [cp(G.foto, { rot: -3, h: G.foto.h - 80, cy: G.foto.cy - 30 })],
     desenhar(x, f, G){ fundoPapel(x, "#E8D3B5", 11); const s = this.slots(G)[0];
@@ -385,13 +487,13 @@ const MOLDURAS = [
       x.fillStyle = "#F7F1DD"; x.fillRect(-nw / 2, -nh / 2, nw, nh); semSombra(x);
       x.strokeStyle = "#5E8C64"; x.lineWidth = 10; x.strokeRect(-nw / 2 + 30, -nh / 2 + 30, nw - 60, nh - 60); x.lineWidth = 3; x.strokeRect(-nw / 2 + 50, -nh / 2 + 50, nw - 100, nh - 100);
       x.globalAlpha = .22; x.lineWidth = 1.5; for (let i = 0; i < 40; i++) { x.beginPath(); x.ellipse(0, 0, 140 + i * 9, 90 + i * 6, i * 0.08, 0, 6.28); x.stroke(); } x.globalAlpha = 1;
-      x.fillStyle = "#2F5E3A"; x.font = "900 64px 'Museo Sans', Montserrat, sans-serif"; x.textAlign = "left"; x.fillText("100", -nw / 2 + 70, -nh / 2 + 140); x.textAlign = "right"; x.fillText("100", nw / 2 - 70, nh / 2 - 80);
-      x.textAlign = "center"; x.font = "800 30px 'Museo Sans', Montserrat, sans-serif"; linhaRec(x, "AGABANK ·", "2027", 0, -nh / 2 + 72, 24, true); x.restore();
+      x.fillStyle = "#2F5E3A"; x.font = "900 64px 'Marva', Montserrat, sans-serif"; x.textAlign = "left"; x.fillText("100", -nw / 2 + 70, -nh / 2 + 140); x.textAlign = "right"; x.fillText("100", nw / 2 - 70, nh / 2 - 80);
+      x.textAlign = "center"; x.font = "800 30px 'Marva', Montserrat, sans-serif"; linhaRec(x, "AGABANK ·", "2027", 0, -nh / 2 + 72, 24, true); x.restore();
       moldura(x, s, "#5E8C64", 12); desenharFoto(x, s, f[0], 0);
       const tx = G.vert ? 540 : G.tit.x + 10, ty = G.vert ? G.tit.y - 30 : G.tit.y + 300;
       escrever(x, "fiquei rico(a) de", tx - 20, ty - 70, { tam: 60, fonte: "Caveat", cor: COR.cafe, rot: -3 });
       x.save(); x.translate(tx, ty + 20); x.rotate(-3 * RAD); x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = COR.verde;
-      x.font = "900 92px 'Museo Sans', Montserrat, sans-serif"; x.fillText("AGAPIX", 40, 0); x.font = "800 100px AlfaGrega, serif"; x.fillText("α", -200, -4); x.restore();
+      x.font = "900 92px 'Marva', Montserrat, sans-serif"; x.fillText("AGAPIX", 40, 0); x.font = "800 100px AlfaGrega, serif"; x.fillText("α", -200, -4); x.restore();
       moeda(x, G.tl[0], G.tl[1], 70, -12); moeda(x, G.tl[0] + 90, G.tl[1] - 60, 44, 20); if (G.vert) { moeda(x, G.br[0], G.br[1] - 60, 80, 8); moeda(x, G.br[0] + 40, G.br[1] - 170, 46, -14); } else { moeda(x, G.br[0] + 20, G.br[1] + 40, 80, 8); moeda(x, G.br[0] - 100, G.br[1] + 80, 46, -14); } moeda(x, G.bl[0], G.bl[1], 54, 10) } },
   { id: "chorei", nome: "Chorei (de alegria)", n: 1,
     slots: G => [fotoG(G, -40, -80, -20, { rot: 3 })],
@@ -419,8 +521,8 @@ const MOLDURAS = [
       const cx0 = G.vert ? 240 : G.tit.x, cy0 = G.vert ? G.topo.y + 110 : G.topo.y + 120;
       const cal = rasgado(cx0, cy0, 320, 340, -6, 103, "b", 10); pintarForma(x, cal, "#fff");
       x.save(); x.translate(cx0, cy0); x.rotate(-6 * RAD); x.fillStyle = COR.ver; x.fillRect(-160, -170, 320, 92);
-      x.fillStyle = "#fff"; x.textAlign = "center"; x.font = "900 52px 'Museo Sans', Montserrat, sans-serif"; x.fillText("FEV", 0, -105);
-      x.fillStyle = COR.cafe; x.font = "900 145px 'Museo Sans', Montserrat, sans-serif"; x.fillText(String(diaRetiro()).padStart(2, "0"), 0, 68);
+      x.fillStyle = "#fff"; x.textAlign = "center"; x.font = "900 52px 'Marva', Montserrat, sans-serif"; x.fillText("FEV", 0, -105);
+      x.fillStyle = COR.cafe; x.font = "900 145px 'Marva', Montserrat, sans-serif"; x.fillText(String(diaRetiro()).padStart(2, "0"), 0, 68);
       x.font = "700 34px Caveat, sans-serif"; x.fillText("2027", 0, 130); x.restore();
       const s = this.slots(G)[0]; moldura(x, s, "#fff", 24); desenharFoto(x, s, f[0], 0);
       if (G.vert) escrever(x, "mais um dia\nno retiro", 730, G.topo.y + 100, { tam: 70, fonte: "Marker", cor: COR.vinho, rot: 3 });
@@ -598,7 +700,7 @@ const MOLDURAS = [
       escrever(x, "a noite toda", G.sub.x, G.sub.y + (G.vert ? 20 : 80), { tam: 56, fonte: "Caveat", cor: "#FFD6EC", brilhoCor: "#FF4FA3" });
       x.save(); x.shadowColor = "#4FD8FF"; x.shadowBlur = 30; setas(x, G.tl[0] + 10, G.tl[1], 120, "#9DEBFF", 2.2); x.restore();
       x.save(); x.shadowColor = "#FF4FA3"; x.shadowBlur = 30; coracao(x, G.tr[0], G.tr[1], 80, "rgba(0,0,0,0)", 10, "#FF9ACB"); x.restore();
-      { x.save(); x.shadowColor = "#4FD8FF"; x.shadowBlur = 18; x.fillStyle = "#9DEBFF"; x.font = "900 32px 'Museo Sans', Montserrat, sans-serif"; linhaRec(x, "", "2027", G.vert ? 540 : G.tit.x, G.ass[1], 36, false); x.restore(); } } },
+      { x.save(); x.shadowColor = "#4FD8FF"; x.shadowBlur = 18; x.fillStyle = "#9DEBFF"; x.font = "900 32px 'Marva', Montserrat, sans-serif"; linhaRec(x, "", "2027", G.vert ? 540 : G.tit.x, G.ass[1], 36, false); x.restore(); } } },
   { id: "postit", nome: "Mural de recados", n: 1,
     slots: G => [fotoG(G, -160, -260, G.vert ? -40 : -40, { rot: -3 })],
     desenhar(x, f, G){ x.fillStyle = "#B88A5A"; x.fillRect(0, 0, CW, CH); const r = rnd(181);
@@ -666,7 +768,7 @@ const MOLDURAS = [
       x.fillStyle = "#5E3E2E"; x.beginPath(); x.arc(90, hTop - 72, 44, 0, 6.28); x.fill(); setas(x, 90, hTop - 72, 64);
       escrever(x, "Galera do retiro 🙏", 158, hTop - 92, { tam: 40, fonte: "MontB", cor: "#fff", alinhar: "left" });
       escrever(x, "online · 214 participantes", 158, hTop - 46, { tam: 26, fonte: "MontB", cor: "#C8B49C", alinhar: "left" });
-      const bolha = (txt, lx, ly, eu, w) => { x.font = "700 34px 'Museo Sans', Montserrat, sans-serif"; const tw = Math.min(w || 640, x.measureText(txt).width + 56), bx = eu ? lx - tw : lx;
+      const bolha = (txt, lx, ly, eu, w) => { x.font = "700 34px 'Marva', Montserrat, sans-serif"; const tw = Math.min(w || 640, x.measureText(txt).width + 56), bx = eu ? lx - tw : lx;
         x.save(); sombra(x, 8, 3, .18); x.fillStyle = eu ? "#FFE7A3" : "#FFFDF8"; x.beginPath(); x.roundRect(bx, ly - 38, tw, 76, 24); x.fill(); semSombra(x); x.restore();
         escrever(x, txt, bx + 28, ly, { tam: 34, fonte: "MontB", cor: COR.cafe, alinhar: "left", largura: tw - 56 }); };
       const sx = s.cx - s.w / 2, sy = s.cy - s.h / 2;
@@ -858,11 +960,201 @@ const MOLDURAS = [
         escrever(x, String(dia), cx, cy, { tam: Math.min(48, ch2 * .5), fonte: ret ? "Mont" : "MontB", cor: ret ? COR.cafe : "#8C7B6B" }); }
       const c5 = { x: gx + cw2 * (5 % 7 + .5), y: gy + 200 + ch2 * (Math.floor(5 / 7) + .5) - ch2 * .1 };
       escrever(x, "← o melhor retiro!", gx + cw2 * 4.6, gy + 200 + ch2 * 4.5, { tam: 52, fonte: "Caveat", cor: COR.ver, rot: -4 }) } },
+  /* ======== 10 molduras de CONEXÃO (redes, sinal, reconectar) ======== */
+  { id: "feed", nome: "Post no feed", n: 1,
+    slots: G => G.vert ? [{ cx: 540, cy: FMT === "story" ? 860 : 700, w: 1000, h: FMT === "story" ? 1000 : 820 }] : [{ cx: 600, cy: 480, w: 920, h: 680 }],
+    desenhar(x, f, G){ const s = this.slots(G)[0], v = G.vert, st = FMT === "story", sx = s.cx - s.w / 2, sy = s.cy - s.h / 2;
+      gradiente(x, v ? ["#FBF6EE", "#F1E6D3"] : ["#FBF6EE", "#EFE2CC"], !v);
+      if (st) { x.fillStyle = "#FFFFFF"; x.fillRect(0, 0, CW, 150); escrever(x, "Reconectados", 60, 95, { tam: 52, fonte: "Caveat", cor: COR.cafe, alinhar: "left" }); cxIcone(x, "coracao", CW - 170, 95, 50, COR.cafe); cxIcone(x, "aviao", CW - 80, 95, 50, COR.cafe); }
+      const hy = sy - 80; cxAvatar(x, sx + 50, hy, 42, primeiroNome(), true);
+      escrever(x, primeiroNome().toLowerCase() + ".reconectado", sx + 112, hy - 18, { tam: 34, fonte: "MontB", cor: COR.cafe, alinhar: "left" });
+      escrever(x, "Retiro Reconectados · Litoral", sx + 112, hy + 22, { tam: 26, fonte: "MontB", cor: "#8C7B6B", alinhar: "left" });
+      escrever(x, "•••", sx + s.w - 20, hy, { tam: 40, fonte: "MontB", cor: COR.cafe, alinhar: "right" });
+      desenharFoto(x, s, f[0], 0);
+      const iy = sy + s.h + 60; cxIcone(x, "coracao", sx + 40, iy, 58, "#E63946", true); cxIcone(x, "balao", sx + 130, iy, 54, COR.cafe); cxIcone(x, "aviao", sx + 220, iy, 54, COR.cafe); cxIcone(x, "salvar", sx + s.w - 30, iy, 54, COR.cafe);
+      for (let i = 0; i < 4; i++) { x.fillStyle = i ? "#C9B79C" : "#2C7BE5"; x.beginPath(); x.arc(s.cx - 36 + i * 24, iy, 8, 0, 6.28); x.fill(); }
+      escrever(x, "Curtido por a galera do retiro e outras 213 pessoas", sx, iy + 70, { tam: 32, fonte: "MontB", cor: COR.cafe, alinhar: "left", largura: s.w });
+      escrever(x, `${primeiroNome().toLowerCase()}.reconectado  sinal fraco, conexão fortíssima ✨`, sx, iy + 124, { tam: 32, fonte: "MontB", cor: "#4A3024", alinhar: "left", largura: s.w });
+      escrever(x, "#Reconectados2027  #semfiltro  #ágape", sx, iy + 176, { tam: 30, fonte: "MontB", cor: "#2C7BE5", alinhar: "left", largura: s.w });
+      if (!v) { const R = 1500; marca(x, R, 300, { alt: 60, larg: 560, escuro: true }); escrever(x, "1 publicação nova", R, 420, { tam: 46, fonte: "Mont", cor: COR.cafe });
+        escrever(x, "a mais curtida\ndo retiro", R, 560, { tam: 70, fonte: "Caveat", cor: COR.ver, rot: -4 }); cxIcone(x, "coracao", R, 800, 160, "#E63946", true); escrever(x, "214", R, 800, { tam: 50, fonte: "Mont", cor: "#fff" }); } } },
+
+  { id: "enquete", nome: "Story com enquete", n: 1,
+    slots: G => G.vert ? [{ cx: 540, cy: CH / 2, w: CW, h: CH }] : [{ cx: 960, cy: 540, w: 1920, h: 1080 }],
+    desenhar(x, f, G){ const v = G.vert, s = this.slots(G)[0]; desenharFoto(x, cp(s, { tom: false }), f[0], 0);
+      const gr = x.createLinearGradient(0, 0, 0, CH); gr.addColorStop(0, "rgba(0,0,0,.45)"); gr.addColorStop(.22, "rgba(0,0,0,0)"); gr.addColorStop(.7, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(0,0,0,.4)"); x.fillStyle = gr; x.fillRect(0, 0, CW, CH);
+      const top = FMT === "story" ? 70 : 40, n = 5, gap = 10, bw = (CW - 80 - gap * (n - 1)) / n;
+      for (let i = 0; i < n; i++) { x.fillStyle = i < 3 ? "#fff" : "rgba(255,255,255,.4)"; x.beginPath(); x.roundRect(40 + i * (bw + gap), top, i === 3 ? bw * .55 : bw, 8, 4); x.fill(); if (i === 3) { x.fillStyle = "rgba(255,255,255,.4)"; x.beginPath(); x.roundRect(40 + i * (bw + gap) + bw * .55, top, bw * .45, 8, 4); x.fill(); } }
+      cxAvatar(x, 90, top + 80, 40, primeiroNome(), true); escrever(x, primeiroNome().toLowerCase() + "  ·  agora", 148, top + 80, { tam: 32, fonte: "MontB", cor: "#fff", alinhar: "left" });
+      const px = v ? CW / 2 : CW * .72, py = v ? CH * .62 : CH * .52, pw = v ? 760 : 640;
+      x.save(); sombra(x, 30, 12, .35); x.fillStyle = "#fff"; x.beginPath(); x.roundRect(px - pw / 2, py - 190, pw, 380, 40); x.fill(); semSombra(x); x.restore();
+      x.save(); x.translate(px, py - 190); x.rotate(-3 * RAD); x.fillStyle = COR.most; x.beginPath(); x.roundRect(-pw * .42, -50, pw * .84, 100, 22); x.fill(); x.restore();
+      escrever(x, "Valeu a pena se desconectar?", px, py - 192, { tam: 40, fonte: "Mont", cor: COR.cafe, rot: -3, largura: pw * .78 });
+      const op = (txt, pct, y, on) => { x.save(); x.fillStyle = "#EFE7DA"; x.beginPath(); x.roundRect(px - pw / 2 + 40, y - 46, pw - 80, 92, 46); x.fill();
+        const gg = x.createLinearGradient(px - pw / 2, 0, px + pw / 2, 0); gg.addColorStop(0, "#F5C23F"); gg.addColorStop(1, "#EE7A2C"); x.fillStyle = on ? gg : "#DCCFBC";
+        x.beginPath(); x.roundRect(px - pw / 2 + 40, y - 46, (pw - 80) * pct / 100, 92, 46); x.fill(); x.restore();
+        escrever(x, txt, px - pw / 2 + 80, y, { tam: 40, fonte: "MontB", cor: COR.cafe, alinhar: "left" }); escrever(x, pct + "%", px + pw / 2 - 80, y, { tam: 40, fonte: "Mont", cor: COR.cafe, alinhar: "right" }); };
+      op("MUITO! 🙌", 97, py - 30, true); op("talvez", 3, py + 90, false);
+      x.save(); sombra(x, 16, 6, .3); x.fillStyle = "rgba(255,255,255,.95)"; x.beginPath(); x.roundRect(v ? 60 : 80, v ? CH * .3 : 230, 330, 110, 28); x.fill(); x.restore();
+      cxIcone(x, "wifi", (v ? 60 : 80) + 60, (v ? CH * .3 : 230) + 56, 56, COR.cafe); escrever(x, "sem Wi-Fi\ndesde sexta", (v ? 60 : 80) + 220, (v ? CH * .3 : 230) + 56, { tam: 30, fonte: "MontB", cor: COR.cafe });
+      marca(x, v ? CW / 2 : CW * .72, v ? CH - (FMT === "story" ? 150 : 90) : CH - 110, { alt: 52, larg: 600, brilho: "rgba(0,0,0,.6)" }); } },
+
+  { id: "wifi", nome: "Conectado à rede certa", n: 1,
+    slots: G => G.vert ? [{ cx: 540, cy: FMT === "story" ? 1240 : 1010, w: 820, h: FMT === "story" ? 640 : 520, forma: "redondo", raio: 36 }] : [{ cx: 1380, cy: 560, w: 860, h: 700, forma: "redondo", raio: 36 }],
+    desenhar(x, f, G){ const s = this.slots(G)[0], v = G.vert, st = FMT === "story";
+      gradiente(x, ["#F4F1EC", "#E8E2D8"]);
+      const L = v ? 70 : 90, W = v ? CW - 140 : 860; let y = v ? (st ? 190 : 90) : 120;
+      escrever(x, "‹  Ajustes", L, y, { tam: 34, fonte: "MontB", cor: "#2C7BE5", alinhar: "left" }); y += 90;
+      escrever(x, "Wi-Fi", L, y, { tam: 78, fonte: "Mont", cor: COR.cafe, alinhar: "left" }); y += 80;
+      const linha = (a, b, cor, chk, h = 100) => { x.save(); x.fillStyle = "#fff"; x.beginPath(); x.roundRect(L, y, W, h, 26); x.fill(); x.restore();
+        escrever(x, a, L + 40, y + h / 2, { tam: 38, fonte: "MontB", cor: cor || COR.cafe, alinhar: "left", largura: W - 260 });
+        if (b) escrever(x, b, L + W - 40, y + h / 2, { tam: 32, fonte: "MontB", cor: "#8C7B6B", alinhar: "right" }); if (chk) escrever(x, "✓", L + 46, y + h / 2, { tam: 44, fonte: "MontB", cor: "#2C7BE5" }); y += h + 18; };
+      x.save(); x.fillStyle = "#fff"; x.beginPath(); x.roundRect(L, y, W, 120, 26); x.fill(); x.restore();
+      escrever(x, "✓", L + 46, y + 60, { tam: 46, fonte: "MontB", cor: "#2C7BE5" }); escrever(x, "Reconectados_2027", L + 100, y + 44, { tam: 40, fonte: "MontB", cor: COR.cafe, alinhar: "left" });
+      escrever(x, "Conectado · sinal máximo", L + 100, y + 88, { tam: 28, fonte: "MontB", cor: "#3F7A55", alinhar: "left" }); cxIcone(x, "wifi", L + W - 70, y + 60, 60, COR.cafe); y += 150;
+      escrever(x, "OUTRAS REDES", L + 20, y, { tam: 26, fonte: "MontB", cor: "#8C7B6B", alinhar: "left" }); y += 30;
+      linha("   Ansiedade_5G", "esquecida", "#B5A48F"); linha("   Rede_da_Comparação", "bloqueada", "#B5A48F");
+      if (!v) linha("   Notificações_Infinitas", "desligada", "#B5A48F");
+      moldura(x, s, "#fff", 18); desenharFoto(x, s, f[0], 0);
+      const by = v ? s.cy + s.h / 2 + (st ? 120 : 80) : 980;
+      if (v) { escrever(x, "senha: ágape", CW / 2, by, { tam: 60, fonte: "Caveat", cor: COR.ver, rot: -3 }); }
+      else { escrever(x, "senha: ágape", 520, 930, { tam: 66, fonte: "Caveat", cor: COR.ver, rot: -3 }); marca(x, 1380, 1000, { alt: 46, larg: 600, escuro: true }); } } },
+
+  { id: "bateria", nome: "Bateria recarregada", n: 1,
+    slots: G => G.vert ? [{ cx: 520, cy: FMT === "story" ? 900 : 720, w: 760, h: FMT === "story" ? 980 : 760, forma: "redondo", raio: 50 }] : [{ cx: 860, cy: 540, w: 1240, h: 640, forma: "redondo", raio: 50 }],
+    desenhar(x, f, G){ const s = this.slots(G)[0], v = G.vert, st = FMT === "story", sx = s.cx - s.w / 2, sy = s.cy - s.h / 2;
+      gradiente(x, ["#102A1E", "#0B1F16"]); const r = rnd(12); x.save(); for (let i = 0; i < 40; i++) { x.globalAlpha = .08 + r() * .1; cxIcone(x, "raio", r() * CW, r() * CH, 30 + r() * 50, "#7CF29C"); } x.restore();
+      const pad = 26; x.save(); x.shadowColor = "rgba(124,242,156,.7)"; x.shadowBlur = 50; x.strokeStyle = "#7CF29C"; x.lineWidth = 20; x.beginPath(); x.roundRect(sx - pad, sy - pad, s.w + pad * 2, s.h + pad * 2, 70); x.stroke(); x.restore();
+      x.fillStyle = "#7CF29C"; if (v) { x.beginPath(); x.roundRect(s.cx - 120, sy - pad - 70, 240, 60, 18); x.fill(); } else { x.beginPath(); x.roundRect(sx + s.w + pad + 10, s.cy - 110, 60, 220, 18); x.fill(); }
+      desenharFoto(x, s, f[0], 0);
+      x.save(); x.beginPath(); x.roundRect(sx, sy, s.w, s.h, 50); x.clip(); x.fillStyle = "rgba(124,242,156,.18)"; for (let i = 0; i < 5; i++) { v ? x.fillRect(sx, sy + s.h - (i + 1) * s.h / 5 + 6, s.w, 4) : x.fillRect(sx + (i + 1) * s.w / 5 - 6, sy, 4, s.h); } x.restore();
+      const ty = v ? sy + s.h + pad + (st ? 150 : 110) : 0;
+      if (v) { escrever(x, "100%", CW / 2, ty, { tam: 120, fonte: "Mont", cor: "#7CF29C", brilhoCor: "rgba(124,242,156,.8)" });
+        escrever(x, "BATERIA ESPIRITUAL RECARREGADA", CW / 2, ty + 100, { tam: 38, fonte: "Mont", cor: "#fff", largura: 960 });
+        if (st) marca(x, CW / 2, ty + 200, { alt: 50, larg: 600 }); }
+      else { escrever(x, "100%", 1700, 380, { tam: 150, fonte: "Mont", cor: "#7CF29C", brilhoCor: "rgba(124,242,156,.8)" }); escrever(x, "BATERIA\nESPIRITUAL\nRECARREGADA", 1700, 600, { tam: 50, fonte: "Mont", cor: "#fff" }); marca(x, 1700, 820, { alt: 40, larg: 360 }); }
+ } },
+
+  { id: "perfil", nome: "Meu perfil reconectado", n: 1,
+    slots: G => G.vert ? [{ cx: 220, cy: FMT === "story" ? 420 : 300, w: 300, h: 300, forma: "circ" }] : [{ cx: 250, cy: 250, w: 280, h: 280, forma: "circ" }],
+    desenhar(x, f, G){ const s = this.slots(G)[0], v = G.vert, st = FMT === "story";
+      x.fillStyle = "#FFFDF8"; x.fillRect(0, 0, CW, CH);
+      if (st) { escrever(x, "‹", 60, 110, { tam: 70, fonte: "MontB", cor: COR.cafe, alinhar: "left" }); escrever(x, primeiroNome().toLowerCase() + ".reconectado", CW / 2, 110, { tam: 40, fonte: "MontB", cor: COR.cafe }); }
+      const ring = x.createLinearGradient(s.cx - s.w / 2, s.cy + s.h / 2, s.cx + s.w / 2, s.cy - s.h / 2); ring.addColorStop(0, "#F5C23F"); ring.addColorStop(.5, "#EE7A2C"); ring.addColorStop(1, "#C8402E");
+      x.fillStyle = ring; x.beginPath(); x.arc(s.cx, s.cy, s.w / 2 + 22, 0, 6.28); x.fill(); x.fillStyle = "#fff"; x.beginPath(); x.arc(s.cx, s.cy, s.w / 2 + 10, 0, 6.28); x.fill();
+      desenharFoto(x, s, f[0], 0);
+      const nx = v ? 440 : 600, ny = s.cy - 40, nums = [["7", "posts"], ["214", "seguidores"], ["∞", "conexões"]];
+      nums.forEach(([a, b], i) => { const cx = nx + 80 + i * (v ? 200 : 260); escrever(x, a, cx, ny, { tam: 60, fonte: "Mont", cor: COR.cafe }); escrever(x, b, cx, ny + 56, { tam: 28, fonte: "MontB", cor: "#8C7B6B" }); });
+      let y = s.cy + s.h / 2 + 80; const L = v ? 70 : 110, W = v ? CW - 140 : 800;
+      escrever(x, primeiroNome(), L, y, { tam: 48, fonte: "MontB", cor: COR.cafe, alinhar: "left" }); y += 62;
+      ["📍 Retiro Reconectados 2027", "🙏 reconectado com Deus, a família e os amigos", "📵 sem sinal, com propósito", `🤝 ${nomeEq()}`].forEach(l => { escrever(x, l, L, y, { tam: 34, fonte: "MontB", cor: "#4A3024", alinhar: "left", largura: W }); y += 52; });
+      y += 30; if (!v) y = Math.min(y, 880); const bw = (W - 20) / 2; x.fillStyle = "#EFE7DA"; x.beginPath(); x.roundRect(L, y, bw, 84, 20); x.fill(); escrever(x, "Seguindo ✓", L + bw / 2, y + 42, { tam: 34, fonte: "MontB", cor: COR.cafe });
+      x.fillStyle = COR.most; x.beginPath(); x.roundRect(L + bw + 20, y, bw, 84, 20); x.fill(); escrever(x, "Mensagem", L + bw * 1.5 + 20, y + 42, { tam: 34, fonte: "MontB", cor: COR.cafe }); y += 150;
+      const dest = [["Louvor", "🎶"], ["Gincana", "🏆"], ["Praia", "🌊"], ["Fogueira", "🔥"], ["Amigos", "🤝"]], nd = v ? 4 : 5, gap = v ? W / nd : 820 / 5, L2 = v ? L : 1000;
+      if (!v) { y = 560; escrever(x, "Destaques", L2, 470, { tam: 40, fonte: "MontB", cor: COR.cafe, alinhar: "left" }); }
+      for (let i = 0; i < nd; i++) { const cx = L2 + gap * (i + .5); x.strokeStyle = "#D8C9B2"; x.lineWidth = 4; x.beginPath(); x.arc(cx, y + 60, 66, 0, 6.28); x.stroke();
+        x.fillStyle = ["#FFE7A3", "#FFD3B8", "#BFE9E2", "#F7C2BB", "#C9D8F5"][i]; x.beginPath(); x.arc(cx, y + 60, 56, 0, 6.28); x.fill(); escrever(x, dest[i][1], cx, y + 62, { tam: 50, fonte: "MontB", cor: COR.cafe }); escrever(x, dest[i][0], cx, y + 160, { tam: 28, fonte: "MontB", cor: COR.cafe }); }
+      if (!v) marca(x, 1410, 900, { alt: 56, larg: 640, escuro: true });
+      y += 240; if (v && y < CH - 120) { x.fillStyle = "#EFE7DA"; x.fillRect(0, y, CW, 2); marca(x, CW / 2, Math.min(CH - 100, y + 120), { alt: 56, larg: 640, escuro: true }); } } },
+
+  { id: "notificacoes", nome: "Tela de bloqueio", n: 1,
+    slots: G => G.vert ? [{ cx: 540, cy: CH / 2, w: CW, h: CH }] : [{ cx: 960, cy: 540, w: 1920, h: 1080 }],
+    desenhar(x, f, G){ const v = G.vert, st = FMT === "story", s = this.slots(G)[0]; desenharFoto(x, cp(s, { tom: false, filtro: "brightness(.85)" }), f[0], 0);
+      const gr = x.createLinearGradient(0, 0, 0, CH); gr.addColorStop(0, "rgba(0,0,0,.35)"); gr.addColorStop(.45, "rgba(0,0,0,.05)"); gr.addColorStop(1, "rgba(0,0,0,.45)"); x.fillStyle = gr; x.fillRect(0, 0, CW, CH);
+      const cxh = v ? CW / 2 : 520, top = v ? (st ? 230 : 140) : 170;
+      escrever(x, "🔒", cxh, top - 70, { tam: 40, fonte: "MontB", cor: "#fff" });
+      escrever(x, "sexta-feira, 9 de fevereiro", cxh, top, { tam: 38, fonte: "MontB", cor: "#fff" });
+      escrever(x, "21:47", cxh, top + 175, { tam: 210, fonte: "Mont", cor: "#fff", sombraOn: true });
+      const cards = [["AgaBank", "agora", "Você recebeu α$ 50 da sua equipe 💛"], [nomeEq(), "2 min", "bora pra fogueira!! 🔥"], ["Versículo do dia", "7 min", "“Eis que estou convosco todos os dias.” Mt 28:20"], ["Bateria", "15 min", "Bateria espiritual em 100% ⚡"]];
+      const cw = v ? CW - 100 : 760, cx0 = v ? 50 : CW - 860; let y = v ? (st ? CH - 860 : CH - 760) : 140;
+      cards.forEach(([a, t, b], i) => { x.save(); x.fillStyle = "rgba(255,251,242,.86)"; sombra(x, 20, 8, .25); x.beginPath(); x.roundRect(cx0, y, cw, 160, 34); x.fill(); semSombra(x); x.restore();
+        x.fillStyle = i === 0 ? COR.cafe : ["", "#2A9D8F", COR.vinho, "#3F7A55"][i]; x.beginPath(); x.roundRect(cx0 + 28, y + 30, 64, 64, 16); x.fill();
+        if (i === 0) setas(x, cx0 + 60, y + 62, 44); else escrever(x, ["", "👥", "📖", "⚡"][i], cx0 + 60, y + 64, { tam: 36, fonte: "MontB", cor: "#fff" });
+        escrever(x, a.toUpperCase(), cx0 + 114, y + 50, { tam: 26, fonte: "MontB", cor: "#6B5A4A", alinhar: "left" }); escrever(x, t, cx0 + cw - 30, y + 50, { tam: 26, fonte: "MontB", cor: "#8C7B6B", alinhar: "right" });
+        escrever(x, b, cx0 + 114, y + 108, { tam: 33, fonte: "MontB", cor: COR.cafe, alinhar: "left", largura: cw - 150 }); y += 182; });
+      if (v) { x.fillStyle = "rgba(255,255,255,.85)"; x.beginPath(); x.roundRect(CW / 2 - 140, CH - (st ? 60 : 36), 280, 10, 5); x.fill(); }
+      else marca(x, 520, 900, { alt: 56, larg: 640, brilho: "rgba(0,0,0,.6)" }); } },
+
+  { id: "plugue", nome: "Conexão estabelecida", n: 1,
+    slots: G => G.vert ? [{ cx: 540, cy: FMT === "story" ? 900 : 700, w: 700, h: FMT === "story" ? 860 : 640, forma: "redondo", raio: 40 }] : [{ cx: 960, cy: 520, w: 820, h: 620, forma: "redondo", raio: 40 }],
+    desenhar(x, f, G){ const s = this.slots(G)[0], v = G.vert, st = FMT === "story", sx = s.cx - s.w / 2, sy = s.cy - s.h / 2;
+      gradiente(x, ["#2B1A12", "#3E271B"]); textura(x, .8);
+      const cabo = (pts, cor) => { x.save(); x.lineCap = "round"; x.strokeStyle = "rgba(0,0,0,.35)"; x.lineWidth = 34; x.beginPath(); x.moveTo(pts[0], pts[1] + 10); x.bezierCurveTo(pts[2], pts[3] + 10, pts[4], pts[5] + 10, pts[6], pts[7] + 10); x.stroke();
+        x.strokeStyle = cor; x.lineWidth = 28; x.beginPath(); x.moveTo(pts[0], pts[1]); x.bezierCurveTo(pts[2], pts[3], pts[4], pts[5], pts[6], pts[7]); x.stroke();
+        x.strokeStyle = "rgba(255,255,255,.25)"; x.lineWidth = 6; x.stroke(); x.restore(); };
+      const plug = (px, py, ang, cor, macho) => { x.save(); x.translate(px, py); x.rotate(ang); sombra(x, 12, 6, .4); x.fillStyle = cor; x.beginPath(); x.roundRect(-70, -50, 140, 100, 22); x.fill(); semSombra(x);
+        x.fillStyle = "rgba(255,255,255,.2)"; x.fillRect(-60, -40, 120, 14); if (macho) { x.fillStyle = "#D9D9D9"; x.fillRect(70, -30, 46, 18); x.fillRect(70, 12, 46, 18); } x.restore(); };
+      if (v) { const yA = sy - 120, yB = sy + s.h + 120;
+        cabo([-40, yA - 90, 180, yA - 110, 220, yA, CW / 2 - 140, yA], COR.most); cabo([CW + 40, yB + 90, CW - 180, yB + 110, CW - 220, yB, CW / 2 + 140, yB], "#2A9D8F");
+        plug(CW / 2 - 140, yA, 0, COR.most, true); plug(CW / 2 + 140, yB, Math.PI, "#2A9D8F", true); }
+      else { cabo([-40, 200, 200, 220, 280, 520, sx - 130, s.cy], COR.most); cabo([CW + 40, 880, CW - 200, 860, CW - 280, 520, sx + s.w + 130, s.cy], "#2A9D8F");
+        plug(sx - 130, s.cy, 0, COR.most, true); plug(sx + s.w + 130, s.cy, Math.PI, "#2A9D8F", true); }
+      x.save(); x.shadowColor = "rgba(245,194,63,.9)"; x.shadowBlur = 60; x.fillStyle = "#FFF6E6"; x.beginPath(); x.roundRect(sx - 18, sy - 18, s.w + 36, s.h + 36, 52); x.fill(); x.restore();
+      desenharFoto(x, s, f[0], 0);
+      for (const [bx, by] of [[sx - 10, sy - 10], [sx + s.w + 10, sy + s.h + 10]]) for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28; x.strokeStyle = COR.most; x.lineWidth = 6; x.lineCap = "round"; x.beginPath(); x.moveTo(bx + Math.cos(a) * 30, by + Math.sin(a) * 30); x.lineTo(bx + Math.cos(a) * 58, by + Math.sin(a) * 58); x.stroke(); }
+      if (v) { const ty = st ? 1660 : CH - 130; escrever(x, "CONEXÃO ESTABELECIDA", CW / 2, ty, { tam: 64, fonte: "Mont", cor: COR.most, largura: 960 }); escrever(x, "e dessa vez, sem cabo nenhum", CW / 2, ty + 80, { tam: 48, fonte: "Caveat", cor: "#E9DCCF" });
+        if (st) marca(x, CW / 2, 200, { alt: 56, larg: 620 }); }
+      else { escrever(x, "CONEXÃO ESTABELECIDA", 960, 940, { tam: 70, fonte: "Mont", cor: COR.most }); marca(x, 960, 110, { alt: 50, larg: 600 }); } } },
+
+  { id: "rede", nome: "Minha rede restaurada", n: 1,
+    slots: G => G.vert ? [{ cx: 540, cy: FMT === "story" ? 920 : 700, w: 380, h: 380, forma: "circ" }] : [{ cx: 760, cy: 540, w: 400, h: 400, forma: "circ" }],
+    desenhar(x, f, G){ const s = this.slots(G)[0], v = G.vert, st = FMT === "story";
+      gradiente(x, ["#0E1B2E", "#172C45"]); const r = rnd(33), nos = [];
+      for (let i = 0; i < 70; i++) nos.push([r() * CW, r() * CH, 3 + r() * 5]);
+      x.save(); x.strokeStyle = "rgba(127,212,255,.12)"; x.lineWidth = 2; nos.forEach((a, i) => nos.slice(i + 1).forEach(b => { if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 190) { x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); } }));
+      x.fillStyle = "rgba(127,212,255,.45)"; nos.forEach(n => { x.beginPath(); x.arc(n[0], n[1], n[2], 0, 6.28); x.fill(); }); x.restore();
+      const R = v ? 330 : 360, laços = [["DEUS", "🙏", "#F5C23F"], ["FAMÍLIA", "🏠", "#EE7A2C"], ["AMIGOS", "🤝", "#2A9D8F"], ["PROPÓSITO", "🎯", "#7FD4FF"]];
+      laços.forEach(([n, ic, cor], i) => { const a = -Math.PI / 2 + i * Math.PI / 2 + Math.PI / 4, px = s.cx + Math.cos(a) * R * 1.25, py = s.cy + Math.sin(a) * R * (v ? 1.35 : 1.05);
+        x.save(); x.shadowColor = cor; x.shadowBlur = 24; x.strokeStyle = cor; x.lineWidth = 8; x.setLineDash([2, 16]); x.lineCap = "round"; x.beginPath(); x.moveTo(s.cx, s.cy); x.lineTo(px, py); x.stroke(); x.restore();
+        x.save(); x.shadowColor = cor; x.shadowBlur = 40; x.fillStyle = cor; x.beginPath(); x.arc(px, py, 78, 0, 6.28); x.fill(); x.restore();
+        x.fillStyle = "#0E1B2E"; x.beginPath(); x.arc(px, py, 64, 0, 6.28); x.fill(); escrever(x, ic, px, py + 2, { tam: 58, fonte: "MontB", cor: "#fff" }); escrever(x, n, px, py + 118, { tam: 36, fonte: "Mont", cor: cor, espaco: 3 }); });
+      x.save(); x.shadowColor = "#fff"; x.shadowBlur = 50; x.fillStyle = "#fff"; x.beginPath(); x.arc(s.cx, s.cy, s.w / 2 + 16, 0, 6.28); x.fill(); x.restore();
+      desenharFoto(x, s, f[0], 0); escrever(x, primeiroNome().toUpperCase(), s.cx, s.cy + s.h / 2 + 60, { tam: 40, fonte: "Mont", cor: "#fff", espaco: 4 });
+      if (v) { escrever(x, "minha rede foi restaurada", CW / 2, st ? 220 : 90, { tam: 66, fonte: "Caveat", cor: "#fff" }); marca(x, CW / 2, CH - (st ? 170 : 90), { alt: 54, larg: 640 }); }
+      else { escrever(x, "minha rede\nfoi restaurada", 1560, 420, { tam: 92, fonte: "Caveat", cor: "#fff" }); escrever(x, "4 de 4 conexões ativas", 1560, 610, { tam: 40, fonte: "Mont", cor: "#7FD4FF" }); marca(x, 1560, 760, { alt: 48, larg: 520 }); } } },
+
+  { id: "chamada", nome: "Chamada em grupo", n: 1,
+    slots: G => G.vert ? [{ cx: 540, cy: FMT === "story" ? 760 : 560, w: 1000, h: FMT === "story" ? 1000 : 760, forma: "redondo", raio: 30 }] : [{ cx: 700, cy: 500, w: 1260, h: 820, forma: "redondo", raio: 30 }],
+    desenhar(x, f, G){ const s = this.slots(G)[0], v = G.vert, st = FMT === "story", sx = s.cx - s.w / 2, sy = s.cy - s.h / 2;
+      x.fillStyle = "#1A1614"; x.fillRect(0, 0, CW, CH);
+      const tt = v ? sy - 50 : 50; escrever(x, "Reconectados · chamada em grupo", v ? 50 : 70, tt, { tam: 32, fonte: "MontB", cor: "#fff", alinhar: "left" }); escrever(x, "● 214 na chamada", v ? CW - 50 : 1330, tt, { tam: 30, fonte: "MontB", cor: "#4ADE80", alinhar: "right" });
+      desenharFoto(x, s, f[0], 0); x.save(); x.strokeStyle = "#4ADE80"; x.lineWidth = 8; x.beginPath(); x.roundRect(sx, sy, s.w, s.h, 30); x.stroke(); x.restore();
+      x.fillStyle = "rgba(0,0,0,.55)"; x.beginPath(); x.roundRect(sx + 24, sy + s.h - 80, 300, 56, 16); x.fill(); escrever(x, "🎙 " + primeiroNome() + " (você)", sx + 44, sy + s.h - 52, { tam: 30, fonte: "MontB", cor: "#fff", alinhar: "left" });
+      const gente = [["Equipe", "#EE7A2C"], ["Mãe", "#2A9D8F"], ["Pai", "#457B9D"], ["Pastor", "#9B5DE5"], ["Amigo", "#E63946"], ["+209", "#5B4636"]];
+      const tw = v ? (CW - 100 - 40) / 3 : 480, th = v ? (st ? 360 : 280) : 245;
+      gente.slice(0, 3).forEach(([n, c], i) => { const tx = v ? 50 + (i % 3) * (tw + 20) : 1380, ty = v ? sy + s.h + 30 + Math.floor(i / 3) * (th + 20) : 120 + i * 0 + (i < 3 ? i * (th + 20) : 0);
+        x.fillStyle = "#2A2420"; x.beginPath(); x.roundRect(tx, ty, tw, th, 24); x.fill();
+        x.fillStyle = c; x.beginPath(); x.arc(tx + tw / 2, ty + th / 2 - 16, Math.min(tw, th) * .24, 0, 6.28); x.fill(); escrever(x, n === "+209" ? n : n[0], tx + tw / 2, ty + th / 2 - 14, { tam: Math.min(tw, th) * .22, fonte: "Mont", cor: "#fff" });
+        escrever(x, n, tx + tw / 2, ty + th - 30, { tam: 28, fonte: "MontB", cor: "#ddd" }); });
+      const by = v ? CH - (st ? 160 : 90) : 1000, bx = v ? CW / 2 : 700, bts = [["🎙", "#3A3330"], ["📷", "#3A3330"], ["🤗", COR.most], ["❤️", "#E63946"]];
+      bts.forEach(([ic, c], i) => { const px = bx + (i - 1.5) * 140; x.fillStyle = c; x.beginPath(); x.arc(px, by, 52, 0, 6.28); x.fill(); escrever(x, ic, px, by + 2, { tam: 46, fonte: "MontB", cor: "#fff" }); });
+      if (!v) { escrever(x, "ninguém quis\ndesligar", 1620, 900, { tam: 60, fonte: "Caveat", cor: COR.most }); }
+      else if (st) escrever(x, "ninguém quis desligar", CW / 2, 120, { tam: 58, fonte: "Caveat", cor: COR.most }); } },
+
+  { id: "atualizacao", nome: "Atualização instalada", n: 1,
+    slots: G => G.vert ? (FMT === "story" ? [{ cx: 540, cy: 640, w: 520, h: 520, forma: "redondo", raio: 110 }] : [{ cx: 540, cy: 320, w: 400, h: 400, forma: "redondo", raio: 90 }]) : [{ cx: 480, cy: 520, w: 600, h: 600, forma: "redondo", raio: 130 }],
+    desenhar(x, f, G){ const s = this.slots(G)[0], v = G.vert, st = FMT === "story";
+      gradiente(x, ["#F7F4EF", "#ECE6DC"]);
+      const gg = x.createLinearGradient(s.cx - s.w / 2, s.cy - s.h / 2, s.cx + s.w / 2, s.cy + s.h / 2); gg.addColorStop(0, "#F5C23F"); gg.addColorStop(1, "#EE7A2C");
+      x.save(); sombra(x, 40, 18, .3); x.fillStyle = gg; x.beginPath(); x.roundRect(s.cx - s.w / 2 - 16, s.cy - s.h / 2 - 16, s.w + 32, s.h + 32, (s.raio || 100) + 16); x.fill(); x.restore();
+      desenharFoto(x, s, f[0], 0);
+      const L = v ? 80 : 900, W = v ? CW - 160 : 900; let y = v ? s.cy + s.h / 2 + 110 : 180;
+      escrever(x, "ATUALIZAÇÃO INSTALADA", v ? CW / 2 : L, y, { tam: 34, fonte: "Mont", cor: "#3F7A55", alinhar: v ? "center" : "left", espaco: 4 }); y += 80;
+      escrever(x, primeiroNome() + " 2.027", v ? CW / 2 : L, y, { tam: 96, fonte: "Mont", cor: COR.cafe, alinhar: v ? "center" : "left", largura: W }); y += 70;
+      escrever(x, "Reconectados · 5 dias · 100% instalado", v ? CW / 2 : L, y, { tam: 30, fonte: "MontB", cor: "#8C7B6B", alinhar: v ? "center" : "left" }); y += 50;
+      x.fillStyle = "#DCD3C5"; x.beginPath(); x.roundRect(L, y, W, 16, 8); x.fill(); x.fillStyle = "#3F7A55"; x.beginPath(); x.roundRect(L, y, W, 16, 8); x.fill(); y += 80;
+      x.save(); x.fillStyle = "#fff"; x.beginPath(); x.roundRect(L, y - 20, W, st ? 640 : v ? 460 : 560, 30); x.fill(); x.restore(); y += 40;
+      escrever(x, "O que há de novo:", L + 40, y, { tam: 40, fonte: "MontB", cor: COR.cafe, alinhar: "left" }); y += 70;
+      const itens = [["+", "Conexão com Deus reestabelecida", "#3F7A55"], ["+", "Amizades novas (e para sempre)", "#3F7A55"], ["+", "Mais paciência em casa", "#3F7A55"], ["−", "Removido: tempo infinito no celular", COR.ver], ["−", "Corrigido: ansiedade em segundo plano", COR.ver]];
+      itens.slice(0, v && !st ? 4 : 5).forEach(([s1, t, c]) => { escrever(x, s1, L + 60, y, { tam: 46, fonte: "Mont", cor: c }); escrever(x, t, L + 100, y, { tam: 34, fonte: "MontB", cor: "#4A3024", alinhar: "left", largura: W - 140 }); y += 76; });
+      if (st) marca(x, CW / 2, CH - 110, { alt: 52, larg: 600, escuro: true }); if (!v) marca(x, L + W / 2, 1000, { alt: 44, larg: 560, escuro: true }); } },
 ];
 
 /* ---------------- editor ---------------- */
 let atual = 0, fotos = [], slotSel = 0, formato = "post";
-async function fontesProntas(){ try { await setasProntas(); } catch (e) {} try { await Promise.all(["400 40px Marker", "700 40px Caveat", "400 40px 'Fjalla One'", "900 40px 'Museo Sans', Montserrat", "700 40px 'Museo Sans', Montserrat", "800 40px AlfaGrega"].map(f => document.fonts.load(f, "Aáα$"))); } catch (e) {} }
+// gancho para conferir as molduras (usado nos testes)
+window.__sb = { MOLDURAS, usarFormato, fontes: () => fontesProntas(), pintar: (c, i, fmt, fs) => { fotos = fs; pintar(c, i, true, fmt); }, tam: () => [CW, CH] };
+async function fontesProntas(){ try { await setasProntas(); } catch (e) {} try { await Promise.all(["400 40px Marker", "700 40px Caveat", "400 40px 'Fjalla One'", "900 40px 'Marva', Montserrat", "700 40px 'Marva', Montserrat", "800 40px AlfaGrega"].map(f => document.fonts.load(f, "Aáα$"))); } catch (e) {} }
 function pintar(c, i, comFotos, fmt){
   usarFormato(fmt); const x = c.getContext("2d"); x.save(); x.scale(c.width / CW, c.height / CH);
   const m = MOLDURAS[i], G = geo(); m.desenhar.call(m, x, comFotos ? fotos : [], G); x.restore();
@@ -925,7 +1217,7 @@ window.scrapbook = async function(alvo){
   $("#sb-salvar").onclick = async () => {
     const sl = slotsAtuais(); if (sl.some((s, i) => !(fotos[i] && fotos[i].img))) return toast(sl.length > 1 ? "Coloque todas as fotos da moldura." : "Escolha sua foto primeiro 📷");
     const b = $("#sb-salvar"); b.disabled = true; b.textContent = "Gerando…";
-    try { redesenhar(); const url = cv.toDataURL("image/jpeg", 0.93); await compartilharImagem(url, `reconectados-${MOLDURAS[atual].id}-${formato}-${Date.now()}.jpg`); }
+    try { redesenhar(); await agaEnviar(cv, `reconectados-${MOLDURAS[atual].id}-${formato}.jpg`, "outros"); }
     finally { b.disabled = false; b.textContent = "Salvar e postar"; }
   };
 };
@@ -1107,6 +1399,7 @@ const ordemFila = l => l.slice().sort((a, b) => (["proxima", "vai_tocar", "novo"
 
 /* Estúdio: radialista (login Rádio) e gerente */
 let abaEst = "recados", _estTimer = null;
+window.estAba = k => { abaEst = k; };
 const MOTIVOS = ["Não combina com o momento", "Link não funciona", "Já tocou hoje", "Fila cheia, não deu tempo", "Conteúdo não permitido"];
 const MOTIVOS_REC = ["Conteúdo não permitido", "Recado repetido", "Fila cheia, não deu tempo", "Melhor entregar pessoalmente"];
 const hm2 = s => { const d = new Date(s); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
@@ -1162,7 +1455,6 @@ window.estudioRadio = async function(alvo){
     const h = new Date().getHours(), sauda = h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
     let prog = [], plac = null, dev = null;
     try { prog = await rpc("programacao", { p_token: sessao.token }); } catch (e) {}
-    try { plac = await rpc("placar", { p_token: sessao.token }); } catch (e) {}
     try { dev = await rpc("devocionais", { p_token: sessao.token }); } catch (e) {}
     const agora = Date.now(), prox = prog.filter(a => new Date(a.inicio).getTime() > agora).slice(0, 2);
     const atual = prog.filter(a => new Date(a.inicio).getTime() <= agora).pop();
@@ -1183,7 +1475,7 @@ window.estudioRadio = async function(alvo){
     try { avisos = await rpc("radio_avisos", { p_token: sessao.token }); } catch (e) { avisos = []; }
     if (!document.body.contains(el)) return clearInterval(_estTimer);
     if (silencioso && document.activeElement && el.contains(document.activeElement) && /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
-    if (silencioso && $("#est-leitura")) return;
+    if (silencioso && ($("#est-leitura") || $("#rt-ler") || abaEst === "roteiro")) return;
     const ativos = fila.itens.filter(p => ["novo", "vai_tocar", "proxima"].includes(p.status));
     const recados = ativos.filter(p => p.tipo !== "musica"), musicas = ativos.filter(p => p.tipo === "musica");
     const avPend = avisos.filter(a => !a.lido);
@@ -1205,7 +1497,8 @@ window.estudioRadio = async function(alvo){
       ${seg("est-seg", [["recados", `📻 Recados (${recados.length})`], ["musicas", `🎵 Músicas (${musicas.length})`], ["avisos", `📢 Avisos (${avPend.length})`], ["roteiro", "🎙️ Roteiro"], ["historico", "Histórico"]], abaEst)}
       <div id="est-lista">${corpo}</div>`;
     ligarSeg("est-seg", k => { abaEst = k; desenhar(); });
-    if (abaEst === "roteiro") roteiro().then(h => { const c = $("#rt-c"); if (c) c.innerHTML = h + `<button class="btn claro" id="rt-at">Atualizar roteiro</button>`; if ($("#rt-at")) $("#rt-at").onclick = () => desenhar(); });
+    if (abaEst === "roteiro") { if (window.roteiroRadio) roteiroRadio($("#rt-c"), { rec: recados.length, mus: musicas.length, avisos: avPend.length });
+      else roteiro().then(h => { const c = $("#rt-c"); if (c) c.innerHTML = h + `<button class="btn claro" id="rt-at">Atualizar roteiro</button>`; if ($("#rt-at")) $("#rt-at").onclick = () => desenhar(); }); }
     $$("#est-lista [data-st]").forEach(b => b.onclick = () => marcar(b.dataset.i, b.dataset.st));
     $$("#est-lista [data-nao]").forEach(b => b.onclick = () => naoVai(b.dataset.nao, (fila.itens.find(p => String(p.id) === b.dataset.nao) || {}).tipo !== "musica"));
     $$("#est-lista [data-play]").forEach(b => b.onclick = async () => { const p = fila.itens.find(i => String(i.id) === b.dataset.play);
@@ -1460,11 +1753,15 @@ function confirmar2(b){ if (b.dataset.conf) return true; b.dataset.conf = 1; b.t
 window.gAmigos = async function(alvo){
   const el = typeof alvo === "string" ? $(alvo) : alvo;
   const r = await rpc("ger_amigos", { p_token: sessao.token });
-  el.innerHTML = `<div class="bloco"><h4>Amigo de oração</h4><p>${r.pares.length} de ${r.total} acampantes já sortearam.</p>
+  el.innerHTML = `<div class="bloco"><h4>Amigo de oração</h4><p><b style="font-size:20px">${r.total - r.faltam.length} de ${r.total}</b> acampantes já abriram o seu amigo de oração.</p>
+      <div class="am-pc"><i style="width:${r.total ? Math.round(100 * (r.total - r.faltam.length) / r.total) : 0}%"></i></div>
       <button class="btn ${r.revelado ? "claro" : "amarelo"}" id="am-rev">${r.revelado ? "Esconder de novo" : "🎉 Revelar os amigos de oração"}</button>
       <p style="font-size:12.5px;margin-top:8px">${r.revelado ? "Revelado: cada pessoa já vê quem orou por ela." : "Na terça à noite, toque para revelar. Todos recebem um aviso."}</p></div>
+    <div class="bloco"><h4>${r.faltam.length ? `Ainda não abriram · ${r.faltam.length}` : "Todo mundo já abriu"}</h4>${r.faltam.length ? `<div class="am-falta">${r.faltam.map(f => `<span>${esc(f.nome)}</span>`).join("")}</div>
+      <button class="btn amarelo" id="am-lemb">Lembrar quem ainda não abriu</button>` : "<p>Todos os acampantes já sabem por quem orar.</p>"}</div>
     <h2>Quem ora por quem</h2>${r.pares.length ? `<div class="lista">${r.pares.map(p => `<div class="item"><div class="meio"><div class="t1">${esc(p.orante)} <span style="color:var(--cinza);font-weight:600">ora por</span> ${esc(p.alvo)}</div>
       <div class="t2">${esc(p.orante_grupo || "")} → ${esc(p.alvo_grupo || "")} · ${p.msgs} mensagem(ns)</div></div></div>`).join("")}</div>` : `<div class="vazio">Ninguém sorteou ainda.</div>`}`;
+  if ($("#am-lemb")) $("#am-lemb").onclick = async e => { const b = e.currentTarget; b.disabled = true; try { const x = await rpc("ger_amigos_lembrar", { p_token: sessao.token }); toast(`Aviso enviado para ${x.avisados} ${x.avisados === 1 ? "pessoa" : "pessoas"}`); b.textContent = "Aviso enviado"; } catch (er) { b.disabled = false; toast(er.message); } };
   $("#am-rev").onclick = () => { const vai = !r.revelado;
     abrirModal(`<h3>${vai ? "Revelar agora?" : "Esconder de novo?"}</h3><p>${vai ? "Cada acampante vai ver quem orou por ele e recebe uma notificação." : "Os nomes voltam a ficar em segredo."}</p>
       <button class="btn amarelo" id="am-rv-ok">${vai ? "Sim, revelar!" : "Esconder"}</button><button class="btn claro" onclick="fecharModal()">Cancelar</button>`);
@@ -1493,17 +1790,17 @@ function molduraRec(x, logo){
   x.fillStyle = g; x.fillRect(0, 0, CW9, 300);
   if (logo) { const lw = 360, lh = lw * logo.height / logo.width; x.drawImage(logo, M, 34, lw, lh); }
   x.textBaseline = "alphabetic";
-  x.fillStyle = "#F3E9DC"; x.font = "800 30px 'Museo Sans', Montserrat"; espacado(x, "RETIRO ESPIRITUAL 2027", CW9 - M, 92, 7, "right");
-  x.fillStyle = COR.most; x.font = "700 24px 'Museo Sans', Montserrat"; espacado(x, "5 A 10 DE FEVEREIRO", CW9 - M, 134, 4, "right");
+  x.fillStyle = "#F3E9DC"; x.font = "800 30px 'Marva', Montserrat"; espacado(x, "RETIRO ESPIRITUAL 2027", CW9 - M, 92, 7, "right");
+  x.fillStyle = COR.most; x.font = "700 24px 'Marva', Montserrat"; espacado(x, "5 A 10 DE FEVEREIRO", CW9 - M, 134, 4, "right");
   // faixa de baixo
   g = x.createLinearGradient(0, CH9 - 330, 0, CH9);
   g.addColorStop(0, "rgba(28,15,10,0)"); g.addColorStop(.45, "rgba(28,15,10,.62)"); g.addColorStop(1, "rgba(28,15,10,.94)");
   x.fillStyle = g; x.fillRect(0, CH9 - 330, CW9, 330);
   x.textAlign = "left";
   x.fillStyle = "#fff"; x.font = "700 50px Caveat"; x.fillText("a foto mais criativa do retiro", M, CH9 - 150);
-  x.fillStyle = COR.most; x.font = "900 88px 'Museo Sans', Montserrat";
+  x.fillStyle = COR.most; x.font = "900 88px 'Marva', Montserrat";
   x.save(); x.shadowColor = "rgba(0,0,0,.35)"; x.shadowBlur = 14; x.fillText("#RECONECLICADO", M - 4, CH9 - 62); x.restore();
-  x.fillStyle = "#F3E9DC"; x.font = "700 24px 'Museo Sans', Montserrat"; espacado(x, "MINISTÉRIO JOVEM ÁGAPE", CW9 - M, CH9 - 70, 4, "right");
+  x.fillStyle = "#F3E9DC"; x.font = "700 24px 'Marva', Montserrat"; espacado(x, "MINISTÉRIO JOVEM ÁGAPE", CW9 - M, CH9 - 70, 4, "right");
   x.fillStyle = COR.most; x.fillRect(CW9 - M - 120, CH9 - 112, 120, 5);
   x.textAlign = "center";
 }
@@ -1660,25 +1957,27 @@ function forcaSVG(erros){
     '<path d="M10 116h60"/>', '<path d="M24 116V8h46"/>', '<path d="M70 8v14"/>',
     '<circle cx="70" cy="32" r="10"/>', '<path d="M70 42v30"/>', '<path d="M70 50l-14 12M70 50l14 12"/>', '<path d="M70 72l-12 20M70 72l12 20"/>'];
   return `<svg viewBox="0 0 100 124" class="fc-svg" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-    ${p.map((d, i) => `<g stroke="${i < erros ? (i >= 3 ? "#C8402E" : "#4A3024") : "rgba(74,48,36,.12)"}">${d}</g>`).join("")}</svg>`;
+    ${p.map((d, i) => `<g stroke="${i < erros ? (i >= 3 ? "#D9512F" : "currentColor") : "rgba(150,125,105,.28)"}">${d}</g>`).join("")}</svg>`;
 }
-window.jogosSala = async function(alvo, salaId){
+const TXT_JOGO = { forca: ["🪢", "Adivinhem a palavra letra por letra, cada um na sua vez, antes de o boneco ficar completo."], memoria: ["🃏", "Ache os pares dos temas JA, de 2010 até hoje. Quem acerta joga de novo!"] };
+window.jogosSala = async function(alvo, salaId, jogo = "forca"){
   const el = typeof alvo === "string" ? $(alvo) : alvo; if (!el) return;
   pararSala();
   if (salaId) return abrirSala(el, salaId);
   el.innerHTML = `<div class="vazio">Carregando…</div>`;
-  let l; try { l = await rpc("jogos_lobby", { p_token: sessao.token }); } catch (e) { el.innerHTML = `<div class="vazio">${esc(e.message)}</div>`; return; }
+  let l; try { l = await rpc("jogos_lobby", { p_token: sessao.token, p_jogo: jogo }); } catch (e) { el.innerHTML = `<div class="vazio">${esc(e.message)}</div>`; return; }
   const item = (s, minha) => `<button class="jg-sala" data-sala="${s.id}" data-cod="${s.codigo}" data-minha="${minha ? 1 : ""}">
-      <span class="jg-ic">${s.jogo === "forca" ? "🪢" : "🃏"}</span><span class="jg-tx"><b>${NOME_JOGO[s.jogo]}</b><small>${minha ? (s.status === "jogando" ? "em andamento" : s.status === "fim" ? "terminou · revanche?" : "esperando jogadores") : "criada por " + esc((s.criador || "").split(" ")[0])} · ${s.n}/${MAX_JOG[s.jogo]} jogadores</small></span>
+      <span class="jg-ic">${s.jogo === "forca" ? "🪢" : "🃏"}</span><span class="jg-tx"><b>${NOME_JOGO[s.jogo]}${s.nivel ? " · " + window._nivUI.nivX1(s.nivel).nome.toLowerCase() : ""}</b><small>${minha ? (s.status === "jogando" ? "em andamento" : s.status === "fim" ? "terminou · revanche?" : "esperando jogadores") : "criada por " + esc((s.criador || "").split(" ")[0])} · ${s.n}/${MAX_JOG[s.jogo]} jogadores</small></span>
       <span class="jg-cod">${s.codigo}</span></button>`;
-  el.innerHTML = `<div class="rd-topo jg-topo"><h3>🎮 Jogos com a galera</h3><p>Jogue 1 contra 1 ou em grupo, na hora. ${l.pode_premio && l.premio ? `Quem vencer ganha <b>${agTxt(l.premio)}</b> do banco (vale para ${l.limite} vitória${l.limite === 1 ? "" : "s"} por dia · hoje: ${Math.min(l.ganhos_hoje, l.limite)}/${l.limite}).` : "Vale a honra (e a resenha)! 😄"}</p></div>
-    ${l.ligados ? `<div class="jg-novo"><button class="jg-criar" data-jogo="forca"><span>🪢</span><b>Criar Forca</b><small>2 a 6 jogadores</small></button>
-      <button class="jg-criar" data-jogo="memoria"><span>🃏</span><b>Criar Memória</b><small>2 a 4 jogadores</small></button></div>
+  el.innerHTML = `<div class="rd-topo jg-topo"><h3>${TXT_JOGO[jogo][0]} ${NOME_JOGO[jogo]}</h3><p>${TXT_JOGO[jogo][1]} ${l.pode_premio && l.premio ? `Quem vencer ganha prêmio do banco, conforme o nível (vale para ${l.limite} vitória${l.limite === 1 ? "" : "s"} por dia · hoje: ${Math.min(l.ganhos_hoje, l.limite)}/${l.limite}).` : "Vale a honra (e a resenha)! 😄"}</p></div>
+    ${l.ligados ? `<div class="bloco gx-x1cfg jg-nv"><h4>Nível do jogo</h4><div id="jg-nvc"></div></div><button class="btn amarelo jg-criar1" data-jogo="${jogo}">Criar sala <small>2 a ${MAX_JOG[jogo]} jogadores</small></button>
     <div class="bloco"><label>Entrar com o código da sala</label><div class="linha2"><input id="jg-cod" inputmode="numeric" maxlength="4" placeholder="ex.: 4821"><button class="btn amarelo" id="jg-entrar" style="margin:0">Entrar</button></div></div>`
-    : `<div class="bloco"><p>Os jogos estão pausados pela organização agora. 🙏</p></div>`}
-    ${l.minhas.length ? `<h2>Minhas salas</h2>${l.minhas.map(s => item(s, true)).join("")}` : ""}
-    <h2>Salas esperando jogadores</h2>${l.abertas.length ? l.abertas.map(s => item(s, false)).join("") : `<div class="vazio">Nenhuma sala aberta. Crie uma e chame a galera!</div>`}`;
-  qa(".jg-criar", el).forEach(b => b.onclick = async () => { b.disabled = true; try { const s = await rpc("sala_criar", { p_token: sessao.token, p_jogo: b.dataset.jogo }); abrirSala(el, s.id, s); } catch (e) { b.disabled = false; toast(e.message); } });
+    : `<div class="bloco"><p>Este jogo está pausado pela organização agora. 🙏</p></div>`}
+    ${(l.minhas = l.minhas.filter(s => s.jogo === jogo)).length ? `<h2>Minhas salas</h2>${l.minhas.map(s => item(s, true)).join("")}` : ""}
+    <h2>Salas esperando jogadores</h2>${(l.abertas = l.abertas.filter(s => s.jogo === jogo)).length ? l.abertas.map(s => item(s, false)).join("") : `<div class="vazio">Nenhuma sala aberta. Crie uma e chame a galera!</div>`}`;
+  const N = window._nivUI, TXN = { forca: ["palavras curtas, dica boa e 8 erros", "nomes maiores, dica curta e 7 erros", "palavras raras, dica vaga e só 6 erros"], memoria: ["16 cartas", "24 cartas", "34 cartas, com todos os temas"] }; window._jgNivel = window._jgNivel || "medio";
+  const pinta = () => { const c = q1("#jg-nvc", el); if (!c) return; const k = window._jgNivel; c.innerHTML = N.pickNivel(k, l.pode_premio ? l.premio : 0) + `<p class="gx-miud nx-tx">${N.nivX1(k).nome}: ${TXN[jogo][N.nivX1(k).n - 1]}.</p>`; qa("[data-niv]", c).forEach(b => b.onclick = () => { window._jgNivel = b.dataset.niv; pinta(); }); }; pinta();
+  qa(".jg-criar1", el).forEach(b => b.onclick = async () => { b.disabled = true; try { const s = await rpc("sala_criar", { p_token: sessao.token, p_jogo: b.dataset.jogo, p_nivel: window._jgNivel }); abrirSala(el, s.id, s); } catch (e) { b.disabled = false; toast(e.message); } });
   const entrar = async cod => { try { const s = await rpc("sala_entrar", { p_token: sessao.token, p_codigo: cod }); abrirSala(el, s.id, s); } catch (e) { toast(e.message); } };
   if (q1("#jg-entrar", el)) q1("#jg-entrar", el).onclick = () => entrar(q1("#jg-cod", el).value);
   qa(".jg-sala", el).forEach(b => b.onclick = () => b.dataset.minha ? abrirSala(el, Number(b.dataset.sala)) : entrar(b.dataset.cod));
@@ -1690,7 +1989,7 @@ async function abrirSala(el, id, inicial){
     if (!document.body.contains(el) || !el.querySelector("[data-salaview]") && s) { pararSala(); return; }
     if (el.offsetParent === null) return;
     if (ocupado) return;
-    try { s = await rpc("sala_estado", { p_token: sessao.token, p_sala: id }); desenhar(); } catch (e) { pararSala(); toast(e.message); window.jogosSala(el); }
+    try { s = await rpc("sala_estado", { p_token: sessao.token, p_sala: id }); desenhar(); } catch (e) { pararSala(); toast(e.message); window.jogosSala(el, null, s ? s.jogo : "forca"); }
   };
   const jogar = async v => { if (ocupado) return; ocupado = true;
     try { s = await rpc("sala_jogar", { p_token: sessao.token, p_sala: id, p_valor: String(v) }); desenhar(); } catch (e) { toast(e.message); }
@@ -1707,11 +2006,11 @@ async function abrirSala(el, id, inicial){
     } else {
       const vezTxt = s.status === "fim" ? "" : s.minha_vez ? `<div class="jg-vez eu">Sua vez! <small>${s.vez_seg}s</small></div>` : `<div class="jg-vez">Vez de <b>${esc((s.vez || "").split(" ")[0])}</b> <small>${s.vez_seg}s</small></div>`;
       if (s.jogo === "memoria") {
-        const cols = s.cartas.length > 16 ? 5 : 4;
-        corpo = vezTxt + `<div class="mm-grade" style="grid-template-columns:repeat(${cols},1fr)">${s.cartas.map((c, i) => `<button class="mm-c ${c.s ? "aberta" : ""} ${c.dono ? (c.dono === s.eu ? "minha" : "achada") : ""}" data-i="${i}" ${!c.s && s.minha_vez && s.status === "jogando" ? "" : "disabled"}>${c.s ? `<span>${c.s}</span>` : `<img src="img/setas.png" alt="">`}</button>`).join("")}</div>`;
+        const cols = s.cartas.length > 24 ? 5 : 4;
+        corpo = vezTxt + `<div class="mm-grade ${cols === 5 ? "mm-34" : ""}" style="grid-template-columns:repeat(${cols},1fr)">${s.cartas.map((c, i) => `<button class="mm-c ${c.s ? "aberta" : ""} ${c.dono ? (c.dono === s.eu ? "minha" : "achada") : ""}" data-i="${i}" aria-label="${c.s ? nomeTema(c.s) : "Carta " + (i + 1)}" ${!c.s && s.minha_vez && s.status === "jogando" ? "" : "disabled"}>${c.s ? cartaTema(c.s) : `<img src="img/setas.png" alt="">`}</button>`).join("")}</div>`;
       } else {
         const usadas = new Set(s.letras || []);
-        corpo = vezTxt + `<div class="bloco fc-caixa">${forcaSVG(s.erros)}<div class="fc-dir"><span class="etq am">${esc(s.dica || "")}</span>
+        corpo = vezTxt + `<div class="bloco fc-caixa">${forcaSVG(Math.min(7, Math.ceil(s.erros * 7 / s.max)))}<div class="fc-dir"><span class="etq am">${esc(s.dica || "")}</span>
             <div class="fc-pal">${[...(s.palavra || s.mascara)].map(ch => ch === " " ? `<i class="esp"></i>` : `<i>${ch === "_" ? "" : ch}</i>`).join("")}</div>
             <small>Erros: ${s.erros}/${s.max}</small></div></div>
           ${s.status === "jogando" ? `<div class="fc-teclas">${"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(l => `<button data-l="${l}" ${usadas.has(l) || !s.minha_vez ? "disabled" : ""} class="${usadas.has(l) ? "usada" : ""}">${l}</button>`).join("")}</div>
@@ -1724,14 +2023,14 @@ async function abrirSala(el, id, inicial){
           <button class="btn amarelo" id="sl-revanche">Jogar de novo com a mesma galera</button></div>`;
       }
     }
-    el.innerHTML = `<div data-salaview><div class="jg-cab"><button class="voltar" id="sl-voltar" style="margin:0"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Jogos</span></button>
-        <span class="jg-nome">${s.jogo === "forca" ? "🪢" : "🃏"} ${NOME_JOGO[s.jogo]} · <b>${s.codigo}</b></span></div>
+    el.innerHTML = `<div data-salaview><div class="jg-cab"><button class="voltar" id="sl-voltar" style="margin:0"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Salas</span></button>
+        <span class="jg-nome">${s.jogo === "forca" ? "🪢" : "🃏"} ${NOME_JOGO[s.jogo]}${s.nivel ? " " + window._nivUI.nivX1(s.nivel).nome.toLowerCase() : ""} · <b>${s.codigo}</b></span></div>
       <div class="jg-ps">${jog}</div>${s.msg && s.status !== "esperando" ? `<p class="jg-msg">${esc(s.msg)}</p>` : ""}${corpo}
       <button class="btn claro" id="sl-sair" style="margin-top:14px">Sair da sala</button></div>`;
     if (s.msg !== ultimoMsg && s.status === "jogando" && s.minha_vez && ultimoMsg !== null) { try { navigator.vibrate && navigator.vibrate(60); } catch (e) {} }
     ultimoMsg = s.msg;
-    q1("#sl-voltar", el).onclick = () => { pararSala(); window.jogosSala(el); };
-    q1("#sl-sair", el).onclick = async () => { pararSala(); try { await rpc("sala_sair", { p_token: sessao.token, p_sala: id }); } catch (e) {} window.jogosSala(el); };
+    q1("#sl-voltar", el).onclick = () => { pararSala(); window.jogosSala(el, null, s.jogo); };
+    q1("#sl-sair", el).onclick = async () => { pararSala(); try { await rpc("sala_sair", { p_token: sessao.token, p_sala: id }); } catch (e) {} window.jogosSala(el, null, s.jogo); };
     if (q1("#sl-comecar", el)) q1("#sl-comecar", el).onclick = async () => { try { s = await rpc("sala_comecar", { p_token: sessao.token, p_sala: id }); desenhar(); } catch (e) { toast(e.message); } };
     if (q1("#sl-revanche", el)) q1("#sl-revanche", el).onclick = async () => { try { s = await rpc("sala_comecar", { p_token: sessao.token, p_sala: id }); desenhar(); } catch (e) { toast(e.message); } };
     qa(".mm-c:not([disabled])", el).forEach(b => b.onclick = () => jogar(b.dataset.i));
@@ -1742,17 +2041,17 @@ async function abrirSala(el, id, inicial){
   await atualizar();
   _salaTimer = setInterval(atualizar, 1500);
 }
-window.gJogos = async function(alvo){
+window.gJogos = async function(alvo, jogo = "forca"){
   const el = typeof alvo === "string" ? $(alvo) : alvo;
-  let g; try { g = await rpc("ger_jogos", { p_token: sessao.token }); } catch (e) { el.innerHTML = `<div class="vazio">${esc(e.message)}</div>`; return; }
-  el.innerHTML = `<div class="bloco"><h4>Como funciona</h4><p style="font-size:13.5px">Os acampantes criam uma sala de <b>Forca</b> ou <b>Jogo da memória</b> e jogam 1 contra 1 ou em grupo, em turnos. Quem vence ganha um prêmio fixo do banco — ninguém aposta nada.</p></div>
-    <div class="bloco"><label style="display:flex;gap:8px;align-items:center;font-weight:800"><input type="checkbox" id="gj-lig" ${g.ligados ? "checked" : ""}> <span>Jogos liberados</span></label>
-      <div class="linha2" style="margin-top:10px"><div><label>Prêmio por vitória (α$)</label><input id="gj-premio" type="number" min="0" max="100" value="${g.premio}"></div>
+  let g; try { g = await rpc("ger_jogos", { p_token: sessao.token, p_jogo: jogo }); } catch (e) { el.innerHTML = `<div class="vazio">${esc(e.message)}</div>`; return; }
+  el.innerHTML = `<div class="bloco"><h4>Como funciona</h4><p style="font-size:13.5px">${jogo === "forca" ? "Cada um, na sua vez, escolhe uma letra ou chuta a palavra. De 2 a 6 jogadores." : "Cartas com os temas JA de 2010 até hoje. Quem acha o par joga de novo. De 2 a 4 jogadores."} Quem vence ganha um prêmio fixo do banco, e ninguém aposta nada.</p></div>
+    <div class="bloco"><label style="display:flex;gap:8px;align-items:center;font-weight:800"><input type="checkbox" style="width:22px;height:22px;flex:none;margin:0" id="gj-lig" ${g.ligados ? "checked" : ""}> <span>${NOME_JOGO[jogo]} liberad${jogo === "forca" ? "a" : "o"}</span></label>
+      <div class="linha2" style="margin-top:10px"><div><label>Prêmio por vitória no médio (α$)</label><input id="gj-premio" type="number" min="0" max="100" value="${g.premio}"></div>
       <div><label>Vitórias premiadas por dia</label><input id="gj-lim" type="number" min="0" max="20" value="${g.limite}"></div></div>
-      <button class="btn amarelo" id="gj-salvar">Salvar</button></div>
+      <p class="gx-miud">O fácil paga metade e o difícil paga o dobro.</p><button class="btn amarelo" id="gj-salvar">Salvar</button></div>
     <div class="bloco"><p><b>${g.partidas}</b> partida(s) jogadas · <b>${g.agora}</b> rolando agora</p></div>
     <h2>Quem mais venceu</h2>${g.top.length ? `<div class="lista">${g.top.map((t, i) => `<div class="item"><div style="width:30px;font-weight:900;text-align:center">${i + 1}º</div><div class="meio"><div class="t1">${esc(t.nome)}</div><div class="t2">${esc(t.grupo || "")}</div></div><div class="val">${t.v} 🏆</div></div>`).join("")}</div>` : `<div class="vazio">Ninguém jogou ainda.</div>`}`;
-  q1("#gj-salvar", el).onclick = async () => { try { await rpc("ger_jogos_salvar", { p_token: sessao.token, p_ligados: q1("#gj-lig", el).checked, p_premio: Number(q1("#gj-premio", el).value), p_limite: Number(q1("#gj-lim", el).value) }); toast("Salvo!"); } catch (e) { toast(e.message); } };
+  q1("#gj-salvar", el).onclick = async () => { try { await rpc("ger_jogos_salvar", { p_token: sessao.token, p_jogo: jogo, p_ligados: q1("#gj-lig", el).checked, p_premio: Number(q1("#gj-premio", el).value), p_limite: Number(q1("#gj-lim", el).value) }); toast("Salvo!"); } catch (e) { toast(e.message); } };
 };
 
 const css3 = document.createElement("style");
@@ -1809,10 +2108,10 @@ html.noite .am-msg{background:#3D3028;color:#F3E9DC}html.noite .am-msg.eu{backgr
 .jg-ps{display:flex;flex-wrap:wrap;gap:6px}
 .jg-p{flex:1 1 30%;min-width:90px;background:var(--creme);border:1.5px solid var(--linha);border-radius:12px;padding:7px 9px;display:flex;flex-direction:column}
 .jg-p b{font-size:13px}.jg-p span{font-size:12px;color:var(--cinza)}
-.jg-p.vez{border-color:var(--mostarda);background:#FFF6DF;box-shadow:0 0 0 3px rgba(245,194,63,.3)}.jg-p.venceu{border-color:#3E7C4F;background:#EAF5EC}
+.jg-p.vez,.jg-p.venceu{color:#2F1D14}.jg-p.vez span,.jg-p.venceu span{color:#5E4A3C}.jg-p.vez{border-color:var(--mostarda);background:#FFF6DF;box-shadow:0 0 0 3px rgba(245,194,63,.3)}.jg-p.venceu{border-color:#3E7C4F;background:#EAF5EC}
 .jg-msg{text-align:center;font-weight:700;font-size:13.5px;margin:10px 4px 4px;color:var(--marrom)}
 .jg-vez{text-align:center;margin:8px 0;padding:8px;border-radius:12px;background:#EFE6DA;font-size:14px}
-.jg-vez.eu{background:var(--mostarda);color:var(--cafe);font-weight:900;animation:jgpulsa 1.2s infinite}
+.jg-vez.eu{background:var(--mostarda);color:#2F1D14;font-weight:900;animation:jgpulsa 1.2s infinite}
 .jg-vez small{opacity:.7;margin-left:4px}
 @keyframes jgpulsa{50%{transform:scale(1.03)}}
 .jg-espera{text-align:center}.jg-codigo{font-size:46px;font-weight:900;letter-spacing:10px;color:var(--cafe);margin:6px 0}
@@ -1823,6 +2122,11 @@ html.noite .am-msg{background:#3D3028;color:#F3E9DC}html.noite .am-msg.eu{backgr
 .mm-c.aberta{background:#FFFDF8;border:2px solid var(--linha);transform:rotateY(0)}.mm-c span{font-size:30px}
 .mm-c.minha{background:#FFF6DF;border-color:var(--mostarda)}.mm-c.achada{background:#EEE6DA;opacity:.75}
 .mm-c[disabled]{cursor:default}
+.mm-c{padding:0;overflow:hidden;min-width:0}.mm-c.aberta{border-width:3px}.mm-c.minha{border-color:var(--mostarda)}.mm-c.achada{opacity:.6}
+.mm-c .tj{width:100%;height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:3px;padding:7px 4px 5px;background:var(--c);color:#fff;text-align:center;font-size:inherit}.tj i{font-size:25px;line-height:1;font-style:normal}.tj b{flex:1;display:grid;place-items:center;font:900 13.5px/1.08 Marva,Montserrat,sans-serif;overflow-wrap:break-word;max-width:100%}.tj b.p{font-size:11.5px}.mm-c .tj .tt{font-size:inherit;display:block}.tj em{font:900 1.15em Arial,sans-serif}.tj small{font-size:12px;font-weight:800;background:rgba(0,0,0,.28);border-radius:8px;padding:2px 7px;white-space:nowrap}.mm-c .tj-logo{width:94%;flex:1;min-height:0;object-fit:contain;opacity:1}
+.mm-grade.mm-34{gap:5px}.mm-34 .mm-c{aspect-ratio:5/6;border-radius:9px}.mm-34 .mm-c.aberta{border-width:2px}.mm-34 .mm-c .tj{padding:4px 1px 3px;gap:1px}.mm-34 .tj i{font-size:18px}.mm-34 .tj b{font-size:11.5px;line-height:1.02}.mm-34 .tj b.p{font-size:10px}.mm-34 .tj small{font-size:10.5px;padding:1px 5px}
+.jg-nivel{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.jg-nivel button{border:2px solid var(--linha);background:var(--creme);color:var(--cafe);border-radius:14px;padding:10px 8px;min-height:56px;cursor:pointer;font:inherit}.jg-nivel b,.jg-nivel small{display:block}.jg-nivel small{font-size:12px;opacity:.8}.jg-nivel .on{border-color:var(--mostarda);background:#FFF1C9;color:#2F1D14}
+.jg-criar1{margin:12px 0!important}.jg-criar1 small{font-weight:600;font-size:13px;opacity:.8;margin-left:6px}
 .fc-caixa{display:flex;gap:12px;align-items:center}.fc-svg{width:96px;flex:none}
 .fc-dir{flex:1;min-width:0}.fc-dir small{font-size:12px;color:var(--cinza)}
 .fc-pal{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 6px}

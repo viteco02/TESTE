@@ -106,6 +106,22 @@ Deno.serve(async (req) => {
       if (p.minha) p.minha.url = urls.get(p.minha.caminho);
       return json(p);
     }
+    // ---------- chamados: provas em foto ou vídeo ----------
+    if (b.acao === "chamado_anexo") {
+      const r = await rpc("chamado_anexo_preparar", { p_token: b.token, p_chamado: b.chamado, p_mime: b.mime, p_tamanho: b.tamanho, p_ext: b.ext ?? "" });
+      const { data, error } = await sb.storage.from("memorias").createSignedUploadUrl(r.caminho);
+      if (error) throw new Error(error.message);
+      return json({ id: r.id, caminho: r.caminho, url: data.signedUrl });
+    }
+    if (b.acao === "chamado_anexo_ok") return json(await rpc("chamado_anexo_ok", { p_token: b.token, p_id: b.id }));
+    if (b.acao === "chamados" || b.acao === "ger_chamados") {
+      const meus = b.acao === "chamados";
+      const p = meus ? { lista: await rpc("chamado_meus", { p_token: b.token }) } : await rpc("ger_chamados", { p_token: b.token, p_filtro: b.filtro ?? "abertos" });
+      type A = { caminho: string; url?: string };
+      const anexos: A[] = (p.lista || []).flatMap((h: { anexos: A[] }) => h.anexos);
+      const urls = await assinar(anexos); anexos.forEach((a) => { a.url = urls.get(a.caminho); });
+      return json(p);
+    }
     if (b.acao === "tirar") { await rpc("memoria_tirar", { p_token: b.token, p_id: b.id }); return json({ ok: true }); }
     return json({ erro: "Ação inválida." }, 400);
   } catch (e) {

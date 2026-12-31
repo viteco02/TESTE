@@ -8,7 +8,7 @@ const SVG = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 const IC = {
   agenda: SVG('<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>'),
   qr: SVG('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h7v-4"/>'),
-  livro: SVG('<path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M19 19v3H6a2 2 0 0 1 0-4h13"/><path d="M11.5 6.5v6M9 9h5"/>'),
+  livro: SVG('<path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M19 19v3H6a2 2 0 0 1 0-4h13"/><path d="M8.5 7.5h6.5M8.5 11h4.5"/>'),
   alvo: SVG('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>'),
   maos: '<svg viewBox="0 0 256 256" fill="currentColor" stroke="none"><path d="M235.32,180l-36.24-36.25L162.62,28.7A20,20,0,0,0,128,26.66,20,20,0,0,0,93.38,28.7L56.92,143.79,20.68,180a16,16,0,0,0,0,22.62l32.69,32.69a16,16,0,0,0,22.63,0L124.28,187a40.68,40.68,0,0,0,3.72-4.29,40.68,40.68,0,0,0,3.72,4.29L180,235.32a16,16,0,0,0,22.63,0l32.69-32.69A16,16,0,0,0,235.32,180ZM64.68,224,32,191.32l12.69-12.69,32.69,32.69ZM120,158.75a23.85,23.85,0,0,1-7,17L88.68,200,56,167.32l13.65-13.66a8,8,0,0,0,2-3.34l37-116.68a8.13,8.13,0,0,1,.18-.53A4,4,0,0,1,120,34.75Zm23,17a23.85,23.85,0,0,1-7-17v-124a4,4,0,0,1,7.15-1.83,8.13,8.13,0,0,1,.18.53l37,116.68a8,8,0,0,0,2,3.34L200,167.32,167.32,200ZM191.32,224,158.63,191.32l12.69-12.69L204,211.32Z"/></svg>',
   pena: SVG('<path d="M20 4c-8 0-14 6-14 14v2h2c8 0 12-6 12-16z"/><path d="M4 20L14 10"/>'),
@@ -24,7 +24,7 @@ const IC = {
 Object.assign(ICONES_NOTIF, { agenda: IC.agenda, desafio: IC.alvo, oracao: IC.maos, conquista: IC.medalha, quiz: IC.quiz, enquete: IC.enquete,
   ranking: IC.coroa, meta: IC.trofeu, retrospectiva: IC.medalha, suspeita: SVG('<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.01"/>') });
 const MEDALHA_IC = { pontual: IC.agenda, generoso: SVG('<path d="M4.5 10.5V9a3 3 0 0 1 3-3H19"/><path d="M15.5 2.5L19.5 6l-4 3.5"/><path d="M19.5 13.5V15a3 3 0 0 1-3 3H5"/><path d="M8.5 14.5L4.5 18l4 3.5"/>'),
-  guerreiro: IC.maos, sabio: IC.quiz, desafiante: IC.alvo, voz: IC.enquete };
+  guerreiro: IC.maos, sabio: IC.quiz, desafiante: IC.alvo, voz: SVG('<path d="M3.5 9.5v5h3.5l9 4.5V5L7 9.5z"/><path d="M19.5 9.5a4 4 0 0 1 0 5M7.5 14.5l1.5 5h2.5l-1-3.7"/>') };
 ICONES_NOTIF.concurso = IC.medalha; ICONES_NOTIF.jogo = IC.trofeu; ICONES_NOTIF.amigo = ICONES_NOTIF.amigo || IC.maos;
 const TIPOS = { palestra: "Palestra", culto: "Culto", refeicao: "Refeição", atividade: "Atividade", livre: "Livre" };
 const hm = d => new Date(d).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
@@ -39,14 +39,15 @@ const MENUS = {
     ["programacao", "📅", "Cronograma", "O que acontece hoje e a que horas"], ["cardapio", "🍽️", "Cardápio", "As refeições de cada dia"],
     ["radio", "📻", "Rádio", "Peça uma música ou mande um recado"], ["concurso", "📸", "Reconeclicado", "Concurso de fotos do retiro"],
     ["scrap", "📒", "Scrapbook", "Sua foto numa moldura especial"], ["memorias", "🎞️", "Memórias", "Fotos e vídeos da galera"],
-    ["leilao", "🔨", "Leilão", "Veja os itens e dê lances com Agapix"]] },
+    ["leilao", "🔨", "Leilão", "Veja os itens e dê lances com Agapix"],
+    ["avaliacao", icone("chat-teardrop-text"), "Que bom, Que pena, Que tal", "Avalie o retiro e ganhe Agapix"]] },
   fe: { titulo: "Espiritual", sub: "Seu tempo com Deus durante o retiro.", cont: "fe-c", itens: [
     ["meditacao", "📖", "Meditação do dia", "A leitura e a reflexão de hoje"], ["oracao", "🙏", "Pedidos de oração", "Peça oração e ore pelos outros"],
     ["amigo", "💛", "Amigo de oração", "A pessoa que você cuida em oração"], ["diario", "📓", "Meu diário", "Suas anotações (só você vê)"]] },
   jogos: { titulo: "Gincana", sub: "Desafios, pontos e a disputa entre as equipes.", cont: "jg-c", itens: [
     ["desafios", "🎯", "Desafios", "Missões que valem Agapix"], ["gincana", "🏁", "Provas da gincana", "As provas e quem está na frente"],
     ["placar", "🏆", "Placar das equipes", "Quanto cada equipe já juntou"], ["ranking", "📊", "Ranking", "Quem mais pontuou no retiro"],
-    ["quiz", "❓", "Quiz", "Responda e ganhe pontos"], ["enquetes", "🗳️", "Enquetes", "Dê sua opinião"], ["medalhas", "🎖️", "Minhas medalhas", "Conquistas que você já ganhou"]] },
+    ["quiz", "❓", "Quiz", "Responda e ganhe pontos"], ["sugestoes", icone("lightbulb"), "Caixa de sugestões", "Ideias para fazer ainda neste retiro"], ["medalhas", "🎖️", "Minhas medalhas", "Conquistas que você já ganhou"]] },
 };
 /** Mostra o menu de cartões (atual = null) ou o cabeçalho "‹ voltar" da seção aberta. Devolve true se a seção deve carregar. */
 function menu(raiz, chave, atual, escolher, voltar, filtro, topo = ""){
@@ -77,6 +78,7 @@ const val = id => { const e = $(id); return e ? e.value : ""; };
 
 /* ============================ CLIENTE ============================ */
 let subAg = null;
+window.irRetiroC = k => { subAg = k; trocarAbaC("agenda"); };
 let abaC = "banco", subFe = null, subJogos = null, agendaDia = null, cacheAgenda = [];
 
 $$("#abas-c button").forEach(b => b.addEventListener("click", () => { if (b.dataset.aba === abaC) { if (abaC === "agenda") subAg = null; if (abaC === "fe") subFe = null; if (abaC === "jogos") subJogos = null; } trocarAbaC(b.dataset.aba); }));
@@ -102,6 +104,7 @@ setInterval(() => {
   if (sessao.papel === "cliente" && abaC === "fe" && subFe === "oracao") carregarFe(true);
   if (sessao.papel === "gerente" && telaoAberto) desenharTelao();
 }, 12000);
+window.MEDALHA_IC = MEDALHA_IC; window.IC_MEDALHA = IC.medalha;
 const _iniciar = iniciar;
 iniciar = function(){ abaC = "banco"; _iniciar(); if (sessao && sessao.papel === "cliente") trocarAbaC("banco"); };
 
@@ -119,8 +122,10 @@ async function carregarConquistas(alvo = "#jg-c"){
       <div class="medalhas">${r.medalhas.map(m => `<div class="medalha ${m.ganhou?"ok":""}">
         <div class="m">${MEDALHA_IC[m.codigo] || IC.medalha}</div><b>${esc(m.titulo)}</b>
         <small>${m.ganhou ? "Conquistada!" : esc(m.descricao)}</small>
-        ${m.ganhou ? "" : `<div class="prog"><i style="width:${Math.round(100*m.progresso/m.meta)}%"></i></div><small>${m.progresso}/${m.meta}</small>`}
-      </div>`).join("")}</div>`;
+        ${m.ganhou ? `<button class="mini cl cmp-bt" data-md="${m.codigo}" aria-label="Compartilhar a medalha ${esc(m.titulo)}">${icone("share-network")} Compartilhar</button>` : `<div class="prog"><i style="width:${Math.round(100*m.progresso/m.meta)}%"></i></div><small>${m.progresso}/${m.meta}</small>`}
+      </div>`).join("")}</div>${ganhas > 1 ? `<button class="btn amarelo" id="md-todas" style="margin-top:14px">Compartilhar todas as minhas medalhas</button>` : ""}`;
+    $$(alvo + " [data-md]").forEach(b => b.onclick = () => window.compartilharMedalha(r.medalhas.find(m => m.codigo === b.dataset.md)));
+    if ($("#md-todas")) $("#md-todas").onclick = () => window.compartilharMedalhas(r.medalhas.filter(m => m.ganhou));
   } catch (e) {}
 }
 
@@ -178,12 +183,13 @@ async function gCardapio(){
 async function carregarAgenda(silencioso){
   const raiz = $("#aba-c-agenda");
   const novo = !$(`#hub-cab-agenda[data-k="${subAg}"]`);
-  if (!menu(raiz, "agenda", subAg, k => { subAg = k; carregarAgenda(); window.scrollTo(0, 0); }, () => { subAg = null; carregarAgenda(); })) return;
+  if (!menu(raiz, "agenda", subAg, k => { subAg = k; carregarAgenda(); window.scrollTo(0, 0); }, () => { subAg = null; carregarAgenda(); })) { if (window.avNoMenu) avNoMenu(); return; }
   if (silencioso && novo) silencioso = false;
   if (subAg === "radio") { if (!silencioso) window.radioCliente("#ag-c"); return; }
   if (subAg === "scrap") { if (!silencioso) window.scrapbook("#ag-c"); return; }
   if (subAg === "memorias") { if (!silencioso) window.memorias("#ag-c", false); return; }
   if (subAg === "concurso") { if (!silencioso) window.reconeclicado("#ag-c"); return; }
+  if (subAg === "avaliacao") { window.avaliacaoAba(silencioso); return; }
   if (subAg === "cardapio") { if (!silencioso) verCardapio($("#ag-c")); return; }
   if (subAg === "leilao") { if (!silencioso) carregarLeilao($("#ag-c")); return; }
   try { cacheAgenda = await rpc("programacao", { p_token: sessao.token }); desenharAgenda(); }
@@ -340,12 +346,12 @@ async function feOracao(){
         <p style="font-size:15.5px;color:var(--cafe);white-space:pre-wrap">${esc(o.texto)}</p>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
           <span style="font-size:13px;color:var(--marrom);font-weight:700">${o.orando} ${o.orando == 1 ? "pessoa orando" : "pessoas orando"}</span>
-          <button class="mini ${o.eu_orando ? "es" : ""}" data-o="${o.id}">${o.eu_orando ? "✓ Estou orando" : "Estou orando"}</button></div></div>`).join("")
+          <button class="co-bt ${o.eu_orando ? "on" : ""}" data-o="${o.id}" aria-pressed="${!!o.eu_orando}">${coracaoLiquido()}<span>${o.eu_orando ? "Estou orando" : "Orar também"}</span></button></div></div>`).join("")
       : vazio("Nenhum pedido ainda. Seja o primeiro a compartilhar."));
     $("#or-novo").onclick = () => {
       abrirModal(`<h3>Pedido de oração</h3>
         <textarea id="or-txt" maxlength="500" placeholder="Pelo que você quer que a gente ore?"></textarea>
-        <label style="display:flex;align-items:center;gap:10px;font-size:15px;margin-top:14px"><input type="checkbox" id="or-anon" style="width:22px;height:22px">Publicar como anônimo</label>
+        <label class="lembrar"><input type="checkbox" id="or-anon"><span class="chave"></span>Publicar como anônimo</label>
         <div id="t-erro" class="erro hidden"></div>
         <button class="btn amarelo" id="or-ok">Publicar no mural</button><button class="btn claro" onclick="fecharModal()">Cancelar</button>`);
       $("#or-ok").onclick = async () => {
@@ -354,7 +360,8 @@ async function feOracao(){
       };
     };
     $$("#fe-c [data-o]").forEach(b => b.onclick = async () => {
-      try { await rpc("orar", { p_token: sessao.token, p_oracao: Number(b.dataset.o) }); feOracao(); } catch (e) { toast(e.message); }
+      if (b._ind) return; b._ind = 1; b.classList.add("mexe"); const lig = b.classList.toggle("on"); b.querySelector("span").textContent = lig ? "Estou orando" : "Orar também"; if (lig && navigator.vibrate) navigator.vibrate(25);
+      try { const min = new Promise(r => setTimeout(r, 1350)); await rpc("orar", { p_token: sessao.token, p_oracao: Number(b.dataset.o) }); await min; if (b.isConnected) feOracao(); } catch (e) { toast(e.message); }
     });
   } catch (e) { $("#fe-c").innerHTML = vazio(esc(e.message)); }
 }
@@ -371,13 +378,14 @@ function feDiario(){
     <button class="btn amarelo" id="di-ok">Guardar no diário</button>
     ${l.length ? `<h2>Minhas anotações</h2>` + l.map(n => `<div class="bloco"><div style="display:flex;justify-content:space-between;gap:8px">
       <small style="color:var(--cinza);font-weight:700">${dataHora(n.data)}</small><button class="link" style="font-size:13px" data-x="${n.id}">apagar</button></div>
-      <p class="diario-item" style="color:var(--cafe);font-size:15.5px">${esc(n.texto)}</p></div>`).join("") : ""}`;
+      <p class="diario-item" style="color:var(--cafe);font-size:15.5px">${esc(n.texto)}</p><button class="mini cl cmp-bt" data-cmp="${n.id}">${icone("share-network")} Compartilhar como imagem</button></div>`).join("") : ""}`;
   $("#di-ok").onclick = () => {
     const t = val("#di-txt").trim(); if (!t) return toast("Escreva alguma coisa primeiro.");
     l.unshift({ id: Date.now(), data: new Date().toISOString(), texto: t });
     if (!gravarDiario(l)) return toast("Não consegui guardar neste aparelho.");
     toast("Guardado no seu diário"); feDiario();
   };
+  $$("#fe-c [data-cmp]").forEach(b => b.onclick = () => window.compartilharDiario(l.find(n => String(n.id) === b.dataset.cmp)));
   $$("#fe-c [data-x]").forEach(b => b.onclick = () => {
     abrirModal(`<h3>Apagar anotação?</h3><p>Ela some deste celular e não dá para recuperar.</p>
       <button class="btn" id="di-del">Apagar</button><button class="btn claro" onclick="fecharModal()">Cancelar</button>`);
@@ -388,9 +396,11 @@ function feDiario(){
 /* ---------- GAMES: vitrine de todos os jogos ---------- */
 const GAMES = [
   { id: "forca", nome: "Forca", ic: "🪢", jog: "2 a 6", fmt: "1x1 ou galera", tx: "Adivinhe a palavra do retiro antes do boneco ficar completo.", ok: true, antigo: true },
-  { id: "memoria", nome: "Jogo da Memória", ic: "🃏", jog: "2 a 4", fmt: "1x1 ou galera", tx: "Ache os pares antes dos outros. Vez de quem acerta!", ok: true, antigo: true },
+  { id: "memoria", nome: "Jogo da Memória", ic: "🃏", jog: "2 a 4", fmt: "1x1 ou galera", tx: "Ache os pares dos temas JA de todos os anos. Quem acerta joga de novo!", ok: true, antigo: true },
   { id: "x1", nome: "X1", ic: "⚔️", jog: "2", fmt: "1 contra 1", tx: "Duelo de perguntas nos dois celulares. Escolham as categorias: quem responder certo primeiro pontua!", destaque: true, ok: true },
   { id: "desconectados", nome: "Os Desconectados", ic: "📵", jog: "5 a 10", fmt: "galera", tx: "Tem infiltrado no retiro! Faça as tarefas, descubra quem derruba o sinal e vote.", destaque: true, ok: true },
+  { id: "cartas", nome: "Conectei!", ic: "🃏", jog: "4 a 8", fmt: "cartas, solo ou duplas", tx: "Junte os trios de gestos e refaça a conexão com Deus, com a família e com os amigos. Cuidado com a Fofoca!", destaque: true, ok: true },
+  { id: "maior", nome: "Quem é o Maior?", ic: "👑", jog: "2 a 8", fmt: "cartas, todos contra todos", tx: "32 personagens da Bíblia, 5 atributos. Escolha o melhor da sua carta e leve as cartas de todo mundo!", destaque: true, ok: true },
   { id: "infiltrado", nome: "Quem é o Infiltrado?", ic: "🕵️", jog: "4 a 10", fmt: "galera em roda", tx: "Todos sabem a palavra, menos um. Deem dicas cara a cara e votem.", ok: true },
   { id: "meiapista", nome: "Meia Pista", ic: "🧩", jog: "2", fmt: "dupla", tx: "Cada celular mostra metade da pista. Só resolve quem conversa!", ok: true },
   { id: "mimica", nome: "Mímica Bíblica", ic: "🎭", jog: "4+", fmt: "equipes", tx: "O celular mostra a palavra só pra quem vai fazer a mímica. 60 segundos!", ok: true },
@@ -408,7 +418,7 @@ function carregarGames(alvo){
     el.innerHTML = `<button class="link gm-voltar" id="gm-voltar">← Todos os games</button><div id="gm-c"></div>`;
     $("#gm-voltar").onclick = () => window.voltarGames();
     const g = GAMES.find(x => x.id === gameAberto);
-    if (g && g.antigo) window.jogosSala("#gm-c"); else window.abrirGame(gameAberto, $("#gm-c")); return;
+    if (g && g.antigo) window.jogosSala("#gm-c", null, g.id); else window.abrirGame(gameAberto, $("#gm-c")); return;
   }
   const card = g => `<button class="gm-card ${g.destaque ? "dest" : ""}" data-g="${g.id}">
       <span class="gm-ic">${g.ic}</span><span class="gm-tx"><b>${esc(g.nome)}</b><small>${esc(g.tx)}</small>
@@ -426,14 +436,17 @@ window.carregarGames = carregarGames;
 function carregarJogos(silencioso){
   const el = $("#aba-c-jogos");
   const rankOk = minhaConta && minhaConta.ranking_publico;
+  const placOk = !!(minhaConta && minhaConta.placar_liberado);   // o placar só aparece depois que o gerente libera
   if (subJogos === "ranking" && !rankOk) subJogos = "placar";
+  if (["placar","gincana"].includes(subJogos) && !placOk) { subJogos = null; el.innerHTML = ""; }
+  if (el.dataset.plac !== String(placOk)) { el.dataset.plac = placOk; if (!subJogos) el.innerHTML = ""; }
   if (subJogos === "jogos") subJogos = "desafios";
   const novo = !$(`#hub-cab-jogos[data-k="${subJogos}"]`);
-  if (!menu(el, "jogos", subJogos, k => { subJogos = k; carregarJogos(); window.scrollTo(0, 0); }, () => { subJogos = null; carregarJogos(); }, x => x[0] !== "ranking" || rankOk,
+  if (!menu(el, "jogos", subJogos, k => { subJogos = k; carregarJogos(); window.scrollTo(0, 0); }, () => { subJogos = null; carregarJogos(); }, x => x[0] === "ranking" ? rankOk : ["placar","gincana"].includes(x[0]) ? placOk : true,
     minhaConta && minhaConta.retrospectiva ? `<button class="btn amarelo" id="jg-retro" style="margin:6px 0 4px">✨ Ver minha retrospectiva do retiro</button>` : "")) return;
   if (silencioso && (!novo && ["enquetes","desafios","jogos"].includes(subJogos))) return;
   if (silencioso && !novo && !["placar","ranking","gincana"].includes(subJogos)) return; // não atrapalha quem está respondendo
-  ({ desafios: () => { $("#jg-c").innerHTML = '<div id="dz-c"></div>'; feDesafios(); }, gincana: () => window.jgGincana(), jogos: () => window.jogosSala("#jg-c"), placar: jgPlacar, ranking: jgRanking, quiz: jgQuiz, enquetes: jgEnquetes, medalhas: () => carregarConquistas("#jg-c") })[subJogos]();
+  ({ desafios: () => { $("#jg-c").innerHTML = '<div id="dz-c"></div>'; feDesafios(); }, gincana: () => window.jgGincana(), jogos: () => window.jogosSala("#jg-c"), placar: jgPlacar, ranking: jgRanking, quiz: jgQuiz, sugestoes: () => window.sugestoesCliente("#jg-c"), medalhas: () => carregarConquistas("#jg-c") })[subJogos]();
 }
 const barrasPlacar = (eq, meu) => { const max = Math.max(1, ...eq.map(e => e.total));
   return eq.map((e, i) => `<div class="barra ${e.grupo === meu ? "eu" : ""}"><div class="n">${i+1}º</div>
@@ -549,6 +562,7 @@ window.irParaNotificacao = function(n){
     if (n.tipo === "seguranca") return aba("clientes");
     if (n.tipo === "suspeita" || n.tipo === "meta") return aba("extrato");
     if (n.tipo === "desafio") { aba("retiro"); return abrirRetiro("desafios"); }
+    if (n.tipo === "sugestao") { aba("retiro"); return abrirRetiro("sugestoes"); }
     if (n.tipo === "amigo") { aba("eu"); return abrirPraMim("amigo"); }
     if (n.tipo === "concurso") { aba("eu"); return abrirPraMim("concurso"); }
     if (n.tipo === "radio") { aba("eu"); return abrirPraMim("radio"); }
@@ -567,7 +581,8 @@ window.irParaNotificacao = function(n){
     case "desafio": subJogos = "desafios"; return trocarAbaC("jogos");
     case "oracao": subFe = "oracao"; return trocarAbaC("fe");
     case "quiz": subJogos = "quiz"; return trocarAbaC("jogos");
-    case "enquete": subJogos = "enquetes"; return trocarAbaC("jogos");
+    case "enquete": case "sugestao": subJogos = "sugestoes"; return trocarAbaC("jogos");
+    case "placar": subJogos = "gincana"; return trocarAbaC("jogos");
     case "ranking": subJogos = !/^Sua equipe/.test(n.titulo || "") && minhaConta && minhaConta.ranking_publico ? "ranking" : "placar"; return trocarAbaC("jogos");
     case "meta": subJogos = "placar"; return trocarAbaC("jogos");
     case "retrospectiva": return abrirRetrospectiva();
@@ -583,47 +598,51 @@ const CARDS_R = [
   ["meditacoes", IC.livro, "Meditações", "Texto do dia"],
   ["videos", SVG('<rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9.5l5 2.5-5 2.5z"/>'), "Vídeos para meditar", "Pastores e convidados"],
   ["gincana", IC.trofeu, "Gincana", "Provas e pontos das equipes"],
-  ["jogos", SVG('<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="15.5" cy="11.5" r="1"/><circle cx="17.5" cy="13.8" r="1"/>'), "Forca e memória", "Prêmio e limite dos jogos antigos"],
+  ["forca", SVG('<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="15.5" cy="11.5" r="1"/><circle cx="17.5" cy="13.8" r="1"/>'), "Forca", "Prêmio e limite por dia"],
+  ["memoria", SVG('<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="15.5" cy="11.5" r="1"/><circle cx="17.5" cy="13.8" r="1"/>'), "Jogo da memória", "Prêmio e limite por dia"],
   ["games", SVG('<path d="M6.5 7h11a4.5 4.5 0 0 1 4.4 5.5l-1 4.4a2.6 2.6 0 0 1-4.5 1.1L14.6 16H9.4l-1.8 2a2.6 2.6 0 0 1-4.5-1.1l-1-4.4A4.5 4.5 0 0 1 6.5 7z"/><path d="M7.5 10.5v3M6 12h3"/>'), "Games", "X1, Desconectados, tabuleiro… prêmios e perguntas"],
-  ["roleta", SVG('<circle cx="12" cy="13" r="8"/><path d="M12 5v16M4 13h16M6.3 7.3l11.4 11.4M17.7 7.3L6.3 18.7"/><path d="M10 2h4l-2 3z"/>'), "Roleta Ágape", "Giro grátis a cada 8 h"],
   ["placar", IC.telao, "Placar no telão", "Com QR para ver por prova"],
-  ["sorteio", SVG('<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 4"/><circle cx="12" cy="12" r="1.5"/>'), "Sorteio", "Roleta de nomes"],
+  ["sorteio", SVG('<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 4"/><circle cx="12" cy="12" r="1.5"/>'), "Sorteio", "Sortear um nome da galera"],
   ["desafios", IC.alvo, "Desafios", "Criar e analisar"],
   ["quiz", IC.quiz, "Quiz bíblico", "Rodadas relâmpago"],
-  ["enquetes", IC.enquete, "Enquetes", "Opinião valendo α$"],
+  ["sugestoes", SVG('<path d="M9 17.5h6M10 21h4"/><path d="M8.8 14.5a6 6 0 1 1 6.4 0c-.6.5-.7 1.2-.7 3h-5c0-1.8-.1-2.5-.7-3z"/>'), "Caixa de sugestões", "Ideias dos acampantes"],
   ["oracao", IC.maos, "Mural de oração", "Editar e excluir pedidos"],
   ["radio", SVG('<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M7 8l10-5"/><circle cx="15" cy="14" r="3"/><path d="M6 12h4M6 16h4"/>'), "Rádio", "Recados e pedidos de música"],
   ["concurso", SVG('<rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2.5h5L16 6"/>'), "Reconeclicado", "Concurso da foto mais criativa"],
   ["memorias", SVG('<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/>'), "Memórias do retiro", "Fotos e vídeos enviados"],
   ["leilao", IC.martelo, "Leilão", "Catálogo com fotos"],
+  ["placarlib", IC.trofeu, "Placar das equipes", ""],
   ["ranking", IC.coroa, "Ranking dos mais ricos", ""],
   ["retro", IC.medalha, "Retrospectiva do retiro", ""],
+  ["avaliacao", SVG('<path d="M4 4h16v12H9l-5 4z"/><path d="M8 8.5h8M8 12h5"/>'), "Que bom, Que pena, Que tal", "Avaliação do retiro"],
   ["amigos", IC.maos, "Amigo de oração", "Revelar e ver quem ora por quem"],
+  ["quit", SVG('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M8 12.2l2.8 2.8L16.5 9.3"/>'), "Contas dos quitados", "Quem já pagou no financeiro"],
   ["lote", SVG('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5"/><path d="M19 8v6M16 11h6"/>'), "Cadastro em lote", "Cole a lista de nomes"],
   ["cartoes", SVG('<rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20M6 15h4"/>'), "Cartões para imprimir", "Usuário e PIN de cada um"],
   ["sub", SVG('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/><path d="M17 4l2 2 3-3"/>'), "Subgerente", "Criar um ajudante"],
+  ["radiolog", SVG('<rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>'), "Equipe da Rádio", "Login da rádio, sem Agapix"],
   ["regras", SVG('<path d="M4 6h16M4 12h10M4 18h6"/><circle cx="18" cy="15" r="3"/>'), "Regras do banco", "Limite diário e subgerente"],
   ["metas", IC.trofeu, "Metas das equipes", "Alvo e prêmio"],
   ["backup", SVG('<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/>'), "Backup / planilha", "Baixar tudo em CSV"]
 ];
 const CATEGORIAS = [
   ["Programação", "Cronograma, check-in, cardápio, meditações e vídeos", ["programacao","cardapio","meditacoes","videos"]],
-  ["Gincana e jogos", "Pontos, jogos, roleta, telão, sorteio, desafios, quiz e enquetes", ["gincana","games","jogos","roleta","placar","sorteio","desafios","quiz","enquetes"]],
+  ["Gincana e jogos", "Pontos, jogos, telão, sorteio, desafios, quiz e sugestões", ["gincana","games","jogos","placar","sorteio","desafios","quiz","sugestoes"]],
   ["Comunidade, rádio e leilão", "Mural, rádio, Reconeclicado, memórias e leilão", ["oracao","radio","concurso","memorias","leilao"]],
-  ["Liberar para os clientes", "Ranking, retrospectiva e amigo de oração", ["ranking","retro","amigos"]],
-  ["Pessoas e banco", "Cadastro, cartões, subgerente, regras, metas e backup", ["lote","cartoes","sub","regras","metas","backup"]]
+  ["Liberar para os clientes", "Placar, avaliação, ranking, retrospectiva e amigo de oração", ["placarlib","avaliacao","ranking","retro","amigos"]],
+  ["Pessoas e banco", "Cadastro, cartões, subgerente, rádio, regras, metas e backup", ["quit","lote","cartoes","sub","radiolog","regras","metas","backup"]]
 ];
-const ACOES_R = { lote: () => abrirCadastroLote(), cartoes: () => cartoesImprimir(null), sub: () => criarSubgerente(), regras: () => abrirRegras(),
-  metas: () => abrirMetas(), backup: () => baixarBackup(), ranking: () => alternarLiberacao("ranking"), retro: () => alternarLiberacao("retrospectiva") };
-let catAberta = 0, cfgCache = null;
+const ACOES_R = { quit: () => contasQuitados(), lote: () => abrirCadastroLote(), cartoes: () => cartoesImprimir(null), sub: () => criarSubgerente(), radiolog: () => window.equipeRadio && equipeRadio(), regras: () => abrirRegras(),
+  metas: () => abrirMetas(), backup: () => baixarBackup(), ranking: () => alternarLiberacao("ranking"), placarlib: () => alternarLiberacao("placar"), retro: () => alternarLiberacao("retrospectiva") };
+let catAberta = 0, cfgCache = null, avCache = null;
 const SETA_VOLTAR = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
 window.abrirRetiro = function(sub){
   subR = sub || null;
   const el = $("#aba-retiro");
   if (!subR) {
     const card = k => { const [, ic, t, s0] = CARDS_R.find(c => c[0] === k);
-      const lig = k === "ranking" ? cfgCache && cfgCache.ranking_publico : k === "retro" ? cfgCache && cfgCache.retrospectiva_liberada : null;
-      const s = lig === null ? s0 : (lig ? '<span class="etq ve">● LIGADO</span>' : '<span class="etq">○ DESLIGADO</span>');
+      const lig = k === "ranking" ? cfgCache && cfgCache.ranking_publico : k === "retro" ? cfgCache && cfgCache.retrospectiva_liberada : k === "placarlib" ? !!(cfgCache && cfgCache.placar_liberado) : null;
+      const s = k === "avaliacao" ? (avCache && window.avEtiqueta ? avEtiqueta(avCache) : s0) : lig === null ? s0 : (lig ? '<span class="etq ve">● LIGADO</span>' : '<span class="etq">○ DESLIGADO</span>');
       return `<button class="card-r" data-r="${k}">${ic}<b>${t}</b><small>${s}</small>${k === "desafios" ? '<span class="badge hidden" id="r-pend"></span>' : ""}</button>`; };
     el.innerHTML = `<div class="pg-tit"><b>Retiro</b><small>Tudo o que você controla no retiro, separado por assunto. Toque num assunto para ver as opções.</small></div>` + CATEGORIAS.map(([t, d, itens], i) => `
       <div class="categoria ${i === catAberta ? "aberta" : ""}" data-cat="${i}">
@@ -633,15 +652,15 @@ window.abrirRetiro = function(sub){
       catAberta = catAberta === i ? -1 : i; $$("#aba-retiro .categoria").forEach(x => x.classList.toggle("aberta", Number(x.dataset.cat) === catAberta)); });
     $$("#aba-retiro [data-r]").forEach(b => b.onclick = () => ACOES_R[b.dataset.r] ? ACOES_R[b.dataset.r]() : abrirRetiro(b.dataset.r));
     rpc("ger_desafios", { p_token: sessao.token }).then(r => { const b = $("#r-pend"); if (b && r.pendentes.length) { b.textContent = r.pendentes.length; b.classList.remove("hidden"); } }).catch(()=>{});
-    if (!abrirRetiro._cfg) { abrirRetiro._cfg = true; rpc("ger_config", { p_token: sessao.token }).then(r => { cfgCache = r.config; if (!subR) abrirRetiro(); }).catch(()=>{}).finally(() => abrirRetiro._cfg = false); }
+    if (!abrirRetiro._cfg) { abrirRetiro._cfg = true; Promise.all([rpc("ger_config", { p_token: sessao.token }), rpc("avaliacao", { p_token: sessao.token }).catch(() => null)]).then(([r, a]) => { cfgCache = r.config; avCache = a; if (!subR) abrirRetiro(); }).catch(()=>{}).finally(() => abrirRetiro._cfg = false); }
     return;
   }
   const t = CARDS_R.find(c => c[0] === subR);
   el.innerHTML = `<div class="hub-cab"><button class="hub-volta" id="r-voltar" type="button" aria-label="Voltar">‹</button><span class="hub-ic r-ic">${t[1]}</span><div><small>Retiro</small><b>${t[2]}</b></div></div><div id="r-c"><div class="vazio">Carregando…</div></div>`;
   $("#r-voltar").onclick = () => abrirRetiro();
   window.scrollTo(0, 0);
-  ({ programacao: gProgramacao, cardapio: gCardapio, desafios: gDesafios, meditacoes: gMeditacoes, quiz: gQuiz, enquetes: gEnquetes,
-     leilao: gLeilao, oracao: gOracao, placar: gPlacar, gincana: () => window.gGincana(), sorteio: () => window.gSorteio(), radio: () => window.estudioRadio("#r-c"), videos: () => window.gVideos("#r-c"), memorias: () => window.memorias("#r-c", true), concurso: () => window.gConcurso("#r-c"), jogos: () => window.gJogos("#r-c"), games: () => window.gGamesPainel("#r-c"), roleta: () => window.gRoleta("#r-c"), amigos: () => window.gAmigos("#r-c") })[subR]();
+  ({ programacao: gProgramacao, cardapio: gCardapio, desafios: gDesafios, meditacoes: gMeditacoes, quiz: gQuiz, sugestoes: () => window.gSugestoes(),
+     leilao: gLeilao, oracao: gOracao, placar: gPlacar, gincana: () => window.gGincana(), sorteio: () => window.gSorteio(), radio: () => window.estudioRadio("#r-c"), videos: () => window.gVideos("#r-c"), memorias: () => window.memorias("#r-c", true), concurso: () => window.gConcurso("#r-c"), forca: () => window.gJogos("#r-c", "forca"), memoria: () => window.gJogos("#r-c", "memoria"), games: () => window.gGamesPainel("#r-c"), amigos: () => window.gAmigos("#r-c"), avaliacao: () => window.gAvaliacao() })[subR]();
 };
 
 /* ---------- PRA MIM: o gerente também participa do retiro ---------- */
@@ -656,27 +675,29 @@ const CARDS_EU = [
 window.abrirPraMim = function(sub){
   const el = $("#aba-eu"); if (!el) return;
   if (!sub) {
-    el.innerHTML = `<div class="pg-tit"><b>Pra mim</b><small>Você também está no retiro, ${esc((sessao.nome || "").split(" ")[0])}! Aqui você participa junto com a galera.</small></div>
+    el.innerHTML = `<div class="pg-tit"><b>Participar também</b><small>Você também está no retiro, ${esc((sessao.nome || "").split(" ")[0])}! Aqui você participa junto com a galera.</small></div>
       <div class="cards-retiro">${CARDS_EU.map(([k, ic, t, s]) => `<button class="card-r" data-eu="${k}">${ic}<b>${t}</b><small>${s}</small></button>`).join("")}</div>`;
     $$("#aba-eu [data-eu]").forEach(b => b.onclick = () => abrirPraMim(b.dataset.eu));
     return;
   }
   const t = CARDS_EU.find(c => c[0] === sub);
-  el.innerHTML = `<div class="hub-cab"><button class="hub-volta" id="eu-voltar" type="button" aria-label="Voltar">‹</button><span class="hub-ic r-ic">${t[1]}</span><div><small>Pra mim</small><b>${t[2]}</b></div></div><div id="eu-c"><div class="vazio">Carregando…</div></div>`;
+  el.innerHTML = `<div class="hub-cab"><button class="hub-volta" id="eu-voltar" type="button" aria-label="Voltar">‹</button><span class="hub-ic r-ic">${t[1]}</span><div><small>Participar também</small><b>${t[2]}</b></div></div><div id="eu-c"><div class="vazio">Carregando…</div></div>`;
   $("#eu-voltar").onclick = () => abrirPraMim();
   window.scrollTo(0, 0);
   const c = $("#eu-c");
   ({ amigo: () => window.amigoOracao(c), concurso: () => window.reconeclicado(c), meditacao: () => feMeditacao(c), radio: () => window.radioCliente(c), scrap: () => window.scrapbook(c), jogos: () => { gameAberto = null; carregarGames(c); } })[sub]();
 };
-window.alternarLiberacao = function(item){
-  const lig = item === "ranking" ? cfgCache && cfgCache.ranking_publico : cfgCache && cfgCache.retrospectiva_liberada;
-  const nome = item === "ranking" ? "o ranking dos mais ricos" : "a retrospectiva do retiro";
-  abrirModal(`<h3>${lig ? "Desligar" : "Ligar"} ${nome}?</h3>
-    <p>${lig ? `Os clientes deixam de ver ${nome} na hora.` : `Todos os clientes passam a ver ${nome} no app na hora${item === "ranking" ? " e recebem um aviso" : " e recebem uma notificação"}.`}</p>
-    <div id="t-erro" class="erro hidden"></div><button class="btn ${lig ? "" : "amarelo"}" id="lb-ok">Sim, ${lig ? "desligar" : "ligar"}</button><button class="btn claro" onclick="fecharModal()">Cancelar</button>`);
+const LIBERAR = { ranking: ["ranking_publico", "o ranking dos mais ricos", "Ranking"], retrospectiva: ["retrospectiva_liberada", "a retrospectiva do retiro", "Retrospectiva"], placar: ["placar_liberado", "o placar das equipes", "Placar"] };
+window.alternarLiberacao = async function(item){
+  const [k, nome, curto] = LIBERAR[item];
+  try { cfgCache = (await rpc("ger_config", { p_token: sessao.token })).config; } catch (e) { return toast(e.message); }
+  const lig = !!cfgCache[k], verbo = item === "placar" ? (lig ? "Esconder" : "Liberar") : (lig ? "Desligar" : "Ligar");
+  abrirModal(`<h3>${verbo} ${nome}?</h3>
+    <p>${lig ? `Os clientes deixam de ver ${nome} na hora.` + (item === "placar" ? " Você pode atualizar os pontos com calma e liberar de novo." : "") : `Todos os clientes passam a ver ${nome} na hora e recebem um aviso.`}</p>
+    <div id="t-erro" class="erro hidden"></div><button class="btn ${lig ? "" : "amarelo"}" id="lb-ok">Sim, ${verbo.toLowerCase()}</button><button class="btn claro" onclick="fecharModal()">Cancelar</button>`);
   $("#lb-ok").onclick = async () => {
     try { cfgCache = await rpc("ger_liberar", { p_token: sessao.token, p_item: item, p_valor: !lig }); fecharModal();
-      toast(`${item === "ranking" ? "Ranking" : "Retrospectiva"} ${!lig ? "ligado(a) para todos ✔" : "desligado(a)"}`); abrirRetiro(); }
+      toast(item === "placar" ? (lig ? "Placar escondido dos clientes" : "Placar liberado para as equipes") : `${curto} ${!lig ? "ligado(a) para todos ✔" : "desligado(a)"}`); abrirRetiro(subR); }
     catch (e) { mostrarErro(e.message); }
   };
 };
@@ -966,7 +987,7 @@ async function gOracao(){
 /* ---------- Placar / telão (gincana + QR para ver por prova) ---------- */
 window.URL_PLACAR = "https://raw.githack.com/viteco02/TESTE/banco-agape/www/index.html#placar";
 async function gPlacar(){
-  const g = await rpc("placar_gincana", {});
+  const g = await rpc("placar_gincana", { p_token: sessao.token });
   const temGincana = g.provas.length > 0;
   $("#r-c").innerHTML = `<button class="btn amarelo" id="pl-telao" style="display:flex;align-items:center;justify-content:center;gap:8px"><span style="width:20px;height:20px;display:inline-flex">${IC.telao}</span>Abrir no telão</button>
     <div class="bloco"><h4>${temGincana ? "Placar da gincana" : "Placar das equipes (α$)"}</h4>${temGincana ? barrasGincana(g.equipes) : (await (async () => { const r = await rpc("placar", { p_token: sessao.token }); return barrasPlacar(r.equipes, null); })())}</div>
@@ -981,7 +1002,7 @@ window.barrasGincana = (eq, meu) => { const max = Math.max(1, ...eq.map(e => e.t
     <div class="b"><i style="width:${Math.max(3, Math.round(100*e.total/max))}%"></i></div></div></div>`).join(""); };
 async function desenharTelao(){
   if (telaoAberto !== "placar") return;
-  try { const g = await rpc("placar_gincana", {}); const c = $("#tl-c"); if (!c) return;
+  try { const g = await rpc("placar_gincana", { p_token: sessao.token }); const c = $("#tl-c"); if (!c) return;
     const gin = g.provas.length > 0, r = gin ? null : await rpc("placar", { p_token: sessao.token });
     c.innerHTML = `<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4vw;align-items:center;text-align:left">
       <div><div class="olho" style="font-size:clamp(13px,1.6vw,18px)">Retiro espiritual ${REC()} 2027</div>

@@ -1,10 +1,10 @@
 {
-  "name": "Banco Ágape",
-  "short_name": "Banco Ágape",
+  "name": "AgaBank",
+  "short_name": "AgaBank",
   "description": "O banco oficial do Retiro Espiritual 2027",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#483A3A",
+  "background_color": "#4A3024",
   "theme_color": "#4A3024",
   "lang": "pt-BR",
   "icons": [

@@ -57,7 +57,10 @@ body.sub #abas-g .in{grid-template-columns:repeat(3,1fr)}
 html.noite{--papel:#1E1612;--creme:#2A201A;--linha:#3D3028;--cafe:#F3E9DC;--marrom:#D9C8B4;--marrom2:#C9B59E;--cinza:#A8968A;--verde:#7FC694}
 html.noite body{background-color:#1E1612;background-image:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px)}
 html.noite input,html.noite select,html.noite textarea{background:#1E1612;color:#F3E9DC;border-color:#3D3028}
+html.noite:not(.gtema) :is(.gx-cod,.qs-eu,.mm-palavra,.tb-aviso,.jg-criar,.jg-cod,.fc-teclas button,.md-item .md-n,.tuto .ilu,.pg-resumo){background:#4A3322;color:#FFF6E8}
+html.noite:not(.gtema) :is(.md-item .md-n,.jg-cod,.tuto .ilu){color:#F5C23F}
 html.noite .topo,html.noite .cartao,html.noite #tela-login,html.noite .telao{background:#2F1D14}
+html.noite:not(.gtema) :is(.topo,.cartao,#tela-login){background:#4A3024}
 html.noite .topo,html.noite .cartao,html.noite .telao{color:#F3E9DC}
 html.noite .cartao .rot{color:var(--mostarda)}
 html.noite .item.eu{background:#3A2C1F!important}
@@ -105,6 +108,7 @@ html.noite .alterna button.on{background:#4A3024;color:#FFFFFF}
 html.noite .alterna button.on.ret{background:var(--mostarda);color:#2F1D14}
 html.noite .seg button{color:#D9C8B4}
 html.noite .tipo.on .ti{color:#2F1D14}
+html.noite:not(.gtema) .tipo:not(.on) .ti{color:#4A3024}
 html.noite .card-r{color:#F3E9DC}
 html.noite .mini.cl{background:#3D3028;color:#F3E9DC}
 html.noite .mini.es{background:var(--mostarda);color:#2F1D14}
@@ -123,8 +127,9 @@ document.head.appendChild(css);
 let somAgapix = null;
 const destravar = () => { try { if (!somAgapix) { somAgapix = new Audio("sons/agapix.wav?v=2"); somAgapix.preload = "auto"; somAgapix.load(); } } catch (e) {} };
 ["pointerdown", "keydown", "touchstart"].forEach(ev => addEventListener(ev, destravar, { passive: true, once: true }));
-window.plim = function(){
+window.plim = function(comSom){
   try { if (navigator.vibrate) navigator.vibrate([30, 40, 60]); } catch (e) {}
+  if (!comSom) return;   // app aberto: só o aviso no topo, sem a voz
   try { destravar(); if (somAgapix) { somAgapix.currentTime = 0; const p = somAgapix.play(); if (p && p.catch) p.catch(() => {}); } } catch (e) {}
 };
 function lerPref(k){ try { return localStorage.getItem("agape_pref_" + k); } catch (e) { return null; } }
@@ -135,7 +140,7 @@ function aplicarTema(){
   const p = lerPref("tema") || "auto", h = new Date().getHours();
   const noite = p === "escuro" || (p === "auto" && (h >= 18 || h < 6));
   document.documentElement.classList.toggle("noite", noite);
-  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = noite ? "#2F1D14" : "#4A3024";
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = "#4A3024";
 }
 aplicarTema(); setInterval(aplicarTema, 60000);
 window.abrirPreferencias = function(){
@@ -146,7 +151,7 @@ window.abrirPreferencias = function(){
     <button class="btn claro" id="pf-teste" style="margin-top:18px">Ouvir o som do Agapix</button>
     <button class="btn amarelo" onclick="fecharModal()">Pronto</button>`);
   $$("#pf-tema button").forEach(b => b.onclick = () => { gravarPref("tema", b.dataset.k); $$("#pf-tema button").forEach(x => x.classList.toggle("on", x === b)); aplicarTema(); });
-  $("#pf-teste").onclick = () => plim();
+  $("#pf-teste").onclick = () => plim(true);
 };
 
 /* ---------------- Cartão do cliente ---------------- */
@@ -178,14 +183,14 @@ window.abrirCartao = function(){
 /* ---------------- Cobrar por QR ---------------- */
 function abrirCobrar(){
   abrirModal(`<h3>Cobrar por QR Code</h3><p>Gere um QR com o valor. Quem pagar só escaneia e confirma.</p>
-    <label>Valor (α$)</label><input id="cb-v" type="number" inputmode="numeric" min="1" placeholder="0">
+    <label>Valor</label><input id="cb-v" type="number" inputmode="numeric" min="1" placeholder="0">
     <div class="valores">${[5,10,20,50].map(v => `<button type="button" class="chip" data-v="${v}">${v}</button>`).join("")}</div>
     <label>Motivo (opcional)</label><input id="cb-m" maxlength="40" placeholder="ex.: metade da pizza">
     <div id="t-erro" class="erro hidden"></div>
     <button class="btn amarelo" id="cb-ok">Gerar QR de cobrança</button><button class="btn claro" onclick="fecharModal()">Cancelar</button>`);
-  $$("#modal-corpo [data-v]").forEach(b => b.onclick = () => { $("#cb-v").value = b.dataset.v; });
+  mascaraValor($("#cb-v")); $$("#modal-corpo [data-v]").forEach(b => b.onclick = () => agSet($("#cb-v"), b.dataset.v));
   $("#cb-ok").onclick = () => {
-    const v = parseInt($("#cb-v").value, 10); if (!v || v <= 0) return mostrarErro("Informe um valor maior que zero.");
+    const v = agV($("#cb-v")); if (!v || v <= 0) return mostrarErro("Informe um valor maior que zero.");
     const m = $("#cb-m").value.trim().replace(/:/g, " ");
     const cod = `AGAPIX-COBRAR:${pad4(minhaConta && minhaConta.numero)}:${v}:${encodeURIComponent(m)}`;
     abrirModal(`<h3 style="text-align:center">Cobrança de ${ag(v)}</h3>${m ? `<p style="text-align:center">${esc(m)}</p>` : ""}
@@ -201,7 +206,7 @@ const TUTO = [
   ["Bem-vindo ao AgaBank!", "Aqui você guarda seus Agapix (α$), a moeda do retiro. Participe das atividades para ganhar.", '<rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20M6 15h4"/>'],
   ["Receber e cobrar", "Toque em Meu cartão e vire para mostrar seu QR Code. Em Cobrar, você gera um QR já com o valor.", '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h7v-4"/>'],
   ["Transferir", "Em Transferir, escaneie o QR de outra pessoa ou digite o número da conta. Todo envio gera um comprovante.", '<path d="M4.5 10.5V9a3 3 0 0 1 3-3H19"/><path d="M15.5 2.5L19.5 6l-4 3.5"/><path d="M19.5 13.5V15a3 3 0 0 1-3 3H5"/><path d="M8.5 14.5L4.5 18l4 3.5"/>'],
-  ["Check-in e muito mais", "Em Retiro › Cronograma, escaneie o QR das atividades. Na Gincana tem desafios, quiz, enquetes e medalhas, e na aba Games tem jogos para a galera!", '<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M8 15l2.5 2.5L16 12"/>']
+  ["Check-in e muito mais", "Em Retiro › Cronograma, escaneie o QR das atividades. Na Gincana tem desafios, quiz, caixa de sugestões e medalhas, e na aba Games tem jogos para a galera!", '<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M8 15l2.5 2.5L16 12"/>']
 ];
 window.abrirTutorial = function(i = 0){
   const [t, d, ic] = TUTO[i], ult = i === TUTO.length - 1;
@@ -274,12 +279,15 @@ async function compartilharImagem(url, nome){
   try { const a = document.createElement("a"); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); toast("Imagem baixada"); } catch (e) { toast("Toque e segure na imagem para salvar."); }
 }
 window.compartilharImagem = compartilharImagem;
-async function fontes(){ try { await setasProntas(); } catch (e) {} try { await Promise.all(["400 40px 'Fjalla One'", "900 40px 'Museo Sans', Montserrat","700 24px 'Museo Sans', Montserrat","800 40px AlfaGrega"].map(f => document.fonts.load(f, "α$"))); } catch (e) {} }
-const F = (p, t) => `${p} ${t}px 'Museo Sans', Montserrat, AlfaGrega, sans-serif`;
+async function fontes(){ try { await setasProntas(); } catch (e) {} try { await Promise.all(["400 40px 'Fjalla One'", "900 40px 'Marva', Montserrat","700 24px 'Marva', Montserrat","800 40px AlfaGrega"].map(f => document.fonts.load(f, "α$"))); } catch (e) {} }
+const F = (p, t) => `${p} ${t}px 'Marva', Montserrat, AlfaGrega, sans-serif`;
+// a marca escrita no canvas: "Aga" forte em creme + "bank" fino em dourado
+window.marcaCanvas = (x, X, Y, tam) => { const al = x.textAlign; x.textAlign = "left"; x.font = F(700, tam); x.fillStyle = "#FBF3E4"; x.fillText("Aga", X, Y);
+  const w = x.measureText("Aga").width; x.font = F(300, tam); x.fillStyle = "#F5C23F"; x.fillText("Bank", X + w + tam * .02, Y); x.textAlign = al; };
 function cabecalho(x, W, sub){
   x.fillStyle = "#4A3024"; x.fillRect(0, 0, W, 170); x.fillStyle = "#F5C23F"; x.fillRect(0, 166, W, 6);
   pintarSetas(x, 50, 44, 24 * 3.4);
-  x.fillStyle = "#fff"; x.font = F(900, 38); x.fillText("AGABANK", 150, 88);
+  marcaCanvas(x, 150, 90, 44);
   x.fillStyle = "#E9DCCF"; x.font = F(600, 20); x.fillText(sub, 150, 122);
 }
 window.comprovanteLote = async function(lote){
@@ -304,8 +312,8 @@ window.comprovanteLote = async function(lote){
     x.fillStyle = "#8C7B6B"; x.font = F(600, 17); x.textAlign = "center"; x.fillText(`Lote ${String(lote).slice(0, 8).toUpperCase()} · AgaBank · Retiro Espiritual 2027`, W / 2, H - 40);
     const url = c.toDataURL("image/png");
     abrirModal(`<h3>Comprovante do pagamento</h3><img class="comprovante-img" src="${url}" alt="Comprovante do lote">
-      <button class="btn amarelo" id="cl-sh">Compartilhar</button><button class="btn claro" onclick="fecharModal()">Fechar</button>`);
-    $("#cl-sh").onclick = () => compartilharImagem(url, `pagamento-agape-${String(lote).slice(0, 8)}.png`);
+      ${barraEnviar()}<button class="btn claro" onclick="fecharModal()">Fechar</button>`);
+    ligarEnviar(() => url, `pagamento-agabank-${String(lote).slice(0, 8)}.jpg`);
   } catch (e) { abrirModal(`<h3>Comprovante</h3><p>${esc(e.message)}</p><button class="btn claro" onclick="fecharModal()">Fechar</button>`); }
 };
 
@@ -358,8 +366,8 @@ async function montarConfig(){
   if (!sessao || sessao.papel !== "gerente") return;
   let el = $("#g-config");
   if (!el) { el = document.createElement("div"); el.id = "g-config"; const conta = $("#aba-conta"); conta.insertBefore(el, conta.lastElementChild); }
-  el.innerHTML = (sessao.nivel === "sub" ? `<div class="bloco"><h4>Você é subgerente</h4><p>Pode pagar até o limite definido pelo gerente e mostrar os QR de check-in na aba Retiro.</p></div>`
-    : `<div class="bloco"><h4>Onde estão as ferramentas?</h4><p>Cadastro em lote, cartões, subgerente, regras, metas, backup, ranking e retrospectiva ficam na aba <b>Retiro</b>, separados por categoria.</p></div>`)
+  el.innerHTML = (sessao.nivel === "sub" ? `<div class="bloco"><h4>Você é subgerente</h4><p>Pode pagar até o limite definido pelo gerente e mostrar os QR de check-in em <b>Funções</b>.</p></div>`
+    : ``)
     + `<button class="btn claro" onclick="abrirPreferencias()">Aparência</button>`;
 }
 window.abrirRegras = async function(){
@@ -421,7 +429,7 @@ function usuarioPara(nome, usados){
   while (usados.has(s) || s.length < 3) s = u + i++;
   usados.add(s); return s;
 }
-window.abrirCadastroLote = abrirCadastroLote;
+window.abrirCadastroLote = abrirCadastroLote; window.usuarioPara = usuarioPara;
 function abrirCadastroLote(){
   abrirModal(`<h3>Cadastro em lote</h3><p>Uma pessoa por linha: <b>Nome; Equipe</b>. Pode colar direto de uma planilha (coluna A nome, coluna B equipe).</p>
     <textarea id="lt-txt" style="min-height:180px" placeholder="Maria Souza; Equipe Café&#10;João Lima; Equipe Mostarda&#10;Ana Clara; Equipe Café"></textarea>
@@ -432,12 +440,14 @@ function abrirCadastroLote(){
     const usados = new Set(contas.map(c => c.usuario));
     const pessoas = $("#lt-txt").value.split(/\r?\n/).map(l => l.trim()).filter(Boolean)
       .map(l => l.split(/\t|;|,/).map(x => x.trim())).filter(([n]) => n && !/^nome$/i.test(n))
-      .map(([nome, grupo]) => ({ nome, grupo: grupo || null, usuario: usuarioPara(nome, usados), pin: String(Math.floor(1000 + Math.random() * 9000)) }));
+      .map(([nome, grupo]) => ({ nome, grupo: grupo || null, usuario: usuarioPara(nome, usados), pin: String(Math.floor(1000 + Math.random() * 9000)), sexo: sexoDoNome(nome) }));
     if (!pessoas.length) return mostrarErro("Cole pelo menos um nome.");
     abrirModal(`<h3>${pessoas.length} pessoa(s) para cadastrar</h3><p>Os usuários e PINs foram gerados. Confira antes de criar.</p>
-      <div class="lista" style="max-height:44vh;overflow:auto;margin:10px 0">${pessoas.map(p => `<div class="item" style="padding:9px 12px"><div class="meio"><div class="t1">${esc(p.nome)}</div>
-        <div class="t2">${esc(p.grupo || "sem equipe")} · @${esc(p.usuario)} · PIN ${p.pin}</div></div></div>`).join("")}</div>
+      <div class="lista" style="max-height:44vh;overflow:auto;margin:10px 0">${pessoas.map((p, i) => `<div class="item sx-l" style="padding:9px 12px"><div class="meio"><div class="t1">${esc(p.nome)}</div>
+        <div class="t2">${esc(p.grupo || "sem equipe")} · @${esc(p.usuario)} · PIN ${p.pin}</div></div>${sexoCampo(p.sexo, "lt-sx" + i)}</div>`).join("")}</div><div id="lt-falta" class="sx-av"></div>
       <div id="t-erro" class="erro hidden"></div><button class="btn amarelo" id="lt-ok">Criar ${pessoas.length} conta(s)</button><button class="btn claro" onclick="fecharModal()">Cancelar</button>`);
+    const conta = () => { const n = pessoas.filter(p => !p.sexo).length; $("#lt-ok").disabled = n > 0; $("#lt-falta").textContent = n ? `Diga se é homem ou mulher: ${n === 1 ? "falta 1 pessoa" : "faltam " + n + " pessoas"}.` : ""; };
+    pessoas.forEach((p, i) => $("#lt-sx" + i).addEventListener("mudou", ev => { p.sexo = ev.target.dataset.sx; conta(); })); conta();
     $("#lt-ok").onclick = async () => {
       const b = $("#lt-ok"); b.disabled = true; b.textContent = "Criando…";
       try {
@@ -471,7 +481,7 @@ async function cartoesImprimir(lista){
       const gr = x.createLinearGradient(X, Y, X + cw, Y + ch); gr.addColorStop(0, "#6B4732"); gr.addColorStop(.5, "#4A3024"); gr.addColorStop(1, "#2F1D14");
       x.fillStyle = gr; x.beginPath(); x.roundRect(X, Y, cw, ch, 22); x.fill();
       pintarSetas(x, X + 24, Y + 22, 24 * 1.6);
-      x.fillStyle = "#fff"; x.font = F(900, 24); x.fillText("AGABANK", X + 70, Y + 48);
+      marcaCanvas(x, X + 70, Y + 50, 28);
       x.fillStyle = "#F5C23F"; x.font = F(900, 26); x.textAlign = "right"; x.fillText("α$", X + cw - 24, Y + 48); x.textAlign = "left";
       x.fillStyle = "#fff"; x.font = F(900, 30); let nome = p.nome; while (x.measureText(nome).width > cw - 48 && nome.length > 4) nome = nome.slice(0, -1); x.fillText(nome, X + 24, Y + 118);
       x.fillStyle = "#E9DCCF"; x.font = F(600, 18); x.fillText(`${p.grupo || "sem equipe"}${p.numero ? " · conta " + pad4(p.numero) : ""}`, X + 24, Y + 146);
@@ -542,36 +552,125 @@ window.ligarVigia = function(){
   AN.vigiar({ url: SUPABASE_URL, key: SUPABASE_KEY, token: sessao.token }).catch(() => {});
 };
 window.desligarVigia = function(){ const AN = alertaNativo(); if (AN) AN.pararVigia().catch(() => {}); };
-/* ---------- Portão: no app do cliente, só entra depois de liberar tudo que o chamado de oração precisa ---------- */
-let _portaoTimer = null;
+
+/* ---------- campo de valor de banco: α$ 1.250,00 ---------- */
+window.agV = el => Number(String(el && el.value || "").replace(/\D/g, "")) || 0;
+window.mascaraValor = function(el, { semMoeda = false } = {}){
+  if (!el || el.dataset.masc) return; el.dataset.masc = "1"; el.type = "text"; el.inputMode = "numeric"; el.autocomplete = "off"; el.removeAttribute("step"); el.removeAttribute("min");
+  let wrap = el.parentNode;
+  if (!semMoeda) { wrap = document.createElement("div"); wrap.className = "vl-campo"; el.parentNode.insertBefore(wrap, el); wrap.innerHTML = `<span class="vl-moeda"><i>α</i>$</span>`; wrap.appendChild(el); }
+  wrap.classList.add("vl-host"); if (el.readOnly) wrap.classList.add("ro");
+  const cent = document.createElement("span"); cent.className = "vl-cent"; cent.textContent = ",00"; wrap.appendChild(cent);
+  const fmt = () => { const d = String(el.value).replace(/\D/g, "").replace(/^0+/, "").slice(0, 7); const t = d ? Number(d).toLocaleString("pt-BR") : "";
+    if (el.value !== t) el.value = t; el.style.width = Math.max(1, (t || "0").length) + .35 + "ch"; wrap.classList.toggle("vazio", !d); };
+  el.addEventListener("input", fmt); el.addEventListener("change", fmt); el._fmt = fmt; fmt();
+  wrap.addEventListener("click", e => { if (e.target !== el) el.focus(); });
+};
+window.agSet = (el, v) => { if (!el) return; el.value = v ? String(v) : ""; if (el._fmt) el._fmt(); };
+
+/* ---------- confirmação final da transferência (deslize para transferir) ---------- */
+window.telaConfirmacao = function({ nome, numero, grupo, valor, msg, saldo }, enviar, voltar){
+  const agora = new Date(), hora = agora.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(",", " ·");
+  abrirModal(`<div class="cf">
+    <div class="cf-topo"><button class="cf-volta" id="cf-volta" aria-label="Voltar">‹</button><b>Revise antes de enviar</b><span></span></div>
+    <div class="cf-valor"><small>Você está transferindo</small><div class="cf-num"><i>α</i>$ <b>${Number(valor).toLocaleString("pt-BR")}</b><em>,00</em></div><span class="cf-gratis">Sem tarifa · na hora</span></div>
+    <div class="cf-quem">
+      <div class="cf-p"><div class="ini">${esc(iniciais(sessao.nome))}</div><div><small>DE</small><b>${esc(sessao.nome)}</b><span>Saldo depois: ${agTxt(saldo - valor)},00</span></div></div>
+      <div class="cf-seta"><i></i></div>
+      <div class="cf-p"><div class="ini cf-dest">${esc(iniciais(nome))}</div><div><small>PARA</small><b>${esc(nome)}</b><span>conta nº ${String(numero).padStart(4, "0")}${grupo ? " · " + esc(grupo) : ""}</span></div></div>
+    </div>
+    <dl class="cf-dl"><dt>Mensagem</dt><dd>${msg ? "“" + esc(msg) + "”" : "—"}</dd><dt>Quando</dt><dd>Agora · ${hora}</dd><dt>Tipo</dt><dd>Transferência Agapix</dd></dl>
+    <div id="t-erro" class="erro hidden"></div>
+    <div class="cf-desliza" id="cf-desliza"><span class="cf-trilho">Deslize para transferir</span><div class="cf-bola" id="cf-bola"><i>α</i></div></div>
+    <small class="cf-aviso">🔒 Depois de enviada, a transferência não pode ser desfeita.</small></div>`);
+  $("#cf-volta").onclick = voltar;
+  const pista = $("#cf-desliza"), bola = $("#cf-bola"); let x0 = null, max = 0, pos = 0, feito = false;
+  const fim = async ok => { if (feito) return; if (!ok) { bola.style.transition = "transform .25s"; bola.style.transform = ""; pista.style.setProperty("--p", 0); return; }
+    feito = true; pista.classList.add("ok"); bola.style.transform = `translateX(${max}px)`; if (navigator.vibrate) navigator.vibrate(40);
+    $(".cf-trilho").textContent = "Enviando…"; try { await enviar(); } catch (e) { feito = false; pista.classList.remove("ok"); $(".cf-trilho").textContent = "Deslize para transferir"; fim(false); mostrarErro(e.message); } };
+  bola.addEventListener("pointerdown", e => { if (feito) return; x0 = e.clientX; max = pista.clientWidth - bola.offsetWidth - 8; bola.setPointerCapture(e.pointerId); bola.style.transition = "none"; });
+  bola.addEventListener("pointermove", e => { if (x0 === null) return; pos = Math.max(0, Math.min(max, e.clientX - x0)); bola.style.transform = `translateX(${pos}px)`; pista.style.setProperty("--p", pos / max); });
+  const solta = () => { if (x0 === null) return; x0 = null; fim(pos >= max * .88); };
+  bola.addEventListener("pointerup", solta); bola.addEventListener("pointercancel", solta);
+  // acessibilidade: tocar duas vezes na bola também confirma
+  bola.addEventListener("dblclick", () => { max = pista.clientWidth - bola.offsetWidth - 8; fim(true); });
+};
+
+/* ---------- presente de boas-vindas: α$ 100 no primeiro acesso, depois de liberar tudo ---------- */
+window.tentarBoasVindas = async function(){
+  try {
+    if (typeof sessao === "undefined" || !sessao || sessao.papel !== "cliente" || $("#portao")) return;
+    const k = "agabank_bv_" + String(sessao.token).slice(0, 12); if (localStorage.getItem(k)) return; localStorage.setItem(k, "1");
+    const r = await rpc("boas_vindas", { p_token: sessao.token }); if (!r || !r.ok) return;
+    if (window.carregarCliente) carregarCliente();
+    const el = document.createElement("div"); el.id = "bv"; el.innerHTML = `<div class="bv-luz"></div><div class="bv-in">
+      <div class="bv-moeda">α</div><small>CONTA ATIVADA</small><h2>Parabéns, ${esc(sessao.nome.split(" ")[0])}!</h2>
+      <p>Você liberou tudo e entrou no AgaBank pela primeira vez. Aqui está o seu presente de boas-vindas:</p>
+      <div class="bv-valor"><i>α</i>$ <b id="bv-n">0</b><em>,00</em></div>
+      <button class="btn amarelo" id="bv-ok">Ver meu saldo</button></div>`;
+    document.body.appendChild(el); if (window.confete) confete(); if (navigator.vibrate) navigator.vibrate([40, 60, 120]);
+    const alvo = r.valor, t0 = performance.now(); const conta = t => { const p = Math.min(1, (t - t0) / 1400), v = Math.round(alvo * (1 - Math.pow(1 - p, 3))); const n = $("#bv-n"); if (n) n.textContent = v.toLocaleString("pt-BR"); if (p < 1) requestAnimationFrame(conta); };
+    setTimeout(() => requestAnimationFrame(t => { const t1 = t; requestAnimationFrame(tt => conta(tt - (t1 - t0))); }), 700);
+    $("#bv-ok").onclick = () => { el.classList.add("sai"); setTimeout(() => el.remove(), 350); };
+  } catch (e) {}
+};
+
+/* ---------- Portão: o app fica TRAVADO até liberar todas as permissões (qualquer login, até na tela de entrar) ---------- */
+let _portaoTimer = null, _portaoRodando = false;
+const PORTAO_ITENS = [
+  ["notificacoes", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>', "Notificações", "Avisa quando chega Agapix, desafio ou recado.", "Permitir"],
+  ["bateria", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="16" height="10" rx="2.5"/><path d="M21.5 10.5v3M6 10.500v3M9.500 10.500v3M12.500 10.500v3"/></svg>', "Segundo plano", "Os avisos chegam mesmo com a tela desligada.", "Permitir"],
+  ["telaCheia", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.500" width="12" height="19" rx="2.500"/><path d="M12 7v5M12 15.500v.01"/></svg>', "Alerta em tela cheia", "O chamado de oração aparece na hora. Ative o AgaBank na lista.", "Ativar"],
+  ["camera", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l2-3h6l2 3h3a1.500 1.500 0 0 1 1.500 1.500V18a1.500 1.500 0 0 1-1.500 1.500H4A1.500 1.500 0 0 1 2.500 18V8.500A1.500 1.500 0 0 1 4 7z"/><circle cx="12" cy="13" r="3.500"/></svg>', "Câmera", "Lê o QR Code para pagar e fazer check-in.", "Permitir"],
+];
+function pedirItem(AN, k){
+  if (k === "notificacoes") return AN.pedirNotificacoes();
+  if (k === "bateria") return AN.pedirBateria();
+  if (k === "telaCheia") return AN.abrirAjusteTelaCheia();
+  if (k === "camera") { const n = Number(localStorage.getItem("agape_pedidos_cam") || 0); localStorage.setItem("agape_pedidos_cam", n + 1);
+    return AN.pedirCamera({ ajustes: n >= 2 }); }
+}
 window.portaoPermissoes = async function(){
-  const AN = alertaNativo(); if (!AN || !sessao || sessao.papel !== "cliente") return true;
-  let st; try { st = await AN.status(); } catch (e) { return true; }
-  if (st.notificacoes && st.bateria && st.telaCheia) { const p = $("#portao"); if (p) p.remove(); clearInterval(_portaoTimer); return true; }
+  const AN = alertaNativo() || window.__alertaDemo; if (!AN) { setTimeout(() => window.tentarBoasVindas && tentarBoasVindas(), 600); return true; }
+  if (document.getElementById("abertura")) { clearTimeout(window._portaoEspera); window._portaoEspera = setTimeout(portaoPermissoes, 400); return false; }   // deixa a abertura terminar   // navegador comum: não há o que liberar (o protótipo simula)
+  if (_portaoRodando) return !$("#portao"); _portaoRodando = true;
+  let st; try { st = await AN.status(); } catch (e) { _portaoRodando = false; return true; } finally { _portaoRodando = false; }
+  const falta = PORTAO_ITENS.filter(p => !st[p[0]]);
+  if (!falta.length) {
+    const p = $("#portao"); if (p) { p.remove(); toast("Tudo liberado! Bem-vindo ao AgaBank 🙌"); }
+    clearInterval(_portaoTimer); _portaoTimer = null; document.documentElement.classList.remove("travado"); setTimeout(() => window.tentarBoasVindas && tentarBoasVindas(), 600); return true;
+  }
+  document.documentElement.classList.add("travado");
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   let el = $("#portao");
-  if (!el) { el = document.createElement("div"); el.id = "portao"; document.body.appendChild(el); }
-  const passos = [
-    ["notificacoes", "Notificações", "Para avisar quando você receber Agapix, novos desafios e avisos do retiro.", "Permitir", () => AN.pedirNotificacoes()],
-    ["bateria", "Sem restrição de bateria", "Para o app continuar conectado com a tela desligada. Toque em Permitir na janela que abrir.", "Permitir", () => AN.pedirBateria()],
-    ["telaCheia", "Alerta em tela cheia", "Para o chamado de oração abrir na sua tela na hora, mesmo bloqueada. Ative o AgaBank na lista.", "Ativar", () => AN.abrirAjusteTelaCheia()],
-  ];
-  const faltam = passos.filter(p => !st[p[0]]).length;
-  el.innerHTML = `<div class="pt-in"><div class="pt-selo">${document.querySelector(".marca .selo") ? document.querySelector(".marca .selo").innerHTML : ""}</div>
-    <h2>Falta pouco, ${esc((sessao.nome || "").split(" ")[0])}!</h2>
-    <p class="pt-sub">O AgaBank avisa na hora quando chega Agapix e quando é o <b>momento de oração</b> do retiro — mesmo com o celular bloqueado. Para isso, libere ${faltam === 1 ? "o item abaixo" : "os itens abaixo"}. Só leva um minuto.</p>
-    ${passos.map((p, i) => `<div class="pt-passo ${st[p[0]] ? "ok" : ""}"><div class="pt-n">${st[p[0]] ? "✓" : i + 1}</div>
-      <div class="pt-tx"><b>${p[1]}</b><small>${st[p[0]] ? "Pronto!" : p[2]}</small></div>
-      ${st[p[0]] ? "" : `<button class="btn amarelo" data-pp="${i}">${p[3]}</button>`}</div>`).join("")}
+  if (!el) { el = document.createElement("div"); el.id = "portao"; document.body.appendChild(el);
+    // nada atrás do portão recebe toque ou teclado
+    ["pointerdown", "touchstart", "click", "keydown"].forEach(ev => el.addEventListener(ev, e => e.stopPropagation()));
+  }
+  const nome = typeof sessao !== "undefined" && sessao && sessao.nome ? ", " + esc(sessao.nome.split(" ")[0]) : "";
+  const feitos = PORTAO_ITENS.length - falta.length;
+  const marca = nome + "|" + PORTAO_ITENS.map(p => st[p[0]] ? 1 : 0).join(""); if (el.dataset.st === marca) return false; el.dataset.st = marca;   // nada mudou: não redesenha
+  // mesma cara da abertura e do login: fundo, logo do tema e cartão de papel
+  el.innerHTML = `<div class="pt-in"><div class="marca-login"><span class="moeda-marca">α</span><div><span class="wm"><b>Aga</b><i>Bank</i></span><small class="frase">Reconectados 2027</small></div></div>
+    <img class="pt-logo" src="img/reconectados.png" alt="Reconectados" width="692" height="336">
+    <div class="cartao-papel"><h2>Prepare seu celular${nome}</h2>
+    <p class="pt-sub">O AgaBank precisa das quatro permissões para funcionar no retiro. Libere todas para entrar.</p>
+    <div class="pt-barra"><i style="width:${Math.round(feitos / PORTAO_ITENS.length * 100)}%"></i></div>
+    <div class="pt-cont">${feitos} de ${PORTAO_ITENS.length} liberadas</div>
+    ${PORTAO_ITENS.map(p => `<div class="pt-passo ${st[p[0]] ? "ok" : ""}"><div class="pt-n">${st[p[0]] ? "✓" : p[1]}</div>
+      <div class="pt-tx"><b>${p[2]}</b><small>${st[p[0]] ? "Liberada" : p[3]}</small></div>
+      ${st[p[0]] ? "" : `<button class="btn amarelo" data-pk="${p[0]}">${p[4]}</button>`}</div>`).join("")}
     <button class="btn claro pt-pronto" id="pt-conf">Já liberei, conferir</button>
-    <button class="pt-sair" id="pt-sair">Sair da conta</button></div>`;
-  $$("#portao [data-pp]").forEach(b => b.onclick = () => passos[Number(b.dataset.pp)][4]());
-  $("#pt-conf").onclick = () => portaoPermissoes().then(ok => { if (!ok) toast("Ainda falta liberar um item."); });
-  $("#pt-sair").onclick = () => { const p = $("#portao"); if (p) p.remove(); clearInterval(_portaoTimer); sair(); };
-  clearInterval(_portaoTimer);
-  _portaoTimer = setInterval(() => { if (!document.hidden && $("#portao")) portaoPermissoes().then(ok => { if (ok) toast("Tudo pronto! Bem-vindo ao AgaBank 🙌"); }); }, 1500);
+    <p class="pt-dica">A janela não abriu? Vá em <b>Configurações › Apps › AgaBank</b> e libere por lá.</p></div></div>`;
+  $$("#portao [data-pk]").forEach(b => b.onclick = () => { try { pedirItem(AN, b.dataset.pk); } catch (e) {} });
+  $("#pt-conf").onclick = () => portaoPermissoes().then(ok => { if (!ok) toast("Ainda falta liberar " + (falta.length === 1 ? "1 item." : falta.length + " itens.")); });
+  if (!_portaoTimer) _portaoTimer = setInterval(() => { if (!document.hidden) portaoPermissoes(); }, 1500);
   return false;
 };
-document.addEventListener("visibilitychange", () => { if (!document.hidden && $("#portao")) portaoPermissoes(); });
+// confere ao abrir o app, ao voltar dos ajustes do Android e a cada retomada (se alguém revogar depois, trava de novo)
+document.addEventListener("visibilitychange", () => { if (!document.hidden) portaoPermissoes(); });
+addEventListener("focus", () => portaoPermissoes());
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => portaoPermissoes()); else setTimeout(() => portaoPermissoes(), 0);
 window.conferirTelaCheia = async function(){
   const AN = alertaNativo(); if (!AN || !sessao || sessao.papel !== "cliente") return;
   try { const r = await AN.status(); if (r.telaCheia && r.bateria) return;
@@ -589,10 +688,10 @@ window.alertaOracao = function(n){
   if (!sessao || sessao.papel !== "cliente" || $("#alerta-oracao")) return;
   const el = document.createElement("div"); el.id = "alerta-oracao"; el.setAttribute("role", "alertdialog");
   el.innerHTML = `<div class="ao-faixa">⚠ Alerta extremo · AgaBank</div>
-    <div class="ao-ic">🚨</div><div class="ao-sub" style="margin-top:14px">Retiro ${REC()} 2027</div>
-    <h1>Momento de<br>oração</h1>
+    <div class="ao-ic">${/PROGRAMA/i.test(n.titulo || "") ? "📣" : "🚨"}</div><div class="ao-sub" style="margin-top:14px">Retiro ${REC()} 2027</div>
+    <h1>${/PROGRAMA/i.test(n.titulo || "") ? "A programação<br>vai começar" : "Momento de<br>oração"}</h1>
     <div class="ao-msg">${esc(n.corpo || "Pare o que está fazendo e dirija-se agora ao local de oração.")}</div>
-    <button class="ao-ok" id="ao-ok">🙏 ESTOU INDO</button>
+    <button class="ao-ok" id="ao-ok">${/PROGRAMA/i.test(n.titulo || "") ? "🏃 ESTOU INDO" : "🙏 ESTOU INDO"}</button>
     <div class="ao-hora">Chamado às ${hora(n.criado_em)}</div>`;
   document.body.appendChild(el);
   const AN = alertaNativo();
@@ -631,7 +730,7 @@ const _abrirRetiro2 = window.abrirRetiro;
 window.abrirRetiro = function(sub){
   const r = _abrirRetiro2(sub);
   const el = $("#aba-retiro");
-  if (el && !$("#btn-sirene") && (!sub || (sessao && sessao.nivel === "sub"))) { el.insertAdjacentHTML("afterbegin", botaoSirene()); $("#btn-sirene").onclick = chamadoOracao; }
+  // o chamado de oração agora fica só em Mais › Ao vivo (Chamados de emergência)
   return r;
 };
 
@@ -646,7 +745,7 @@ window.abrirRetrospectiva = async function(){
     const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#5E3E2E"); g.addColorStop(.55, "#4A3024"); g.addColorStop(1, "#2A1810"); x.fillStyle = g; x.fillRect(0, 0, W, H);
     for (let i = 0; i < 26; i++) { const cx = (i * 211) % W, cy = 260 + ((i * 397) % 1500), rr = 10 + (i % 5) * 6; x.fillStyle = "rgba(245,194,63,.07)"; x.beginPath(); x.arc(cx, cy, rr, 0, 7); x.fill(); }
     pintarSetas(x, 80, 100, 24 * 4);
-    x.fillStyle = "#fff"; x.font = F(900, 44); x.fillText("AGABANK", 200, 160);
+    marcaCanvas(x, 200, 162, 54);
     x.fillStyle = "#F5C23F"; x.font = F(800, 30); linhaRec(x, "RETROSPECTIVA ·", "2027", 80, 290, 30, false, "left");
     x.fillStyle = "#fff"; x.font = F(900, 76); let nome = r.nome; while (x.measureText(nome).width > W - 160) nome = nome.slice(0, -1); x.fillText(nome, 80, 400);
     x.fillStyle = "#E9DCCF"; x.font = F(600, 34); x.fillText(r.grupo ? `${r.grupo} · ${r.posicao_equipe || "–"}º lugar entre as equipes` : "Retiro Espiritual 2027", 80, 456);
@@ -660,11 +759,11 @@ window.abrirRetrospectiva = async function(){
     x.fillStyle = "#F5C23F"; x.beginPath(); x.roundRect(80, 1580, W - 160, 150, 30); x.fill();
     x.fillStyle = "#2F1D14"; x.font = F(900, 44); x.fillText(`Terminou em ${r.posicao}º de ${r.total_clientes}`, 120, 1650);
     x.font = F(700, 30); x.fillText(`Saldo final α$ ${fmt(r.saldo)} · enviou α$ ${fmt(r.enviou)} para os outros`, 120, 1700);
-    x.fillStyle = "#E9DCCF"; x.font = F(600, 28); x.textAlign = "center"; x.fillText("O banco oficial do Retiro Espiritual 2027", W / 2, H - 80);
+    x.fillStyle = "#E9DCCF"; x.font = F(600, 28); x.textAlign = "center"; x.fillText("AgaBank · Reconectados 2027", W / 2, H - 80);
     const url = c.toDataURL("image/png");
     abrirModal(`<h3 style="text-align:center">Sua retrospectiva</h3><img class="retro-img" src="${url}" alt="Retrospectiva do retiro de ${esc(r.nome)}">
-      <button class="btn amarelo" id="rt-sh">Compartilhar nos stories</button><button class="btn claro" onclick="fecharModal()">Fechar</button>`);
-    $("#rt-sh").onclick = () => compartilharImagem(url, "retrospectiva-reconectados-2027.png");
+      ${barraEnviar()}<button class="btn claro" onclick="fecharModal()">Fechar</button>`);
+    ligarEnviar(() => url, "retrospectiva-reconectados-2027.jpg");
   } catch (e) { abrirModal(`<h3>Retrospectiva</h3><p>${esc(e.message)}</p><button class="btn claro" onclick="fecharModal()">Fechar</button>`); }
 };
 
@@ -673,7 +772,7 @@ const _iniciar2 = iniciar;
 iniciar = function(){
   _iniciar2();
   if (sessao && sessao.papel === "cliente" && lerPref("tutorial") !== "visto") setTimeout(() => { if ($("#modal").classList.contains("hidden")) abrirTutorial(0); }, 3300);
-  if (sessao && sessao.papel === "gerente") { const pag = $('#abas-g [data-aba="enviar"]'); if (pag && !pag.classList.contains("ativa")) pag.click();
+  if (sessao && sessao.papel === "gerente") { const ini = $('#abas-g [data-aba="inicio"]'); if (ini && !ini.classList.contains("ativa")) ini.click();
     setTimeout(() => { filaPagamentos.mostrar(); carregarRecentes(); filaPagamentos.processar(); }, 600); }
 };
 // menu do cliente: preferências e tutorial
@@ -723,7 +822,7 @@ html.noite .cat-seta{background:#3D3028}
 .tab-gincana tfoot td{font-weight:900;border-top:2px solid var(--cafe)}
 .btn.perigo{background:#B23A1E;color:#fff;border-color:#B23A1E}
 .ativ-ed{cursor:pointer}
-.toast{z-index:1000 !important}
+.toast{z-index:6000 !important}
 .aviso-pix{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));z-index:999;width:min(94vw,460px);display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:20px;
   background:#FFFBF4;color:#2F1D14;box-shadow:0 18px 40px -12px rgba(0,0,0,.55);transform:translate(-50%,-140%);transition:transform .45s cubic-bezier(.2,1.3,.4,1);cursor:pointer}
 .aviso-pix.on{transform:translate(-50%,0)}
@@ -746,19 +845,22 @@ html.noite .cat-seta{background:#3D3028}
 .btn-sirene .sir-ic{font-size:34px;animation:ao-pula 1.2s ease-in-out infinite}
 .btn-sirene b{display:block;font-size:17px;font-weight:900;letter-spacing:.02em;text-transform:uppercase}
 .btn-sirene small{display:block;font-size:12.5px;opacity:.9;margin-top:2px;font-weight:600}
-#portao{position:fixed;inset:0;z-index:2500;background:var(--papel);overflow:auto;padding:calc(26px + env(safe-area-inset-top)) 20px calc(26px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center}
-#portao .pt-in{width:100%;max-width:440px}
-#portao .pt-selo{width:72px;height:72px;border-radius:20px;background:#2F1D14;display:grid;place-items:center;margin:0 auto 14px}#portao .pt-selo svg{width:44px;height:44px}
-#portao h2{text-align:center;font-size:23px;font-weight:900;margin:0 0 6px}
-#portao .pt-sub{text-align:center;color:var(--marrom);font-size:14.5px;line-height:1.45;margin:0 0 18px}
-#portao .pt-passo{display:flex;gap:12px;align-items:center;background:var(--creme);border:1px solid var(--linha);border-radius:16px;padding:14px;margin-top:10px}
-#portao .pt-passo.ok{border-color:#7FC694}
-#portao .pt-n{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:900;background:var(--mostarda);color:#2F1D14}
+#portao{position:fixed;inset:0;z-index:5000;background:#4A3024;color:#fff;overflow:auto;padding:calc(22px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom))}
+#portao .pt-in{width:100%;max-width:420px;margin:0 auto}
+#portao .pt-logo{display:block;width:78%;max-width:300px;height:auto;margin:14px auto 18px}
+#portao .cartao-papel{background:#FCF6EC;color:#4A3024;border-color:transparent;padding:18px 16px}
+#portao h2{text-align:center;font-size:23px;margin:0 0 6px;color:inherit}
+#portao .pt-sub{text-align:center;color:#5E3E2E;font-size:14.5px;line-height:1.4;margin:0 0 14px}
+#portao .pt-passo{display:flex;gap:12px;align-items:center;padding:11px 0;border-top:1px solid #E9DDCB}
+#portao .pt-n{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:900;background:#4A3024;color:#F5C23F}#portao .pt-n svg{width:21px;height:21px}
 #portao .pt-passo.ok .pt-n{background:#2E7D4F;color:#fff}
-#portao .pt-tx{flex:1;min-width:0}#portao .pt-tx b{display:block;font-size:15px}#portao .pt-tx small{display:block;color:var(--cinza);font-size:12.5px;margin-top:2px;line-height:1.35}
+#portao .pt-tx{flex:1;min-width:0}#portao .pt-tx b{display:block;font-size:15px}#portao .pt-tx small{display:block;color:#6B5040;font-size:12.5px;margin-top:2px;line-height:1.35}
 #portao .pt-passo button{flex:none;width:auto;padding:10px 14px;font-size:14px;margin:0}
-#portao .pt-pronto{margin-top:18px}
-#portao .pt-sair{display:block;margin:16px auto 0;background:none;border:0;color:var(--cinza);font:inherit;font-size:13px;text-decoration:underline}
+#portao .pt-pronto{margin-top:12px;color:#4A3024;border-color:#E3D5C0}
+#portao .pt-barra{height:8px;border-radius:8px;background:#E9DDCB;overflow:hidden}#portao .pt-barra i{display:block;height:100%;background:#2E7D4F;transition:width .4s}
+#portao .pt-cont{text-align:right;font-size:12.5px;color:#6B5040;margin:4px 2px 6px;font-weight:700}
+#portao .pt-dica{text-align:center;color:#6B5040;font-size:12.5px;line-height:1.4;margin:12px 4px 0}
+html.travado,html.travado body{overflow:hidden!important}
 #placar-publico{position:fixed;inset:0;z-index:90;overflow:auto;background:var(--papel)}
 `;
 document.head.appendChild(css2);
@@ -772,19 +874,21 @@ function tabelaGincana(g){
     <tfoot><tr><td>Total</td>${g.equipes.map(e => `<td>${fmt(e.total)}</td>`).join("")}</tr></tfoot></table></div>`;
 }
 window.jgGincana = async function(){
-  try { const g = await rpc("placar_gincana", {}), meu = minhaConta && minhaConta.grupo;
+  try { const g = await rpc("placar_gincana", { p_token: sessao.token }), meu = minhaConta && minhaConta.grupo;
     $("#jg-c").innerHTML = `<div class="bloco"><h4>Placar da gincana</h4>${g.equipes.length ? barrasGincana(g.equipes, meu) : "<p>Sem equipes ainda.</p>"}</div>
       <div class="bloco"><h4>Pontos por prova</h4>${tabelaGincana(g)}</div>`;
   } catch (e) { $("#jg-c").innerHTML = `<div class="vazio">${esc(e.message)}</div>`; }
 };
 window.gGincana = async function(){
-  const g = await rpc("placar_gincana", {});
+  const g = await rpc("placar_gincana", { p_token: sessao.token }), lib = !!(await rpc("ger_config", { p_token: sessao.token }).catch(() => ({ config: {} }))).config.placar_liberado;
   const grupos = [...new Set([...contas.filter(c => c.papel === "cliente" && c.ativo).map(c => c.grupo).filter(Boolean), ...g.equipes.map(e => e.grupo)])].sort();
   $("#r-c").innerHTML = `<button class="btn amarelo" id="gi-nova">+ Nova prova</button>
+    <div class="bloco"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h4>O que os clientes veem</h4><span class="etq ${lib ? "ve" : ""}">${lib ? "liberado" : "escondido"}</span></div>
+      <p>${lib ? "As equipes estão vendo o placar, e ele muda na hora em que você lança pontos." : "O placar está escondido. Lance os pontos com calma e libere quando quiser."}</p><button class="btn ${lib ? "claro" : "amarelo"}" id="gi-lib">${lib ? "Esconder placar das equipes" : "Liberar placar para as equipes verem"}</button></div>
     <div class="bloco"><h4>Placar</h4>${g.equipes.length ? barrasGincana(g.equipes) : "<p>Sem equipes ainda.</p>"}</div>
     ${g.provas.length ? `<h2>Provas</h2><div class="lista">${g.provas.map(p => `<div class="lote-item"><div style="flex:1;min-width:0"><div style="font-weight:800">${esc(p.nome)}</div>
       <div style="font-size:12.5px;color:var(--cinza)">${Object.keys(p.pontos).length ? Object.entries(p.pontos).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${esc(k)}: ${v}`).join(" · ") : "sem pontos ainda"}</div></div>
-      <button class="mini" data-pt="${p.id}">Lançar pontos</button><button class="mini cl" data-ep="${p.id}">✎</button></div>`).join("")}</div>` : '<div class="vazio">Crie as provas da gincana e lance os pontos de cada equipe. O placar do telão e o dos clientes se atualizam sozinhos.</div>'}`;
+      <button class="mini" data-pt="${p.id}">Lançar pontos</button><button class="mini cl" data-ep="${p.id}">✎</button></div>`).join("")}</div>` : '<div class="vazio">Crie as provas da gincana e lance os pontos de cada equipe. O placar do telão se atualiza sozinho.</div>'}`;
   const formProva = p => { abrirModal(`<h3>${p ? "Editar prova" : "Nova prova"}</h3>
       <label>Nome da prova</label><input id="gp-n" maxlength="60" value="${esc(p ? p.nome : "")}" placeholder="ex.: Corrida do saco">
       <label>Descrição (opcional)</label><input id="gp-d" maxlength="140" value="${esc(p && p.descricao || "")}">
@@ -799,7 +903,7 @@ window.gGincana = async function(){
     $("#gl-ok").onclick = async () => { const pts = {}; $$("#modal-corpo [data-g]").forEach(i => { if (i.value !== "") pts[i.dataset.g] = Number(i.value); });
       try { await rpc("ger_pontuar_prova", { p_token: sessao.token, p_prova: p.id, p_pontos: pts }); fecharModal(); toast("Pontos lançados ✔"); gGincana(); } catch (e) { mostrarErro(e.message); } };
     const _f = fecharModal; };
-  $("#gi-nova").onclick = () => formProva(null);
+  $("#gi-nova").onclick = () => formProva(null); $("#gi-lib").onclick = () => alternarLiberacao("placar");
   $$("#r-c [data-pt]").forEach(b => b.onclick = () => lancar(g.provas.find(p => String(p.id) === b.dataset.pt)));
   $$("#r-c [data-ep]").forEach(b => b.onclick = () => formProva(g.provas.find(p => String(p.id) === b.dataset.ep)));
 };
@@ -809,10 +913,10 @@ async function placarPublico(){
   let el = $("#placar-publico");
   if (!el) { el = document.createElement("div"); el.id = "placar-publico"; document.body.appendChild(el); }
   try { const g = await rpc("placar_gincana", {});
-    el.innerHTML = `<header class="topo"><div class="in"><div class="marca"><div class="selo">${document.querySelector(".marca .selo").innerHTML}</div><div><b>AgaBank</b><small>Placar da gincana</small></div></div>
+    el.innerHTML = `<header class="topo"><div class="in"><div class="marca"><div class="selo">${document.querySelector(".marca .selo").innerHTML}</div><div><span class="wm"><b>Aga</b><i>Bank</i></span><small>Placar da gincana</small></div></div>
       <button class="icone-btn" id="pp-x" aria-label="Fechar">✕</button></div></header>
-      <div class="wrap"><div class="bloco"><h4>Classificação</h4>${g.equipes.length ? barrasGincana(g.equipes) : "<p>Sem pontos ainda.</p>"}</div>
-      <div class="bloco"><h4>Pontos por prova</h4>${tabelaGincana(g)}</div>
+      <div class="wrap">${g.liberado === false ? `<div class="bloco"><h4>O placar ainda não foi liberado</h4><p>Ele aparece aqui assim que a direção do retiro liberar.</p></div>` : ""}<div class="bloco ${g.liberado === false ? "hidden" : ""}"><h4>Classificação</h4>${g.equipes.length ? barrasGincana(g.equipes) : "<p>Sem pontos ainda.</p>"}</div>
+      <div class="bloco ${g.liberado === false ? "hidden" : ""}"><h4>Pontos por prova</h4>${tabelaGincana(g)}</div>
       <p style="text-align:center;font-size:12.5px;color:var(--cinza)">Atualizado às ${hora(g.atualizado)} · atualiza sozinho</p></div>`;
     $("#pp-x").onclick = () => { el.remove(); clearInterval(placarPublico._t); if (location.hash === "#placar") history.replaceState(null, "", location.pathname + location.search); };
   } catch (e) { el.innerHTML = `<div class="wrap"><div class="vazio">Não consegui carregar o placar. Confira a internet.</div></div>`; }
