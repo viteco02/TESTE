@@ -290,15 +290,48 @@ desenharModelos();
 // escanear o QR do cartão da pessoa para escolher quem recebe
 const _tratarQR = tratarQR;
 tratarQR = function(cod){ if (window._qrGerente) { const f = window._qrGerente; window._qrGerente = null; return f(cod); } return _tratarQR(cod); };
-function escanearPagar(){
-  window._qrGerente = cod => { const n = lerCodigo(cod) || cod; const c = contas.find(x => x.papel === "cliente" && x.ativo && (String(x.numero) === String(+n) || x.usuario === n));
-    if (!c) { window._qrGerente = null; return mostrarErro("QR Code não é de um acampante."); }
-    selecionados.add(c.id); desenharPessoas(); fecharModal(); if (navigator.vibrate) navigator.vibrate(60); toast(`✓ ${c.nome} escolhido(a)`); };
-  abrirScanner("Escanear o cartão", "Aponte para o QR Code do cartão ou do app da pessoa.");
+/* lê qualquer QR do AgaBank: cartão, crachá, "receber" e cobrança (que já traz valor e motivo) */
+function lerQRPessoa(cod){
+  const t = String(cod || "").trim();
+  if (/^AGAPIX-CHECKIN:/i.test(t)) return { erro: "Este é o QR de check-in de uma atividade", ajuda: "Peça para a pessoa abrir “Meu cartão” no app e tocar nele para virar." };
+  if (/^AGAPIX-COBRAR:/i.test(t)) { const [, n, v, ...m] = t.split(":"); let mot = m.join(":"); try { mot = decodeURIComponent(mot); } catch (e) {} return { conta: n, valor: Math.max(0, parseInt(v, 10) || 0), motivo: mot.slice(0, 80) }; }
+  const n = lerCodigo(t); return n ? { conta: n } : { erro: "Este QR Code não é do AgaBank", ajuda: "Use o QR do cartão, do crachá ou de uma cobrança feita no app." };
 }
+const acharConta = n => { const u = String(n).trim().toLowerCase().replace(/^@/, ""), num = u.replace(/\D/g, ""); return contas.find(x => x.usuario === u) || (num ? contas.find(x => +x.numero === +num) : null); };
+function avisoQR(titulo, texto){
+  abrirModal(`<div class="qrp"><i class="qrp-no">!</i><h3>${esc(titulo)}</h3><p>${esc(texto)}</p></div>
+    <button class="btn amarelo" id="qrp-de-novo">📷 Escanear de novo</button><button class="btn claro" onclick="fecharModal()">Escolher pela lista</button>`);
+  $("#qrp-de-novo").onclick = escanearPagar;
+}
+async function lidoQR(cod){
+  window._qrGerente = null; pararCamera(); const q = lerQRPessoa(cod); if (q.erro) return avisoQR(q.erro, q.ajuda);
+  let c = acharConta(q.conta);
+  if (!c || !c.ativo || c.papel !== "cliente") { try { contas = await rpc("ger_contas", { p_token: sessao.token }); } catch (e) { if (!c) return avisoQR("Sem conexão", "Não consegui procurar essa conta agora. Confira a internet e tente de novo."); } c = acharConta(q.conta); }   // conta nova ou alterada: pergunta ao servidor
+  if (!c) return avisoQR("Conta não encontrada", `Li a conta nº ${q.conta}, mas ela não existe mais. Peça para a pessoa abrir o app de novo.`);
+  if (!c.ativo) return avisoQR(`A conta de ${c.nome} está encerrada`, "Reabra a conta em Pessoas para poder pagar.");
+  if (c.papel !== "cliente") return avisoQR(`${c.nome} é da equipe`, c.papel === "gerente" ? "Contas de gerente e subgerente não recebem pagamentos por aqui." : "Contas da rádio não recebem Agapix.");
+  const ja = selecionados.has(c.id), n0 = selecionados.size; if (!$("#aba-enviar") || $("#aba-enviar").classList.contains("hidden")) irPara("enviar");
+  selecionados.add(c.id); grupoFiltro = null; $("#g-busca").value = ""; desenharGrupos(); desenharPessoas(); if (navigator.vibrate) navigator.vibrate(60);
+  const enche = q.valor && !n0 && modo === "enviar"; if (enche) { agSet($("#g-valor"), q.valor); if (q.motivo) $("#g-desc").value = q.motivo; } resumoPag();
+  const n = selecionados.size;
+  abrirModal(`<div class="qrp"><i class="qrp-ok">${esc(iniciais(c.nome))}</i><h3>${esc(c.nome)}</h3><p>Conta nº ${String(c.numero).padStart(4, "0")}${c.grupo ? " · " + esc(c.grupo) : ""} · saldo α$ ${fmt(c.saldo)}</p>
+      ${q.valor ? `<p class="qrp-cob">${!enche ? `Pediu <b>α$ ${fmt(q.valor)}</b>${q.motivo ? " · " + esc(q.motivo) : ""}. Escolha você o valor.` : `Pediu <b>α$ ${fmt(q.valor)}</b>${q.motivo ? " · " + esc(q.motivo) : ""}. Já deixei preenchido, você confere antes de pagar.`}</p>` : ""}
+      <p class="qrp-n">${ja ? "Já estava na lista. " : ""}${n === 1 ? "1 pessoa escolhida" : n + " pessoas escolhidas"}</p></div>
+    <button class="btn amarelo" id="qrp-ir">${enche ? "Conferir e pagar ›" : "Escolher o valor ›"}</button><button class="btn" id="qrp-mais">📷 Escanear outra pessoa</button><button class="btn claro" id="qrp-tira">Não é essa pessoa</button>`);
+  $("#qrp-ir").onclick = () => { fecharModal(); const v = $("#g-valor"), ps = v.closest(".pg-passo") || v; setTimeout(() => ps.scrollIntoView({ behavior: "smooth", block: "center" }), 120); };
+  $("#qrp-mais").onclick = escanearPagar;
+  $("#qrp-tira").onclick = () => { selecionados.delete(c.id); if (enche) { $("#g-valor").value = ""; if (q.motivo) $("#g-desc").value = ""; } desenharPessoas(); resumoPag(); escanearPagar(); };
+}
+function escanearPagar(){
+  abrirScanner("Quem vai receber?", "Aponte para o QR do cartão, do crachá ou da cobrança da pessoa.");
+  window._qrGerente = lidoQR;
+}
+/* se fechar o leitor sem ler nada, a próxima leitura (check-in, por exemplo) volta ao normal */
+{ const _f = fecharModal; fecharModal = function(){ window._qrGerente = null; return _f.apply(this, arguments); }; }
+{ const _a = abrirScanner; abrirScanner = async function(t, x){ const f = t === "Quem vai receber?" ? lidoQR : null; const r = _a.apply(this, arguments); if (f) window._qrGerente = f; return r; }; }
 window.gEscanearPagar = escanearPagar;
-const qrBt = document.createElement("button"); qrBt.type = "button"; qrBt.className = "gpg-qr"; qrBt.innerHTML = "📷 Escanear o QR da pessoa"; qrBt.onclick = escanearPagar;
-$("#g-busca").insertAdjacentElement("afterend", qrBt);
+const qrBt = document.createElement("button"); qrBt.type = "button"; qrBt.className = "gpg-qr"; qrBt.innerHTML = "📷 <span><b>Escanear o QR da pessoa</b><small>Cartão, crachá ou cobrança</small></span>"; qrBt.onclick = escanearPagar;
+$("#g-busca").insertAdjacentElement("beforebegin", qrBt);
 // "Todos" e equipes inteiras com contagem
 const _dg = desenharGrupos;
 desenharGrupos = function(){
