@@ -474,13 +474,14 @@ html.noite .cf-quem{border-color:rgba(255,255,255,.12)}
       <button type="button" class="lg-op" data-tipo="gerente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20h18"/></svg>Entrar como gerente<em class="hidden"></em></button>
       <button type="button" class="lg-op" data-tipo="radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>Entrar na rádio<em class="hidden"></em></button>
     </div>
-    <form id="form-login" autocomplete="off">
+    <form id="form-login" autocomplete="on">
       <div class="lg-cab"><button type="button" id="lg-volta" aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b id="lg-tit"></b></div>
-    <label for="l-usuario">Usuário</label>
-    <div class="campo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><input id="l-usuario" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="ex.: maria.souza" required></div>
+    <label for="l-usuario">Usuário ou número da conta</label>
+    <div class="campo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><input id="l-usuario" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="maria.souza ou 0023" required></div>
     <label for="l-pin">PIN</label>
-    <div class="campo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10.5" rx="2.5"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/><path d="M12 15v2"/></svg><input id="l-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="4 a 6 números" required></div>
+    <div class="campo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10.5" rx="2.5"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/><path d="M12 15v2"/></svg><input id="l-pin" name="password" autocomplete="current-password" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="4 a 6 números" required></div>
     <label class="lembrar"><input type="checkbox" id="l-lembrar" checked><span class="chave"></span>Continuar conectado</label>
+    <label class="lembrar"><input type="checkbox" id="l-lembra-pin"><span class="chave"></span>Lembrar meu PIN neste aparelho</label>
     <button type="button" id="lg-troca" class="hidden">Não é você? Entrar com outra conta</button>
     <div id="l-erro" class="erro hidden"></div>
     <button class="btn amarelo" id="l-btn" type="submit">Entrar</button>
@@ -748,7 +749,7 @@ function escolherTipo(t){
   tipoLogin = t; try { localStorage.setItem("agape_tipo", t); } catch (e) {}
   $$(".tipo").forEach(b => { const on = b.dataset.tipo === t; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
   $("#l-btn").textContent = "Entrar";
-  $("#l-usuario").placeholder = t === "gerente" ? "usuário do gerente" : "ex.: maria.souza";
+  $("#l-usuario").placeholder = t === "gerente" ? "usuário ou número da conta" : "maria.souza ou 0023";
   $("#l-erro").classList.add("hidden");
 }
 $$(".tipo").forEach(b => b.addEventListener("click", () => escolherTipo(b.dataset.tipo)));
@@ -1234,7 +1235,7 @@ function modalPin(){
     <div id="p-erro" class="erro hidden"></div>
     <button class="btn amarelo" id="p-ok">Salvar</button><button class="btn claro" onclick="fecharModal()">Cancelar</button>`);
   $("#p-ok").onclick = async () => {
-    try { await rpc("trocar_pin", { p_token: sessao.token, p_pin_atual: $("#p-a").value, p_pin_novo: $("#p-n").value });
+    try { await rpc("trocar_pin", { p_token: sessao.token, p_pin_atual: $("#p-a").value, p_pin_novo: $("#p-n").value }); if (window.pinTrocado) pinTrocado($("#p-n").value);
       fecharModal(); toast("PIN alterado!"); }
     catch (e) { $("#p-erro").textContent = e.message; $("#p-erro").classList.remove("hidden"); }
   };
@@ -1566,6 +1567,7 @@ document.addEventListener("DOMContentLoaded", () => iniciar());
 <script src="painel.js"></script>
 <script src="transicoes.js"></script>
 <script src="menubaixo.js"></script>
+<script src="largo.js"></script>
 <script>
 /* Toda palavra "Reconectado(s)" que aparece no app vira o letreiro da logo oficial (versão clara ou escura conforme a cor do texto) */
 (function(){

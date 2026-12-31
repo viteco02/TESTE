@@ -1,4 +1,4 @@
-/* ================= QUEM É O MAIOR? — 32 personagens da Bíblia, 5 atributos (2 a 8 jogadores) ================= */
+/* ================= SUPER ÁGAPE — 32 personagens da Bíblia, 5 atributos (2 a 8 jogadores) ================= */
 {
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const S = window._gs, EU = () => S.visao.eu, agora = () => Date.now() + S.offset;
@@ -13,7 +13,7 @@ const svg = k => `<svg class="qmi" viewBox="0 0 256 256" fill="currentColor" ari
 const img = c => `<img src="img/maior/${c}.webp" alt="${C[c].n}" draggable="false">`;
 /* carta inteira: arte + os cinco atributos. toca = os atributos viram botões */
 const carta = (c, o = {}) => `<div class="qmc ${c === "jesus" ? "js" : ""} ${o.cls || ""}">${img(c)}<div class="qmc-p">${AT.map((a, i) => { const t = o.toca ? "button" : "div"; return `<${t} ${o.toca ? `type="button" data-at="${i}" aria-label="${a}, ${C[c].v[i]}"` : ""} class="a${i} ${o.at === i ? "on" : o.at !== undefined && o.at !== null ? "off" : ""}">${svg(IA[i])}<span>${a}</span>${o.dica === i ? "<s>Dica</s>" : ""}<b>${C[c].v[i]}</b></${t}>`; }).join("")}</div></div>`;
-const VERSO = (n, cls = "") => `<div class="qmv ${cls}"><img src="img/setas.png" alt=""><b>Quem é<br>o Maior?</b>${n ? `<small>${n} ${n === 1 ? "carta" : "cartas"}</small>` : ""}</div>`;
+const VERSO = (n, cls = "") => `<div class="qmv ${cls}"><img src="img/setas.png" alt=""><b>Super<br>Ágape</b>${n ? `<small>${n} ${n === 1 ? "carta" : "cartas"}</small>` : ""}</div>`;
 const melhor = c => { const f = i => KS.filter(k => C[k].v[i] < C[c].v[i]).length; return [0, 1, 2, 3, 4].sort((a, b) => f(b) - f(a) || C[c].v[b] - C[c].v[a])[0]; };
 const CORES = ["#E4572E", "#1F9E8C", "#3E6FD8", "#D89B1C", "#9B5DE5", "#D6457F", "#5C9E31", "#C27A3A"];
 const av = id => `<i class="qm-av" style="--c:${CORES[Math.max(0, S.visao.jogadores.findIndex(j => j.id === id)) % 8]}">${esc((id === EU() ? "Eu" : nome(id)[0]).toUpperCase())}</i>`;
@@ -26,7 +26,7 @@ const agir = async (t, d) => { if (U.preso) return; U.preso = true; try { return
 function montar(v, el){
   document.body.classList.add("gx-cheia"); const g = v.g, k = Math.max(0, g.ordem.indexOf(v.eu)), o = g.ordem.slice(k).concat(g.ordem.slice(0, k)), n = o.length;
   Object.assign(U, { cena: "", rodando: false, vezes: 0, k: "", conta: null });
-  el.innerHTML = `<div class="qm n${n}">${window._qmFundo()}<div class="qm-topo"><span class="qm-nm"><b>Quem é o Maior?</b><small><span class="qm-rod"></span></small></span><button type="button" class="qm-mu" aria-label="Som"></button><button type="button" class="qm-aj">Regras</button><button type="button" id="gx-sair">Sair</button></div>
+  el.innerHTML = `<div class="qm n${n}">${window._qmFundo()}<div class="qm-topo"><span class="qm-nm"><b>Super Ágape</b><small><span class="qm-rod"></span></small></span><button type="button" class="qm-mu" aria-label="Som"></button><button type="button" class="qm-aj">Regras</button><button type="button" id="gx-sair">Sair</button></div>
     <div class="qm-js c${n <= 4 ? n : n <= 6 ? 3 : 4}">${o.map(id => `<div class="qm-j" data-j="${id}">${av(id)}<span><b>${esc(Voce(id))}</b><small></small></span></div>`).join("")}</div>
     <div class="qm-barra"><i></i></div><div class="qm-c" aria-live="polite"></div><div class="qm-sobre hidden"></div></div>`;
   const r = U.raiz = $(".qm", el); window._ucLigarSair(); $(".qm-aj", r).onclick = () => folha(guia()); $(".qm-sobre", r).onclick = e => { if (e.target === e.currentTarget) fecha(); };

@@ -19,7 +19,7 @@ const INFO = {
   tabuleiro: { ic: "🎲", regras: ["Cada um começa na Fogueira sem conexões.", "Role o dado e ande pelo retiro.", "Auditório, Refeitório, Quadra e Lago dão as conexões Deus, Família, Amigos e Propósito — acerte a pergunta!", "Quem voltar à Fogueira com as 4 conexões vence."] },
   sinal: { ic: "🕵️", regras: ["Um mistério no retiro: o sinal sumiu! Examine 8 evidências e descubra o que aconteceu.", "Jogue sozinho (cada um com seu caso) ou em equipe (um caso dividido entre os celulares).", "Errar soma 15 s, pedir dica soma 45 s, sair do app soma 30 s.", "Fique esperto: pode faltar energia no meio do caminho…"] },
 };
-const NOMES = { x1: "X1", desconectados: "Os Desconectados", cartas: "Conectei!", maior: "Quem é o Maior?", infiltrado: "Quem é o Infiltrado?", meiapista: "Meia Pista", mimica: "Mímica Bíblica", bomba: "Bomba-relógio",
+const NOMES = { x1: "X1", desconectados: "Os Desconectados", cartas: "Conectei!", maior: "Super Ágape", infiltrado: "Quem é o Infiltrado?", meiapista: "Meia Pista", mimica: "Mímica Bíblica", bomba: "Bomba-relógio",
   desenha: "Desenha e Adivinha", stop: "Stop Bíblico", quemsou: "Quem Sou Eu?", tabuleiro: "Reconectado — o tabuleiro", sinal: "Sinal Perdido" };
 const CATS = { at: "Antigo Testamento", nt: "Novo Testamento", pers: "Personagens", vers: "Complete o versículo", geral: "Conhecimentos gerais" };
 
