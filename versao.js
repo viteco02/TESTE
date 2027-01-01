@@ -1,1 +1,1 @@
-window.AGA_VERSAO = 37;
+window.AGA_VERSAO = 38;
